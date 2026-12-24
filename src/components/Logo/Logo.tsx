@@ -4,9 +4,13 @@ import './Logo.css';
 export type LogoVariant =
   | 'dark'
   | 'light'
+  | 'horizontal-dark'
+  | 'horizontal-light'
   | 'tagline-dark'
   | 'tagline-light'
   | 'symbol'
+  | 'symbol-dark'
+  | 'symbol-light'
   | 'symbol-white'
   | 'stacked-dark'
   | 'stacked-light'
@@ -17,19 +21,34 @@ export type LogoVariant =
   | 'app-icon'
   | 'app-icon-inverse';
 
+export type LogoSize = 'sm' | 'md' | 'lg';
+
 export interface LogoProps {
   variant?: LogoVariant;
-  size?: 'sm' | 'md' | 'lg';
+  size?: LogoSize;
   alt?: string;
   className?: string;
 }
 
+type LogoGroup =
+  | 'horizontal'
+  | 'tagline'
+  | 'stacked'
+  | 'stacked-compact'
+  | 'wordmark'
+  | 'symbol'
+  | 'app-icon';
+
 const LOGO_SRC_MAP: Record<LogoVariant, string> = {
   dark: siteConfig.brandAssets.logoDark,
   light: siteConfig.brandAssets.logoLight,
+  'horizontal-dark': siteConfig.brandAssets.logoDark,
+  'horizontal-light': siteConfig.brandAssets.logoLight,
   'tagline-dark': siteConfig.brandAssets.logoTaglineDark,
   'tagline-light': siteConfig.brandAssets.logoTaglineLight,
   symbol: siteConfig.brandAssets.symbol,
+  'symbol-dark': siteConfig.brandAssets.symbol,
+  'symbol-light': siteConfig.brandAssets.symbolWhite,
   'symbol-white': siteConfig.brandAssets.symbolWhite,
   'stacked-dark': siteConfig.brandAssets.stackedDark,
   'stacked-light': siteConfig.brandAssets.stackedLight,
@@ -41,14 +60,28 @@ const LOGO_SRC_MAP: Record<LogoVariant, string> = {
   'app-icon-inverse': siteConfig.brandAssets.appIconInverse,
 };
 
-function getLogoGroup(variant: LogoVariant): string {
-  if (variant === 'symbol' || variant === 'symbol-white') return 'symbol';
-  if (variant === 'app-icon' || variant === 'app-icon-inverse') return 'app-icon';
-  if (variant === 'wordmark-dark' || variant === 'wordmark-light') return 'wordmark';
+function getLogoGroup(variant: LogoVariant): LogoGroup {
+  if (variant.startsWith('symbol')) return 'symbol';
+  if (variant.startsWith('app-icon')) return 'app-icon';
+  if (variant.startsWith('wordmark')) return 'wordmark';
   if (variant.startsWith('stacked-compact')) return 'stacked-compact';
   if (variant.startsWith('stacked')) return 'stacked';
   if (variant.startsWith('tagline')) return 'tagline';
   return 'horizontal';
+}
+
+function getDefaultAlt(group: LogoGroup): string {
+  switch (group) {
+    case 'symbol':
+    case 'app-icon':
+      return `${siteConfig.name} symbol`;
+    case 'wordmark':
+      return `${siteConfig.name} wordmark`;
+    case 'tagline':
+      return `${siteConfig.name} — ${siteConfig.tagline}`;
+    default:
+      return `${siteConfig.name} logo`;
+  }
 }
 
 export function Logo({
@@ -59,11 +92,7 @@ export function Logo({
 }: LogoProps) {
   const src = LOGO_SRC_MAP[variant];
   const group = getLogoGroup(variant);
-  const resolvedAlt =
-    alt ??
-    (group === 'symbol' || group === 'app-icon'
-      ? `${siteConfig.name} symbol`
-      : siteConfig.name);
+  const resolvedAlt = alt ?? getDefaultAlt(group);
 
   const classes = [
     'foster-logo',
@@ -74,5 +103,13 @@ export function Logo({
     .filter(Boolean)
     .join(' ');
 
-  return <img src={src} alt={resolvedAlt} className={classes} />;
+  return (
+    <img
+      src={src}
+      alt={resolvedAlt}
+      className={classes}
+      decoding="async"
+      draggable={false}
+    />
+  );
 }

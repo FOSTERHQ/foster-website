@@ -1,12 +1,18 @@
+import type { ReactNode } from 'react';
 import './SectionHeading.css';
+
+export type SectionHeadingAlign = 'left' | 'center' | 'right';
+export type SectionHeadingTag = 'h1' | 'h2' | 'h3' | 'h4';
 
 export interface SectionHeadingProps {
   eyebrow?: string;
-  title: string;
-  description?: string;
-  align?: 'left' | 'center';
-  headingAs?: 'h1' | 'h2' | 'h3';
+  title: ReactNode;
+  description?: ReactNode;
+  align?: SectionHeadingAlign;
+  headingAs?: SectionHeadingTag;
+  titleSize?: 'default' | 'display';
   inverse?: boolean;
+  id?: string;
   className?: string;
 }
 
@@ -16,7 +22,9 @@ export function SectionHeading({
   description,
   align = 'left',
   headingAs: HeadingTag = 'h2',
+  titleSize = 'default',
   inverse = false,
+  id,
   className = '',
 }: SectionHeadingProps) {
   const classes = [
@@ -28,10 +36,19 @@ export function SectionHeading({
     .filter(Boolean)
     .join(' ');
 
+  const titleClasses = [
+    'section-heading__title',
+    titleSize === 'display' ? 'text-display' : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
+
   return (
     <div className={classes}>
       {eyebrow ? <p className="section-heading__eyebrow">{eyebrow}</p> : null}
-      <HeadingTag className="section-heading__title">{title}</HeadingTag>
+      <HeadingTag id={id} className={titleClasses}>
+        {title}
+      </HeadingTag>
       {description ? (
         <p className="section-heading__description">{description}</p>
       ) : null}

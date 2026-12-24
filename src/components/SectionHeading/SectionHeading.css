@@ -5,10 +5,21 @@
   max-width: var(--measure-prose);
 }
 
+.section-heading--left {
+  text-align: left;
+  align-items: flex-start;
+}
+
 .section-heading--center {
   margin-inline: auto;
   text-align: center;
   align-items: center;
+}
+
+.section-heading--right {
+  margin-inline-start: auto;
+  text-align: right;
+  align-items: flex-end;
 }
 
 .section-heading__eyebrow {

@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { ArrowUp } from 'lucide-react';
+import { prefersReducedMotion } from '../../animations/animationUtils';
 import { useScrollPosition } from '../../hooks/useScrollPosition';
 import './ScrollToTop.css';
 
@@ -25,7 +26,12 @@ export function ScrollToTop({ showButton = false }: ScrollToTopProps) {
       type="button"
       className="scroll-to-top"
       aria-label="Scroll to top"
-      onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+      onClick={() =>
+        window.scrollTo({
+          top: 0,
+          behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+        })
+      }
     >
       <ArrowUp size={20} strokeWidth={1.75} aria-hidden="true" />
     </button>
