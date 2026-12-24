@@ -14,12 +14,6 @@ export const siteConfig = {
     termsOfService: '/terms-of-service',
     cookiePolicy: '/cookie-policy',
   },
-  /* Planned placeholder anchors until dedicated pages and authentication are introduced */
-  plannedLinks: {
-    solutions: '#solutions',
-    resources: '#resources',
-    signIn: '#sign-in',
-  },
   brandAssets: {
     logoDark: '/brand/foster-logo.svg',
     logoLight: '/brand/foster-logo-white.svg',

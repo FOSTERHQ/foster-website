@@ -8,3 +8,10 @@
   align-items: center;
   gap: var(--space-8);
 }
+
+.not-found-page__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3);
+}

@@ -1,7 +1,8 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
 import { ArrowUp } from 'lucide-react';
 import { prefersReducedMotion } from '../../animations/animationUtils';
+import { ScrollTrigger } from '../../animations/gsapConfig';
 import { useScrollPosition } from '../../hooks/useScrollPosition';
 import './ScrollToTop.css';
 
@@ -11,20 +12,60 @@ export interface ScrollToTopProps {
 
 export function ScrollToTop({ showButton = false }: ScrollToTopProps) {
   const { pathname, hash, key } = useLocation();
+  const prevPathnameRef = useRef(pathname);
   const { isScrolled } = useScrollPosition(320);
 
   useEffect(() => {
+    const isCrossRoute = prevPathnameRef.current !== pathname;
+    prevPathnameRef.current = pathname;
+
+    let rafId1 = 0;
+    let rafId2 = 0;
+
     if (hash) {
-      const targetElement = document.getElementById(hash.slice(1));
-      if (targetElement) {
-        targetElement.scrollIntoView({
-          behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+      const targetId = hash.slice(1);
+      const scrollBehavior: ScrollBehavior =
+        isCrossRoute || prefersReducedMotion() ? 'auto' : 'smooth';
+
+      if (isCrossRoute) {
+        rafId1 = requestAnimationFrame(() => {
+          ScrollTrigger.refresh();
+          const targetElement = document.getElementById(targetId);
+          targetElement?.scrollIntoView({
+            behavior: 'auto',
+            block: 'start',
+          });
+
+          rafId2 = requestAnimationFrame(() => {
+            const alignedTarget = document.getElementById(targetId);
+            alignedTarget?.scrollIntoView({
+              behavior: 'auto',
+              block: 'start',
+            });
+          });
+        });
+      } else {
+        const targetElement = document.getElementById(targetId);
+        targetElement?.scrollIntoView({
+          behavior: scrollBehavior,
+          block: 'start',
         });
       }
-      return;
+
+      return () => {
+        cancelAnimationFrame(rafId1);
+        cancelAnimationFrame(rafId2);
+      };
     }
 
     window.scrollTo({ top: 0, behavior: 'auto' });
+    rafId1 = requestAnimationFrame(() => {
+      ScrollTrigger.refresh();
+    });
+
+    return () => {
+      cancelAnimationFrame(rafId1);
+    };
   }, [pathname, hash, key]);
 
   if (!showButton || !isScrolled) {

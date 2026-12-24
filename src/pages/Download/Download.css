@@ -16,6 +16,7 @@
 .download-conceptual-pill {
   display: inline-flex;
   align-items: center;
+  max-width: 100%;
   padding: 4px var(--space-3);
   border-radius: var(--radius-full);
   border: var(--border-width-thin) solid var(--color-border-strong);
@@ -24,6 +25,14 @@
   font-weight: var(--font-weight-medium);
   color: var(--color-text-primary);
   white-space: nowrap;
+}
+
+@media (max-width: 480px) {
+  .download-conceptual-pill {
+    white-space: normal;
+    line-height: var(--leading-ui);
+    padding-block: 6px;
+  }
 }
 
 /* 1. Download Hero */

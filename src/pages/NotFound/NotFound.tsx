@@ -15,9 +15,14 @@ export function NotFound() {
           description="The route you requested does not exist or may have moved. Return to the homepage to continue exploring FOSTER."
           align="center"
         />
-        <Button to={siteConfig.routes.home} variant="primary">
-          Return to Home
-        </Button>
+        <div className="not-found-page__actions">
+          <Button to={siteConfig.routes.home} variant="primary">
+            Return to Home
+          </Button>
+          <Button to={siteConfig.routes.products} variant="outline">
+            Explore Products
+          </Button>
+        </div>
       </Container>
     </section>
   );

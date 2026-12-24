@@ -33,8 +33,8 @@ export function Header() {
 
   const headerRef = useRef<HTMLElement>(null);
   const headerInnerRef = useRef<HTMLDivElement>(null);
-  const dropdownWrapperRef = useRef<HTMLLIElement>(null);
-  const dropdownTriggerRef = useRef<HTMLButtonElement>(null);
+  const menuWrapperRefs = useRef<Record<string, HTMLElement | null>>({});
+  const menuTriggerRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const dropdownPanelRef = useRef<HTMLDivElement>(null);
   const mobileNavRef = useRef<HTMLElement>(null);
   const menuToggleRef = useRef<HTMLButtonElement>(null);
@@ -88,7 +88,7 @@ export function Header() {
     return () => ctx.revert();
   }, []);
 
-  /* Restrained dropdown reveal animation */
+  /* Restrained dropdown and planned notice reveal animation */
   useEffect(() => {
     const panel = dropdownPanelRef.current;
     if (!effectiveDropdownId || !panel || prefersReducedMotion()) {
@@ -103,7 +103,7 @@ export function Header() {
         ease: 'power2.out',
         clearProps: 'opacity,transform',
       });
-    }, dropdownWrapperRef);
+    }, panel);
 
     return () => ctx.revert();
   }, [effectiveDropdownId]);
@@ -128,34 +128,31 @@ export function Header() {
     return () => ctx.revert();
   }, [effectiveMenuOpen]);
 
-  /* Desktop dropdown outside-click, focus-out, and Escape key handling */
+  /* Desktop dropdown & planned notice outside-click, focus-out, and Escape key handling */
   useEffect(() => {
     if (!effectiveDropdownId) {
       return;
     }
 
+    const activeWrapper = menuWrapperRefs.current[effectiveDropdownId];
+
     const handlePointerDown = (event: PointerEvent) => {
-      if (
-        dropdownWrapperRef.current &&
-        !dropdownWrapperRef.current.contains(event.target as Node)
-      ) {
+      if (activeWrapper && !activeWrapper.contains(event.target as Node)) {
         setOpenDropdownId(null);
       }
     };
 
     const handleFocusIn = (event: FocusEvent) => {
-      if (
-        dropdownWrapperRef.current &&
-        !dropdownWrapperRef.current.contains(event.target as Node)
-      ) {
+      if (activeWrapper && !activeWrapper.contains(event.target as Node)) {
         setOpenDropdownId(null);
       }
     };
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
+        const trigger = menuTriggerRefs.current[effectiveDropdownId];
         setOpenDropdownId(null);
-        dropdownTriggerRef.current?.focus();
+        trigger?.focus();
       }
     };
 
@@ -246,7 +243,7 @@ export function Header() {
     } else if (event.key === 'ArrowUp') {
       event.preventDefault();
       if (currentIndex <= 0) {
-        dropdownTriggerRef.current?.focus();
+        menuTriggerRefs.current.products?.focus();
       } else {
         links[currentIndex - 1].focus();
       }
@@ -297,11 +294,15 @@ export function Header() {
                       return (
                         <li
                           key={item.id}
-                          ref={dropdownWrapperRef}
+                          ref={(node) => {
+                            menuWrapperRefs.current[item.id] = node;
+                          }}
                           className="foster-header__nav-item foster-header__nav-item--dropdown"
                         >
                           <button
-                            ref={dropdownTriggerRef}
+                            ref={(node) => {
+                              menuTriggerRefs.current[item.id] = node;
+                            }}
                             type="button"
                             className={`foster-header__dropdown-trigger ${
                               isOpen ? 'is-open' : ''
@@ -390,34 +391,135 @@ export function Header() {
                       );
                     }
 
-                    return (
-                      <li key={item.id} className="foster-header__nav-item">
-                        <a
-                          href={item.href}
-                          className="foster-header__nav-link"
-                          onClick={closeDesktopDropdown}
+                    if (item.plannedInfo) {
+                      const isPlannedOpen = effectiveDropdownId === item.id;
+                      const noticeId = `header-planned-${item.id}`;
+
+                      return (
+                        <li
+                          key={item.id}
+                          ref={(node) => {
+                            menuWrapperRefs.current[item.id] = node;
+                          }}
+                          className="foster-header__nav-item"
                         >
-                          {item.label}
-                        </a>
-                      </li>
-                    );
+                          <button
+                            ref={(node) => {
+                              menuTriggerRefs.current[item.id] = node;
+                            }}
+                            type="button"
+                            className={`foster-header__nav-link ${
+                              isPlannedOpen ? 'is-open' : ''
+                            }`}
+                            aria-expanded={isPlannedOpen}
+                            aria-controls={noticeId}
+                            aria-haspopup="dialog"
+                            onClick={() => toggleDesktopDropdown(item.id)}
+                          >
+                            {item.label}
+                          </button>
+
+                          {isPlannedOpen ? (
+                            <div className="foster-header__notice-anchor">
+                              <div
+                                ref={dropdownPanelRef}
+                                id={noticeId}
+                                role="dialog"
+                                aria-label={`${item.label} status`}
+                                className="foster-header__notice-panel"
+                              >
+                                <span className="foster-header__notice-pill">
+                                  {item.plannedInfo.statusLabel}
+                                </span>
+                                <p className="foster-header__notice-desc">
+                                  {item.plannedInfo.description}
+                                </p>
+                                <Link
+                                  to={item.plannedInfo.nextPath}
+                                  className="foster-header__notice-link"
+                                  onClick={closeDesktopDropdown}
+                                >
+                                  <span>{item.plannedInfo.nextLabel}</span>
+                                  <ArrowRight
+                                    size={15}
+                                    strokeWidth={1.75}
+                                    aria-hidden="true"
+                                  />
+                                </Link>
+                              </div>
+                            </div>
+                          ) : null}
+                        </li>
+                      );
+                    }
+
+                    return null;
                   })}
                 </ul>
               </nav>
 
               <div className="foster-header__actions">
-                <Button
-                  href={headerSignIn.href}
-                  variant="ghost"
-                  size="sm"
-                  onClick={closeDesktopDropdown}
+                <div
+                  ref={(node) => {
+                    menuWrapperRefs.current[headerSignIn.id] = node;
+                  }}
+                  className="foster-header__action-popover"
                 >
-                  {headerSignIn.label}
-                </Button>
+                  <button
+                    ref={(node) => {
+                      menuTriggerRefs.current[headerSignIn.id] = node;
+                    }}
+                    type="button"
+                    className={`foster-button foster-button--ghost foster-button--sm ${
+                      effectiveDropdownId === headerSignIn.id ? 'is-open' : ''
+                    }`}
+                    aria-expanded={effectiveDropdownId === headerSignIn.id}
+                    aria-controls="header-planned-sign-in"
+                    aria-haspopup="dialog"
+                    onClick={() => toggleDesktopDropdown(headerSignIn.id)}
+                  >
+                    <span className="foster-button__label">
+                      {headerSignIn.label}
+                    </span>
+                  </button>
+
+                  {effectiveDropdownId === headerSignIn.id ? (
+                    <div className="foster-header__notice-anchor foster-header__notice-anchor--end">
+                      <div
+                        ref={dropdownPanelRef}
+                        id="header-planned-sign-in"
+                        role="dialog"
+                        aria-label="Sign in status"
+                        className="foster-header__notice-panel"
+                      >
+                        <span className="foster-header__notice-pill">
+                          {headerSignIn.plannedInfo.statusLabel}
+                        </span>
+                        <p className="foster-header__notice-desc">
+                          {headerSignIn.plannedInfo.description}
+                        </p>
+                        <Link
+                          to={headerSignIn.plannedInfo.nextPath}
+                          className="foster-header__notice-link"
+                          onClick={closeDesktopDropdown}
+                        >
+                          <span>{headerSignIn.plannedInfo.nextLabel}</span>
+                          <ArrowRight
+                            size={15}
+                            strokeWidth={1.75}
+                            aria-hidden="true"
+                          />
+                        </Link>
+                      </div>
+                    </div>
+                  ) : null}
+                </div>
+
                 <Button
                   to={headerCta.path}
                   variant="primary"
                   size="sm"
+                  aria-current={pathname === headerCta.path ? 'page' : undefined}
                   onClick={closeDesktopDropdown}
                 >
                   {headerCta.label}
@@ -539,35 +641,105 @@ export function Header() {
                   );
                 }
 
-                return (
-                  <li key={item.id} className="foster-header__mobile-item">
-                    <a
-                      href={item.href}
-                      className="foster-header__mobile-link"
-                      onClick={closeMobileMenu}
-                    >
-                      {item.label}
-                    </a>
-                  </li>
-                );
+                if (item.plannedInfo) {
+                  const isExpanded = effectiveMobileExpandedId === item.id;
+                  const noteId = `mobile-planned-${item.id}`;
+
+                  return (
+                    <li key={item.id} className="foster-header__mobile-item">
+                      <button
+                        type="button"
+                        className={`foster-header__mobile-trigger ${
+                          isExpanded ? 'is-expanded' : ''
+                        }`}
+                        aria-expanded={isExpanded}
+                        aria-controls={noteId}
+                        onClick={() => toggleMobileAccordion(item.id)}
+                      >
+                        <span className="foster-header__mobile-label-group">
+                          <span>{item.label}</span>
+                          <span className="foster-header__mobile-badge">
+                            Planned
+                          </span>
+                        </span>
+                        <ChevronDown
+                          size={18}
+                          strokeWidth={1.75}
+                          className="foster-header__chevron"
+                          aria-hidden="true"
+                        />
+                      </button>
+
+                      {isExpanded ? (
+                        <div
+                          id={noteId}
+                          className="foster-header__mobile-planned-note"
+                        >
+                          <p>{item.plannedInfo.description}</p>
+                          <Link
+                            to={item.plannedInfo.nextPath}
+                            className="foster-header__notice-link"
+                            onClick={closeMobileMenu}
+                          >
+                            <span>{item.plannedInfo.nextLabel}</span>
+                            <ArrowRight
+                              size={15}
+                              strokeWidth={1.75}
+                              aria-hidden="true"
+                            />
+                          </Link>
+                        </div>
+                      ) : null}
+                    </li>
+                  );
+                }
+
+                return null;
               })}
             </ul>
 
             <div className="foster-header__mobile-actions">
-              <Button
-                href={headerSignIn.href}
-                variant="outline"
-                size="lg"
-                fullWidth
-                onClick={closeMobileMenu}
-              >
-                {headerSignIn.label}
-              </Button>
+              <div className="foster-header__mobile-signin">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="lg"
+                  fullWidth
+                  aria-expanded={effectiveMobileExpandedId === headerSignIn.id}
+                  aria-controls="mobile-planned-sign-in"
+                  onClick={() => toggleMobileAccordion(headerSignIn.id)}
+                >
+                  {headerSignIn.label}
+                </Button>
+
+                {effectiveMobileExpandedId === headerSignIn.id ? (
+                  <div
+                    id="mobile-planned-sign-in"
+                    className="foster-header__mobile-planned-note"
+                  >
+                    <p>{headerSignIn.plannedInfo.description}</p>
+                    <Link
+                      to={headerSignIn.plannedInfo.nextPath}
+                      className="foster-header__notice-link"
+                      onClick={closeMobileMenu}
+                    >
+                      <span>{headerSignIn.plannedInfo.nextLabel}</span>
+                      <ArrowRight
+                        size={15}
+                        strokeWidth={1.75}
+                        aria-hidden="true"
+                      />
+                    </Link>
+                  </div>
+                ) : null}
+              </div>
+
               <Button
                 to={headerCta.path}
                 variant="primary"
                 size="lg"
                 fullWidth
+                aria-current={pathname === headerCta.path ? 'page' : undefined}
                 onClick={closeMobileMenu}
               >
                 {headerCta.label}

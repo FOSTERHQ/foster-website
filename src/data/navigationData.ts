@@ -8,12 +8,20 @@ export interface NavDropdownItem {
   path: string;
 }
 
+export interface PlannedNavInfo {
+  statusLabel: string;
+  description: string;
+  nextLabel: string;
+  nextPath: string;
+}
+
 export interface NavItem {
   id: 'products' | 'solutions' | 'resources' | 'about';
   label: string;
   path?: string;
   href?: string;
   isPlanned?: boolean;
+  plannedInfo?: PlannedNavInfo;
   dropdown?: {
     items: readonly NavDropdownItem[];
     footerLink: {
@@ -44,14 +52,26 @@ export const mainNavItems: readonly NavItem[] = [
   {
     id: 'solutions',
     label: 'Solutions',
-    href: siteConfig.plannedLinks.solutions,
     isPlanned: true,
+    plannedInfo: {
+      statusLabel: 'Planned section',
+      description:
+        'Tailored workflows by team and organization size are planned for a future release.',
+      nextLabel: 'Explore Products',
+      nextPath: siteConfig.routes.products,
+    },
   },
   {
     id: 'resources',
     label: 'Resources',
-    href: siteConfig.plannedLinks.resources,
     isPlanned: true,
+    plannedInfo: {
+      statusLabel: 'Planned section',
+      description:
+        'Documentation and product guides are in preparation. Reach out for questions.',
+      nextLabel: 'Contact FOSTER',
+      nextPath: siteConfig.routes.contact,
+    },
   },
   {
     id: 'about',
@@ -61,9 +81,16 @@ export const mainNavItems: readonly NavItem[] = [
 ];
 
 export const headerSignIn = {
+  id: 'sign-in',
   label: 'Sign in',
-  href: siteConfig.plannedLinks.signIn,
   isPlanned: true,
+  plannedInfo: {
+    statusLabel: 'Planned access',
+    description:
+      'FOSTER workspace sign-in will open alongside the desktop application release.',
+    nextLabel: 'View platform status',
+    nextPath: siteConfig.routes.download,
+  },
 } as const;
 
 export const headerCta = {
