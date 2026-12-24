@@ -1,24 +1,554 @@
 .about-page {
-  padding-block: var(--section-padding-md);
-}
-
-.about-page__inner {
   display: flex;
   flex-direction: column;
-  gap: var(--section-gap);
 }
 
-.about-page__principles {
+.about-section__inner {
   display: flex;
   flex-direction: column;
+  gap: clamp(var(--space-8), 1.5rem + 2vw, var(--space-12));
+}
+
+.about-section__header {
+  max-width: var(--measure-prose);
+}
+
+/* 1. About Hero */
+.about-hero {
+  padding-block: var(--section-padding-xl) var(--section-padding-lg);
+  border-bottom: var(--border-width-thin) solid var(--color-border-subtle);
+}
+
+.about-hero__grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: clamp(var(--space-8), 2rem + 2vw, var(--space-12));
+  align-items: center;
+}
+
+.about-hero__content {
+  grid-column: span 7;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  min-width: 0;
+}
+
+.about-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.about-hero__brand-card {
+  grid-column: span 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--space-6);
+  padding: clamp(var(--space-8), 1.5rem + 2vw, var(--space-12));
+  border-radius: var(--radius-xl);
+  border: var(--border-width-thin) solid var(--color-border-dark);
+  box-shadow: var(--shadow-dark-lg);
+  min-width: 0;
+}
+
+.about-hero__logo-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-block: var(--space-2);
+}
+
+.about-hero__brand-note {
+  padding-top: var(--space-4);
+  border-top: var(--border-width-thin) solid var(--color-border-dark);
+  font-size: var(--text-caption);
+  line-height: var(--leading-sm);
+  color: var(--color-muted-grey);
+}
+
+/* 2. Our Story */
+.about-story {
+  padding-block: var(--section-padding-xl);
+  border-bottom: var(--border-width-thin) solid var(--color-border-subtle);
+}
+
+.about-story__grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: clamp(var(--space-6), 1.5rem + 2vw, var(--space-12));
+  align-items: start;
+}
+
+.about-story__header {
+  grid-column: span 5;
+  min-width: 0;
+}
+
+.about-story__narrative {
+  grid-column: span 7;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  min-width: 0;
+}
+
+.about-story__lead {
+  font-size: var(--text-h3);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--leading-h3);
+  letter-spacing: var(--tracking-h3);
+  color: var(--color-text-primary);
+}
+
+.about-story__body {
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+  color: var(--color-text-secondary);
+}
+
+.about-story__contrasts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-4);
-  padding-top: var(--space-6);
-  border-top: var(--border-width-thin) solid var(--color-border-subtle);
+  margin-top: var(--space-2);
 }
 
-.about-page__list {
+.about-contrast-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-5);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface-primary);
+  border: var(--border-width-thin) solid var(--color-border-subtle);
+}
+
+.about-contrast-card__label {
+  font-size: 0.6875rem;
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+  color: var(--color-text-secondary);
+}
+
+.about-contrast-card__text {
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--color-text-primary);
+}
+
+/* 3. Our Mission */
+.about-mission {
+  padding-block: var(--section-padding-xl);
+  border-bottom: var(--border-width-thin) solid var(--color-border-subtle);
+}
+
+.about-mission__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(var(--space-5), 1rem + 1.5vw, var(--space-8));
+}
+
+.about-mission-card {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  padding-left: var(--space-6);
+  padding-top: var(--space-5);
+  border-top: var(--border-width-medium) solid var(--color-obsidian);
+  min-width: 0;
+}
+
+.about-mission-card__index {
+  font-size: var(--text-caption);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: var(--tracking-eyebrow);
+  color: var(--color-text-secondary);
+}
+
+.about-mission-card__title {
+  font-size: var(--text-h2);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--leading-h2);
+  letter-spacing: var(--tracking-h2);
+  color: var(--color-text-primary);
+}
+
+.about-mission-card__statement {
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--leading-body);
+  color: var(--color-text-primary);
+}
+
+.about-mission-card__detail {
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--color-text-secondary);
+}
+
+/* 4. Our Vision (Obsidian Surface) */
+.about-vision {
+  padding-block: var(--section-padding-xl);
+  border-bottom: var(--border-width-thin) solid var(--color-border-dark);
+}
+
+.about-vision__grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: clamp(var(--space-6), 1.5rem + 2vw, var(--space-12));
+  align-items: start;
+}
+
+.about-vision__narrative {
+  grid-column: span 7;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  min-width: 0;
+}
+
+.about-vision__paragraph {
+  font-size: var(--text-body-lg);
+  line-height: var(--leading-body-lg);
+  color: var(--color-muted-grey);
+}
+
+.about-vision__stage-card {
+  grid-column: span 5;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: clamp(var(--space-5), 1rem + 1.2vw, var(--space-6));
+  border-radius: var(--radius-xl);
+  background-color: var(--color-surface-dark);
+  border: var(--border-width-thin) solid var(--color-border-dark);
+  box-shadow: var(--shadow-dark-md);
+  min-width: 0;
+}
+
+.about-vision__stage-eyebrow {
+  font-size: 0.6875rem;
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+  color: var(--color-pure-white);
+}
+
+.about-vision__stage-text {
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--color-muted-grey);
+}
+
+.about-vision__link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  align-self: flex-start;
+  padding-top: var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-pure-white);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  transition: opacity var(--transition-fast);
+}
+
+.about-vision__link:hover {
+  opacity: var(--opacity-hover);
+}
+
+/* 5. Our Principles (Typographic Editorial Rows) */
+.about-principles {
+  padding-block: var(--section-padding-xl);
+  border-bottom: var(--border-width-thin) solid var(--color-border-subtle);
+}
+
+.about-principles__grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: clamp(var(--space-6), 1.5rem + 2vw, var(--space-12));
+  align-items: start;
+}
+
+.about-principles__header {
+  grid-column: span 4;
+  min-width: 0;
+}
+
+.about-principles__list {
+  grid-column: span 8;
+  display: flex;
+  flex-direction: column;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: var(--border-width-thin) solid var(--color-border-subtle);
+  min-width: 0;
+}
+
+.about-principle-row {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: var(--space-4);
+  padding-block: var(--space-5);
+  border-bottom: var(--border-width-thin) solid var(--color-border-subtle);
+  align-items: baseline;
+}
+
+.about-principle-row__index {
+  font-size: var(--text-caption);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text-secondary);
+}
+
+.about-principle-row__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.about-principle-row__title {
+  font-size: var(--text-h3);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--leading-h3);
+  letter-spacing: var(--tracking-h3);
+  color: var(--color-text-primary);
+}
+
+.about-principle-row__desc {
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+  color: var(--color-text-secondary);
+}
+
+/* 6. The FOSTER Ecosystem */
+.about-ecosystem {
+  padding-block: var(--section-padding-xl);
+  border-bottom: var(--border-width-thin) solid var(--color-border-subtle);
+}
+
+.about-ecosystem__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-6);
+}
+
+.about-ecosystem__top .section-heading {
+  max-width: var(--measure-prose);
+}
+
+.about-ecosystem__action {
+  flex-shrink: 0;
+}
+
+.about-ecosystem__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.about-ecosystem-row {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  gap: var(--space-4);
+  align-items: center;
+  padding: var(--space-5);
+  border-radius: var(--radius-xl);
+  background-color: var(--color-surface-primary);
+  border: var(--border-width-thin) solid var(--color-border-subtle);
+  transition: border-color var(--transition-fast);
+}
+
+.about-ecosystem-row:hover {
+  border-color: var(--color-border-hover);
+}
+
+.about-ecosystem-row__index {
+  font-size: var(--text-caption);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text-secondary);
+}
+
+.about-ecosystem-row__main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.about-ecosystem-row__title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.about-ecosystem-row__name {
+  font-size: var(--text-h4);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
+}
+
+.about-ecosystem-row__badge {
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-full);
+  background-color: var(--color-surface-secondary);
+  border: var(--border-width-thin) solid var(--color-border-subtle);
+  font-size: 0.6875rem;
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-secondary);
+}
+
+.about-ecosystem-row__desc {
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--color-text-secondary);
+}
+
+.about-ecosystem-row__link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  white-space: nowrap;
+  transition: opacity var(--transition-fast);
+}
+
+.about-ecosystem-row__link:hover {
+  opacity: var(--opacity-hover);
+}
+
+/* 7. Closing CTA */
+.about-cta {
+  padding-block: var(--section-padding-xl);
+}
+
+.about-cta__banner {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: clamp(var(--space-6), 1.5rem + 2vw, var(--space-12));
+  align-items: center;
+  padding: clamp(var(--space-8), 1.5rem + 2.5vw, var(--space-14));
+  border-radius: var(--radius-xl);
+  border: var(--border-width-thin) solid var(--color-border-dark);
+  box-shadow: var(--shadow-dark-lg);
+}
+
+.about-cta__content {
+  grid-column: span 8;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  min-width: 0;
+}
+
+.about-cta__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.about-cta__mark {
+  grid-column: span 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: var(--space-3);
+  padding: var(--space-6);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface-dark);
+  border: var(--border-width-thin) solid var(--color-border-dark);
+  min-width: 0;
+}
+
+.about-cta__tagline {
+  font-size: var(--text-caption);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-muted-grey);
+}
+
+@media (min-width: 1024px) {
+  .about-principles__header {
+    position: sticky;
+    top: calc(var(--header-height) + var(--space-6));
+  }
+}
+
+/* Responsive Breakpoints: 1024px, 768px, 375px */
+@media (max-width: 1023px) {
+  .about-hero__grid,
+  .about-story__grid,
+  .about-vision__grid,
+  .about-principles__grid,
+  .about-cta__banner {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .about-hero__content,
+  .about-hero__brand-card,
+  .about-story__header,
+  .about-story__narrative,
+  .about-vision__narrative,
+  .about-vision__stage-card,
+  .about-principles__header,
+  .about-principles__list,
+  .about-cta__content,
+  .about-cta__mark {
+    grid-column: auto;
+  }
+
+  .about-mission__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .about-ecosystem-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-2);
+  }
+}
+
+@media (max-width: 767px) {
+  .about-story__contrasts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 480px) {
+  .about-hero__brand-card,
+  .about-cta__banner {
+    padding: var(--space-5);
+  }
+
+  .about-principle-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-1);
+  }
+
+  .about-hero__actions,
+  .about-cta__actions,
+  .about-ecosystem__action {
+    width: 100%;
+  }
+
+  .about-hero__actions .foster-button,
+  .about-cta__actions .foster-button,
+  .about-ecosystem__action .foster-button {
+    width: 100%;
+  }
 }
