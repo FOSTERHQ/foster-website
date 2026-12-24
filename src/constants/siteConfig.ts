@@ -10,6 +10,9 @@ export const siteConfig = {
     about: '/about',
     download: '/download',
     contact: '/contact',
+    privacyPolicy: '/privacy-policy',
+    termsOfService: '/terms-of-service',
+    cookiePolicy: '/cookie-policy',
   },
   /* Planned placeholder anchors until dedicated pages and authentication are introduced */
   plannedLinks: {

@@ -2,7 +2,6 @@ import { Link } from 'react-router-dom';
 import { siteConfig } from '../../constants/siteConfig';
 import {
   footerColumns,
-  footerLegalItems,
   footerMeta,
   footerSocialLinks,
 } from '../../data/footerData';
@@ -45,26 +44,6 @@ export function Footer() {
                   </ul>
                 </div>
               ))}
-
-              <div className="foster-footer__column">
-                <h2 className="foster-footer__heading">Legal</h2>
-                <ul
-                  className="foster-footer__list"
-                  aria-label="Planned legal pages"
-                >
-                  {footerLegalItems.map((item) => (
-                    <li
-                      key={item.label}
-                      className="foster-footer__planned-item"
-                    >
-                      <span>{item.label}</span>
-                      <span className="foster-footer__planned-tag">
-                        {item.status}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
             </div>
           </nav>
         </div>
