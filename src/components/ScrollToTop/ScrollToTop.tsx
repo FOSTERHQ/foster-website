@@ -10,7 +10,7 @@ export interface ScrollToTopProps {
 }
 
 export function ScrollToTop({ showButton = false }: ScrollToTopProps) {
-  const { pathname, hash } = useLocation();
+  const { pathname, hash, key } = useLocation();
   const { isScrolled } = useScrollPosition(320);
 
   useEffect(() => {
@@ -25,7 +25,7 @@ export function ScrollToTop({ showButton = false }: ScrollToTopProps) {
     }
 
     window.scrollTo({ top: 0, behavior: 'auto' });
-  }, [pathname, hash]);
+  }, [pathname, hash, key]);
 
   if (!showButton || !isScrolled) {
     return null;
