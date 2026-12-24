@@ -1,0 +1,96 @@
+.products-audiences {
+  padding-block: var(--section-padding-xl);
+  border-bottom: var(--border-width-thin) solid var(--color-border-subtle);
+}
+
+.products-audiences__grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.audience-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: clamp(var(--space-5), 1rem + 1vw, var(--space-6));
+  border-radius: var(--radius-xl);
+  background-color: var(--color-surface-primary);
+  border: var(--border-width-thin) solid var(--color-border-subtle);
+  box-shadow: var(--shadow-xs);
+  min-width: 0;
+}
+
+.audience-card--individuals,
+.audience-card--small-teams {
+  grid-column: span 3;
+}
+
+.audience-card--startups,
+.audience-card--growing-businesses,
+.audience-card--larger-organisations {
+  grid-column: span 2;
+}
+
+.audience-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.audience-card__index {
+  font-size: var(--text-caption);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text-secondary);
+}
+
+.audience-card__pill {
+  padding: 2px var(--space-3);
+  border-radius: var(--radius-full);
+  background-color: var(--color-surface-secondary);
+  border: var(--border-width-thin) solid var(--color-border-subtle);
+  font-size: 0.6875rem;
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-primary);
+  white-space: nowrap;
+}
+
+.audience-card__name {
+  font-size: var(--text-h3);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--leading-h3);
+  color: var(--color-text-primary);
+}
+
+.audience-card__headline {
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-primary);
+}
+
+.audience-card__desc {
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--color-text-secondary);
+}
+
+@media (max-width: 1023px) {
+  .products-audiences__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .audience-card--individuals,
+  .audience-card--small-teams,
+  .audience-card--startups,
+  .audience-card--growing-businesses,
+  .audience-card--larger-organisations {
+    grid-column: auto;
+  }
+}
+
+@media (max-width: 640px) {
+  .products-audiences__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

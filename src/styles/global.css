@@ -1,6 +1,7 @@
 html,
 body {
   min-height: 100%;
+  color-scheme: light;
   background-color: var(--color-surface-primary);
   color: var(--color-text-primary);
   overflow-x: clip;
@@ -19,7 +20,8 @@ body {
 }
 
 .surface-dark :focus-visible,
-.surface-obsidian :focus-visible {
+.surface-obsidian :focus-visible,
+[data-surface='dark'] :focus-visible {
   outline-color: var(--focus-ring-color-inverse);
 }
 
@@ -34,12 +36,12 @@ body {
 }
 
 .surface-dark ::selection,
-.surface-obsidian ::selection {
+.surface-obsidian ::selection,
+[data-surface='dark'] ::selection {
   background-color: var(--color-pure-white);
   color: var(--color-obsidian);
 }
 
-main[id],
-section[id] {
-  scroll-margin-top: calc(var(--header-height) + var(--space-2));
+:is(main, section, article, h1, h2, h3)[id] {
+  scroll-margin-top: calc(var(--header-height) + var(--space-3));
 }

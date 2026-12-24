@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import type { MouseEvent as ReactMouseEvent } from 'react';
 import {
   ArrowRight,
   CheckCircle2,
@@ -34,7 +35,12 @@ const WORKSPACE_CHANNELS = [
 
 export function Hero() {
   const sectionRef = useRef<HTMLElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const workspaceRef = useRef<HTMLDivElement>(null);
+  const securityLayerRef = useRef<HTMLDivElement>(null);
+  const meetingLayerRef = useRef<HTMLDivElement>(null);
 
+  /* Smooth entrance choreography */
   useEffect(() => {
     const root = sectionRef.current;
     if (!root || prefersReducedMotion()) {
@@ -51,14 +57,17 @@ export function Hero() {
 
       timeline
         .from('[data-hero-reveal="eyebrow"]', {
-          y: 6,
-          duration: 0.28,
+          opacity: 0,
+          y: 8,
+          duration: 0.36,
         })
         .from(
           '[data-hero-reveal="heading"]',
           {
-            y: 10,
-            duration: 0.34,
+            opacity: 0,
+            y: 14,
+            duration: 0.48,
+            ease: 'power4.out',
           },
           '-=0.22',
         )
@@ -66,41 +75,191 @@ export function Hero() {
           '[data-hero-reveal="actions"]',
           {
             opacity: 0,
-            y: 8,
-            duration: 0.3,
+            y: 10,
+            duration: 0.38,
           },
-          '-=0.24',
+          '-=0.3',
         )
         .from(
           '[data-hero-reveal="stage"]',
           {
             opacity: 0,
-            y: 14,
-            duration: 0.42,
+            y: 18,
+            scale: 0.99,
+            duration: 0.54,
           },
-          '-=0.2',
+          '-=0.24',
         )
         .from(
           '[data-hero-reveal="layer"]',
           {
             opacity: 0,
-            y: 10,
-            duration: 0.34,
-            stagger: 0.08,
+            y: 16,
+            duration: 0.44,
+            stagger: 0.1,
           },
-          '-=0.26',
+          '-=0.32',
         );
     }, sectionRef);
 
     return () => ctx.revert();
   }, []);
 
-  const handleEcosystemClick = () => {
-    const ecosystemEl = document.getElementById('ecosystem');
-    if (ecosystemEl) {
-      ecosystemEl.scrollIntoView({
-        behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+  /* Cursor-reactive grid illumination & subtle midground/foreground parallax */
+  useEffect(() => {
+    const sectionEl = sectionRef.current;
+    const stageEl = stageRef.current;
+    const workspaceEl = workspaceRef.current;
+    const securityEl = securityLayerRef.current;
+    const meetingEl = meetingLayerRef.current;
+
+    if (
+      !sectionEl ||
+      prefersReducedMotion() ||
+      !window.matchMedia('(hover: hover) and (pointer: fine)').matches
+    ) {
+      return;
+    }
+
+    let frameId: number | null = null;
+    let latestSectionX = 0;
+    let latestSectionY = 0;
+
+    const handleSectionPointerMove = (event: PointerEvent) => {
+      if (event.pointerType !== 'mouse') return;
+      const rect = sectionEl.getBoundingClientRect();
+      latestSectionX = event.clientX - rect.left;
+      latestSectionY = event.clientY - rect.top;
+
+      if (frameId === null) {
+        frameId = window.requestAnimationFrame(() => {
+          sectionEl.style.setProperty('--hero-cursor-x', `${latestSectionX}px`);
+          sectionEl.style.setProperty('--hero-cursor-y', `${latestSectionY}px`);
+          sectionEl.style.setProperty('--hero-cursor-active', '1');
+          frameId = null;
+        });
+      }
+    };
+
+    const handleSectionPointerLeave = () => {
+      sectionEl.style.setProperty('--hero-cursor-active', '0');
+    };
+
+    sectionEl.addEventListener('pointermove', handleSectionPointerMove);
+    sectionEl.addEventListener('pointerleave', handleSectionPointerLeave);
+
+    const desktopMedia = window.matchMedia('(min-width: 1100px)');
+    let cleanupParallax: (() => void) | null = null;
+
+    const setupParallax = () => {
+      cleanupParallax?.();
+      cleanupParallax = null;
+
+      if (
+        !desktopMedia.matches ||
+        !stageEl ||
+        !workspaceEl ||
+        !securityEl ||
+        !meetingEl
+      ) {
+        return;
+      }
+
+      const moveWorkspaceX = gsap.quickTo(workspaceEl, 'x', {
+        duration: 0.75,
+        ease: 'power3.out',
       });
+      const moveWorkspaceY = gsap.quickTo(workspaceEl, 'y', {
+        duration: 0.75,
+        ease: 'power3.out',
+      });
+      const moveSecurityX = gsap.quickTo(securityEl, 'x', {
+        duration: 0.6,
+        ease: 'power3.out',
+      });
+      const moveSecurityY = gsap.quickTo(securityEl, 'y', {
+        duration: 0.6,
+        ease: 'power3.out',
+      });
+      const moveMeetingX = gsap.quickTo(meetingEl, 'x', {
+        duration: 0.52,
+        ease: 'power3.out',
+      });
+      const moveMeetingY = gsap.quickTo(meetingEl, 'y', {
+        duration: 0.52,
+        ease: 'power3.out',
+      });
+
+      const handleStagePointerMove = (event: PointerEvent) => {
+        if (event.pointerType !== 'mouse') return;
+        const rect = stageEl.getBoundingClientRect();
+        if (rect.width === 0 || rect.height === 0) return;
+
+        const normX = (event.clientX - rect.left) / rect.width - 0.5;
+        const normY = (event.clientY - rect.top) / rect.height - 0.5;
+
+        moveWorkspaceX(normX * -3);
+        moveWorkspaceY(normY * -2.5);
+        moveSecurityX(normX * 7);
+        moveSecurityY(normY * 5);
+        moveMeetingX(normX * 10);
+        moveMeetingY(normY * 7);
+      };
+
+      const handleStagePointerLeave = () => {
+        moveWorkspaceX(0);
+        moveWorkspaceY(0);
+        moveSecurityX(0);
+        moveSecurityY(0);
+        moveMeetingX(0);
+        moveMeetingY(0);
+      };
+
+      stageEl.addEventListener('pointermove', handleStagePointerMove);
+      stageEl.addEventListener('pointerleave', handleStagePointerLeave);
+
+      cleanupParallax = () => {
+        stageEl.removeEventListener('pointermove', handleStagePointerMove);
+        stageEl.removeEventListener('pointerleave', handleStagePointerLeave);
+        gsap.set([workspaceEl, securityEl, meetingEl], {
+          clearProps: 'transform',
+        });
+      };
+    };
+
+    setupParallax();
+    desktopMedia.addEventListener('change', setupParallax);
+
+    return () => {
+      if (frameId !== null) {
+        window.cancelAnimationFrame(frameId);
+      }
+      sectionEl.removeEventListener('pointermove', handleSectionPointerMove);
+      sectionEl.removeEventListener('pointerleave', handleSectionPointerLeave);
+      sectionEl.style.removeProperty('--hero-cursor-active');
+      desktopMedia.removeEventListener('change', setupParallax);
+      cleanupParallax?.();
+    };
+  }, []);
+
+  const handleEcosystemClick = (event?: ReactMouseEvent<HTMLElement>) => {
+    const ecosystemEl = document.getElementById('ecosystem');
+    if (!ecosystemEl) {
+      return;
+    }
+
+    event?.preventDefault();
+    ecosystemEl.scrollIntoView({
+      behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+      block: 'start',
+    });
+
+    if (window.location.hash !== '#ecosystem') {
+      window.history.replaceState(
+        null,
+        '',
+        `${siteConfig.routes.home}#ecosystem`,
+      );
     }
   };
 
@@ -110,7 +269,10 @@ export function Hero() {
       className="hero-section"
       aria-labelledby="hero-heading"
     >
-      <div className="hero-section__backdrop" aria-hidden="true" />
+      <div className="hero-section__backdrop" aria-hidden="true">
+        <div className="hero-section__backdrop-grid" />
+        <div className="hero-section__backdrop-cursor" />
+      </div>
 
       <Container className="hero-section__inner">
         <div className="hero-section__header">
@@ -141,7 +303,13 @@ export function Hero() {
               to={siteConfig.routes.products}
               variant="primary"
               size="lg"
-              icon={<ArrowRight size={18} strokeWidth={1.75} />}
+              icon={
+                <ArrowRight
+                  size={18}
+                  strokeWidth={1.75}
+                  className="hero-section__cta-arrow"
+                />
+              }
               iconPosition="right"
             >
               Explore FOSTER
@@ -158,12 +326,17 @@ export function Hero() {
         </div>
 
         <div
+          ref={stageRef}
           className="hero-stage"
           role="img"
           aria-label="Conceptual preview of the FOSTER desktop workspace showing team channels, shared project context, linked action items, active meeting agenda, and workspace governance."
           data-hero-reveal="stage"
         >
-          <div className="hero-workspace" aria-hidden="true">
+          <div
+            ref={workspaceRef}
+            className="hero-workspace"
+            aria-hidden="true"
+          >
             <div className="hero-workspace__chrome">
               <div className="hero-workspace__chrome-brand">
                 <Logo
@@ -293,7 +466,10 @@ export function Hero() {
                 </div>
 
                 <div className="hero-workspace__composer">
-                  <span>Write an update to #product-launch…</span>
+                  <span className="hero-workspace__composer-input">
+                    <span>Write an update to #product-launch</span>
+                    <span className="hero-workspace__caret" />
+                  </span>
                   <span className="hero-workspace__composer-badge">
                     Enter to post
                   </span>
@@ -303,49 +479,56 @@ export function Hero() {
           </div>
 
           <div className="hero-stage__layers" aria-hidden="true">
-            <div
-              className="hero-layer hero-layer--security"
-              data-hero-reveal="layer"
-            >
-              <div className="hero-layer__header">
-                <span className="hero-layer__eyebrow">Security</span>
-                <Lock size={14} strokeWidth={1.75} />
+            <div className="hero-layer-reveal" data-hero-reveal="layer">
+              <div
+                ref={securityLayerRef}
+                className="hero-layer hero-layer--security"
+              >
+                <div className="hero-layer__header">
+                  <span className="hero-layer__eyebrow">Security</span>
+                  <Lock size={14} strokeWidth={1.75} />
+                </div>
+                <p className="hero-layer__title">
+                  Role-based workspace governance
+                </p>
+                <ul className="hero-layer__checklist">
+                  <li>
+                    <CheckCircle2 size={14} strokeWidth={1.75} />
+                    <span>Organizational access controls</span>
+                  </li>
+                  <li>
+                    <CheckCircle2 size={14} strokeWidth={1.75} />
+                    <span>Verified workspace audit clarity</span>
+                  </li>
+                </ul>
               </div>
-              <p className="hero-layer__title">
-                Role-based workspace governance
-              </p>
-              <ul className="hero-layer__checklist">
-                <li>
-                  <CheckCircle2 size={14} strokeWidth={1.75} />
-                  <span>Organizational access controls</span>
-                </li>
-                <li>
-                  <CheckCircle2 size={14} strokeWidth={1.75} />
-                  <span>Verified workspace audit clarity</span>
-                </li>
-              </ul>
             </div>
 
-            <div
-              className="hero-layer hero-layer--meeting"
-              data-hero-reveal="layer"
-            >
-              <div className="hero-layer__header">
-                <span className="hero-layer__eyebrow">Meetings</span>
-                <span className="hero-layer__live">Live session</span>
-              </div>
-              <p className="hero-layer__title">Release Cadence Alignment</p>
-              <p className="hero-layer__summary">
-                Instant team call from #product-launch with shared agenda and
-                follow-up notes.
-              </p>
-              <div className="hero-layer__participants">
-                <div className="hero-layer__avatars">
-                  <span>AL</span>
-                  <span>MK</span>
-                  <span>NR</span>
+            <div className="hero-layer-reveal" data-hero-reveal="layer">
+              <div
+                ref={meetingLayerRef}
+                className="hero-layer hero-layer--meeting"
+              >
+                <div className="hero-layer__header">
+                  <span className="hero-layer__eyebrow">Meetings</span>
+                  <span className="hero-layer__live">
+                    <span className="hero-layer__live-dot" />
+                    Live session
+                  </span>
                 </div>
-                <span className="hero-layer__count">Audio &amp; video</span>
+                <p className="hero-layer__title">Release Cadence Alignment</p>
+                <p className="hero-layer__summary">
+                  Instant team call from #product-launch with shared agenda and
+                  follow-up notes.
+                </p>
+                <div className="hero-layer__participants">
+                  <div className="hero-layer__avatars">
+                    <span>AL</span>
+                    <span>MK</span>
+                    <span>NR</span>
+                  </div>
+                  <span className="hero-layer__count">Audio &amp; video</span>
+                </div>
               </div>
             </div>
           </div>

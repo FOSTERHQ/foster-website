@@ -1,0 +1,74 @@
+.download-onboarding {
+  padding-block: var(--section-padding-xl);
+  border-bottom: var(--border-width-thin) solid var(--color-border-subtle);
+}
+
+.download-onboarding__steps {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.download-step-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-5);
+  border-radius: var(--radius-xl);
+  background-color: var(--color-surface-secondary);
+  border: var(--border-width-thin) solid var(--color-border-subtle);
+  min-width: 0;
+  transition:
+    transform var(--duration-base) var(--ease-emphasized),
+    border-color var(--transition-fast),
+    box-shadow var(--transition-base);
+}
+
+.download-step-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--color-border-hover);
+  box-shadow: var(--shadow-sm);
+}
+
+.download-step-card__num {
+  font-size: var(--text-caption);
+  font-weight: var(--font-weight-bold);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-secondary);
+  transition: color var(--transition-fast);
+}
+
+.download-step-card:hover .download-step-card__num {
+  color: var(--color-text-primary);
+}
+
+.download-step-card__title {
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--leading-ui);
+  color: var(--color-text-primary);
+}
+
+.download-step-card__detail {
+  font-size: var(--text-caption);
+  line-height: var(--leading-sm);
+  color: var(--color-text-secondary);
+}
+
+@media (max-width: 1023px) {
+  .download-onboarding__steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .download-onboarding__steps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .download-step-card:hover {
+    transform: none;
+  }
+}

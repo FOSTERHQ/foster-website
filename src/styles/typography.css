@@ -16,12 +16,7 @@ body {
 }
 
 /* Headings & Display */
-h1,
-h2,
-h3,
-h4,
-h5,
-h6,
+:where(h1, h2, h3, h4, h5, h6),
 .text-display,
 .text-h1,
 .text-h2,
@@ -39,7 +34,7 @@ h6,
   letter-spacing: var(--tracking-display);
 }
 
-h1,
+:where(h1),
 .text-h1 {
   font-size: var(--text-h1);
   font-weight: var(--font-weight-bold);
@@ -47,7 +42,7 @@ h1,
   letter-spacing: var(--tracking-h1);
 }
 
-h2,
+:where(h2),
 .text-h2 {
   font-size: var(--text-h2);
   font-weight: var(--font-weight-semibold);
@@ -55,7 +50,7 @@ h2,
   letter-spacing: var(--tracking-h2);
 }
 
-h3,
+:where(h3),
 .text-h3 {
   font-size: var(--text-h3);
   font-weight: var(--font-weight-semibold);
@@ -63,7 +58,7 @@ h3,
   letter-spacing: var(--tracking-h3);
 }
 
-h4,
+:where(h4),
 .text-h4 {
   font-size: var(--text-h4);
   font-weight: var(--font-weight-semibold);
@@ -71,14 +66,14 @@ h4,
   letter-spacing: var(--tracking-h4);
 }
 
-h5 {
+:where(h5) {
   font-size: var(--text-body);
   font-weight: var(--font-weight-semibold);
   line-height: var(--leading-body);
   letter-spacing: var(--tracking-body);
 }
 
-h6 {
+:where(h6) {
   font-size: var(--text-body-sm);
   font-weight: var(--font-weight-semibold);
   line-height: var(--leading-sm);
@@ -92,18 +87,20 @@ h6 {
   font-weight: var(--font-weight-regular);
   line-height: var(--leading-body-lg);
   letter-spacing: var(--tracking-body);
+  text-wrap: pretty;
 }
 
-p,
+:where(p),
 .text-body {
   font-family: var(--font-body);
   font-size: var(--text-body);
   font-weight: var(--font-weight-regular);
   line-height: var(--leading-body);
   letter-spacing: var(--tracking-body);
+  text-wrap: pretty;
 }
 
-small,
+:where(small),
 .text-body-sm,
 .text-sm {
   font-family: var(--font-body);
@@ -113,7 +110,7 @@ small,
   letter-spacing: var(--tracking-body);
 }
 
-figcaption,
+:where(figcaption),
 .text-caption {
   font-family: var(--font-body);
   font-size: var(--text-caption);
@@ -131,23 +128,21 @@ figcaption,
   text-transform: uppercase;
 }
 
-strong,
-b {
+:where(strong, b) {
   font-weight: var(--font-weight-semibold);
 }
 
-a {
+:where(a) {
   font-family: inherit;
 }
 
 /* Navigation, Buttons, Labels & Form Controls */
-nav,
-nav a,
+:where(nav, nav a),
 .text-nav {
   font-family: var(--font-body);
 }
 
-nav a,
+:where(nav a),
 .text-nav {
   font-size: var(--text-nav);
   font-weight: var(--font-weight-medium);
@@ -155,18 +150,11 @@ nav a,
   letter-spacing: var(--tracking-ui);
 }
 
-button,
-input,
-textarea,
-select,
-optgroup {
+:where(button, input, textarea, select, optgroup) {
   font-family: var(--font-body);
 }
 
-button,
-[type='button'],
-[type='submit'],
-[type='reset'],
+:where(button, [type='button'], [type='submit'], [type='reset']),
 .text-button {
   font-family: var(--font-body);
   font-size: var(--text-button);
@@ -175,25 +163,21 @@ button,
   letter-spacing: var(--tracking-ui);
 }
 
-input,
-textarea,
-select {
+:where(input, textarea, select) {
   font-size: var(--text-body);
   font-weight: var(--font-weight-regular);
   line-height: var(--leading-body);
   letter-spacing: var(--tracking-body);
 }
 
-input::placeholder,
-textarea::placeholder {
+:where(input, textarea)::placeholder {
   font-family: var(--font-body);
   font-weight: var(--font-weight-regular);
   color: var(--color-text-muted);
   opacity: 1;
 }
 
-label,
-legend {
+:where(label, legend) {
   font-family: var(--font-body);
   font-size: var(--text-body-sm);
   font-weight: var(--font-weight-medium);

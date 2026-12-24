@@ -1,0 +1,111 @@
+.contact-categories {
+  padding-block: var(--section-padding-xl);
+  border-bottom: var(--border-width-thin) solid var(--color-border-subtle);
+}
+
+.contact-categories__grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.contact-cat-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: clamp(var(--space-5), 1rem + 1vw, var(--space-6));
+  border-radius: var(--radius-xl);
+  background-color: var(--color-surface-primary);
+  border: var(--border-width-thin) solid var(--color-border-subtle);
+  text-align: left;
+  min-width: 0;
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+
+.contact-cat-card:nth-child(-n + 2) {
+  grid-column: span 3;
+}
+
+.contact-cat-card:nth-child(n + 3) {
+  grid-column: span 2;
+}
+
+.contact-cat-card:hover {
+  border-color: var(--color-border-hover);
+}
+
+.contact-cat-card.is-selected {
+  background-color: var(--color-obsidian);
+  border-color: var(--color-obsidian);
+  color: var(--color-pure-white);
+  box-shadow: var(--shadow-md);
+}
+
+.contact-cat-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: var(--space-2);
+}
+
+.contact-cat-card__index {
+  font-size: var(--text-caption);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text-secondary);
+}
+
+.contact-cat-card.is-selected .contact-cat-card__index {
+  color: var(--color-muted-grey);
+}
+
+.contact-cat-card__active-tag {
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-full);
+  background-color: var(--color-pure-white);
+  color: var(--color-obsidian);
+  font-size: 0.6875rem;
+  font-weight: var(--font-weight-semibold);
+}
+
+.contact-cat-card__title {
+  font-size: var(--text-h3);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--leading-h3);
+  color: var(--color-text-primary);
+}
+
+.contact-cat-card.is-selected .contact-cat-card__title {
+  color: var(--color-pure-white);
+}
+
+.contact-cat-card__desc {
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--color-text-secondary);
+}
+
+.contact-cat-card.is-selected .contact-cat-card__desc {
+  color: var(--color-muted-grey);
+}
+
+@media (max-width: 1023px) {
+  .contact-categories__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .contact-cat-card:nth-child(-n + 2),
+  .contact-cat-card:nth-child(n + 3) {
+    grid-column: auto;
+  }
+}
+
+@media (max-width: 640px) {
+  .contact-categories__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

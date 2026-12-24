@@ -1,0 +1,86 @@
+.download-cta {
+  padding-block: var(--section-padding-xl);
+}
+
+.download-cta__banner {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: clamp(var(--space-6), 1.5rem + 2vw, var(--space-12));
+  align-items: center;
+  padding: clamp(var(--space-8), 1.5rem + 2.5vw, var(--space-14));
+  border-radius: var(--radius-xl);
+  border: var(--border-width-thin) solid var(--color-border-dark);
+  box-shadow: var(--shadow-dark-lg);
+  transition: border-color var(--transition-fast);
+}
+
+.download-cta__banner:hover {
+  border-color: var(--color-border-dark-strong);
+}
+
+.download-cta__content {
+  grid-column: span 8;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  min-width: 0;
+}
+
+.download-cta__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.download-cta__mark {
+  grid-column: span 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: var(--space-4);
+  padding: var(--space-6);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface-dark);
+  border: var(--border-width-thin) solid var(--color-border-dark);
+  min-width: 0;
+  transition: border-color var(--transition-fast);
+}
+
+.download-cta__banner:hover .download-cta__mark {
+  border-color: var(--color-border-dark-strong);
+}
+
+.download-cta__tagline {
+  font-size: var(--text-caption);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-inverse-secondary);
+}
+
+@media (max-width: 1023px) {
+  .download-cta__banner {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .download-cta__content,
+  .download-cta__mark {
+    grid-column: auto;
+  }
+}
+
+@media (max-width: 640px) {
+  .download-cta__actions {
+    width: 100%;
+  }
+
+  .download-cta__actions .foster-button {
+    width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .download-cta__banner {
+    padding: var(--space-5);
+  }
+}

@@ -1,0 +1,55 @@
+import { useEffect, useRef } from 'react';
+import { animateStaggeredReveal } from '../../../../animations/animationUtils';
+import { Container } from '../../../../components/Container/Container';
+import { SectionHeading } from '../../../../components/SectionHeading/SectionHeading';
+import { audienceProfiles } from '../../productsPageData';
+import './ProductsAudiences.css';
+
+export function ProductsAudiences() {
+  const sectionRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const root = sectionRef.current;
+    if (!root) return;
+    return animateStaggeredReveal(root, '[data-products-reveal]', root);
+  }, []);
+
+  return (
+    <section
+      ref={sectionRef}
+      className="products-audiences surface-subtle"
+      aria-labelledby="products-audiences-heading"
+    >
+      <Container className="products-section__inner">
+        <div className="products-section__header" data-products-reveal>
+          <SectionHeading
+            id="products-audiences-heading"
+            eyebrow="Built for Every Scale"
+            title="Structured for different teams."
+            description="FOSTER is designed to support individual clarity today while scaling naturally across multi-team companies without unnecessary administrative noise."
+          />
+        </div>
+
+        <div className="products-audiences__grid">
+          {audienceProfiles.map((profile) => (
+            <article
+              key={profile.id}
+              className={`audience-card audience-card--${profile.id}`}
+              data-products-reveal
+            >
+              <div className="audience-card__top">
+                <span className="audience-card__index">{profile.index}</span>
+                <span className="audience-card__pill">
+                  {profile.primaryNeed}
+                </span>
+              </div>
+              <h3 className="audience-card__name">{profile.audience}</h3>
+              <p className="audience-card__headline">{profile.headline}</p>
+              <p className="audience-card__desc">{profile.description}</p>
+            </article>
+          ))}
+        </div>
+      </Container>
+    </section>
+  );
+}

@@ -66,12 +66,16 @@ function renderEcosystemPreview(id: EcosystemAreaId) {
               <span>Organization channel</span>
             </div>
             <p className="eco-preview__thread-msg">
-              Desktop architecture notes are ready — thread updates sync directly
-              into the release workspace.
+              Desktop architecture notes are ready — thread updates sync
+              directly into the release workspace.
             </p>
             <div className="eco-preview__bridge">
               <span>Connected to Workspace</span>
-              <ArrowRight size={13} strokeWidth={1.75} />
+              <ArrowRight
+                size={13}
+                strokeWidth={1.75}
+                className="eco-preview__bridge-arrow"
+              />
             </div>
           </div>
         </div>
@@ -84,8 +88,10 @@ function renderEcosystemPreview(id: EcosystemAreaId) {
           aria-hidden="true"
         >
           <div className="eco-preview__dark-head">
-            <FolderKanban size={14} strokeWidth={1.75} />
-            <span>Organization Workspaces</span>
+            <span className="eco-preview__meeting-title">
+              <FolderKanban size={14} strokeWidth={1.75} />
+              <span>Organization Workspaces</span>
+            </span>
           </div>
           <ul className="eco-preview__tree">
             <li className="eco-preview__tree-item is-active">
@@ -139,6 +145,11 @@ function renderEcosystemPreview(id: EcosystemAreaId) {
             <div className="eco-preview__tile is-speaking">
               <span className="eco-preview__tile-avatar">AL</span>
               <span className="eco-preview__tile-name">Amira L.</span>
+              <span className="eco-preview__voice-bars">
+                <span />
+                <span />
+                <span />
+              </span>
             </div>
             <div className="eco-preview__tile">
               <span className="eco-preview__tile-avatar">MK</span>
@@ -235,6 +246,7 @@ function renderEcosystemPreview(id: EcosystemAreaId) {
 export function ProductEcosystem() {
   const sectionRef = useRef<HTMLElement>(null);
 
+  /* Staggered scroll reveal for intro, pillars, workflow bar, and individual cards */
   useEffect(() => {
     const root = sectionRef.current;
     if (!root || prefersReducedMotion()) {
@@ -242,35 +254,122 @@ export function ProductEcosystem() {
     }
 
     const ctx = gsap.context(() => {
-      gsap.from('[data-eco-reveal="intro"]', {
-        opacity: 0,
-        y: 18,
-        duration: 0.55,
-        ease: 'power2.out',
-        clearProps: 'opacity,transform',
+      const introTl = gsap.timeline({
+        defaults: {
+          ease: 'power3.out',
+          clearProps: 'opacity,transform',
+        },
         scrollTrigger: {
           trigger: root,
-          start: 'top 84%',
+          start: 'top 82%',
           once: true,
         },
       });
 
-      gsap.from('[data-eco-reveal="card"]', {
-        opacity: 0,
-        y: 22,
-        duration: 0.55,
-        stagger: 0.1,
-        ease: 'power2.out',
-        clearProps: 'opacity,transform',
-        scrollTrigger: {
-          trigger: '[data-eco-grid]',
-          start: 'top 84%',
-          once: true,
-        },
+      introTl
+        .from('[data-eco-reveal="heading"]', {
+          opacity: 0,
+          y: 16,
+          duration: 0.48,
+        })
+        .from(
+          '[data-eco-reveal="pillar"]',
+          {
+            opacity: 0,
+            y: 12,
+            duration: 0.42,
+            stagger: 0.07,
+          },
+          '-=0.28',
+        )
+        .from(
+          '[data-eco-reveal="flow"]',
+          {
+            opacity: 0,
+            y: 10,
+            duration: 0.4,
+          },
+          '-=0.24',
+        );
+
+      const cards = gsap.utils.toArray<HTMLElement>('[data-eco-reveal="card"]');
+      cards.forEach((card, index) => {
+        gsap.from(card, {
+          opacity: 0,
+          y: 22,
+          duration: 0.54,
+          delay: index % 2 === 1 ? 0.08 : 0,
+          ease: 'power3.out',
+          clearProps: 'opacity,transform',
+          scrollTrigger: {
+            trigger: card,
+            start: 'top 86%',
+            once: true,
+          },
+        });
       });
     }, sectionRef);
 
     return () => ctx.revert();
+  }, []);
+
+  /* Cursor-reactive surface spotlight on ecosystem cards (fine pointer only) */
+  useEffect(() => {
+    const root = sectionRef.current;
+    if (
+      !root ||
+      prefersReducedMotion() ||
+      !window.matchMedia('(hover: hover) and (pointer: fine)').matches
+    ) {
+      return;
+    }
+
+    const cards = Array.from(
+      root.querySelectorAll<HTMLElement>('[data-eco-card]'),
+    );
+    const cleanups: Array<() => void> = [];
+
+    cards.forEach((card) => {
+      let frameId: number | null = null;
+      let pointerX = 0;
+      let pointerY = 0;
+
+      const handlePointerMove = (event: PointerEvent) => {
+        if (event.pointerType !== 'mouse') return;
+        const rect = card.getBoundingClientRect();
+        pointerX = event.clientX - rect.left;
+        pointerY = event.clientY - rect.top;
+
+        if (frameId === null) {
+          frameId = window.requestAnimationFrame(() => {
+            card.style.setProperty('--card-cursor-x', `${pointerX}px`);
+            card.style.setProperty('--card-cursor-y', `${pointerY}px`);
+            card.style.setProperty('--card-cursor-active', '1');
+            frameId = null;
+          });
+        }
+      };
+
+      const handlePointerLeave = () => {
+        card.style.setProperty('--card-cursor-active', '0');
+      };
+
+      card.addEventListener('pointermove', handlePointerMove);
+      card.addEventListener('pointerleave', handlePointerLeave);
+
+      cleanups.push(() => {
+        if (frameId !== null) {
+          window.cancelAnimationFrame(frameId);
+        }
+        card.removeEventListener('pointermove', handlePointerMove);
+        card.removeEventListener('pointerleave', handlePointerLeave);
+        card.style.removeProperty('--card-cursor-active');
+      });
+    });
+
+    return () => {
+      cleanups.forEach((fn) => fn());
+    };
   }, []);
 
   const handleAnchorJump = (
@@ -278,11 +377,18 @@ export function ProductEcosystem() {
     targetId: string,
   ) => {
     const el = document.getElementById(targetId);
-    if (el) {
-      event.preventDefault();
-      el.scrollIntoView({
-        behavior: prefersReducedMotion() ? 'auto' : 'smooth',
-      });
+    if (!el) {
+      return;
+    }
+
+    event.preventDefault();
+    el.scrollIntoView({
+      behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+      block: 'start',
+    });
+
+    if (window.location.hash !== `#${targetId}`) {
+      window.history.replaceState(null, '', `#${targetId}`);
     }
   };
 
@@ -294,8 +400,8 @@ export function ProductEcosystem() {
       aria-labelledby="ecosystem-heading"
     >
       <Container className="product-ecosystem-section__inner">
-        <div className="ecosystem-intro" data-eco-reveal="intro">
-          <div className="ecosystem-intro__lead">
+        <div className="ecosystem-intro">
+          <div className="ecosystem-intro__lead" data-eco-reveal="heading">
             <SectionHeading
               id="ecosystem-heading"
               eyebrow={productEcosystemOverview.eyebrow}
@@ -306,7 +412,11 @@ export function ProductEcosystem() {
 
           <div className="ecosystem-context">
             {ecosystemContextPillars.map((item) => (
-              <div key={item.label} className="ecosystem-context__item">
+              <div
+                key={item.label}
+                className="ecosystem-context__item"
+                data-eco-reveal="pillar"
+              >
                 <p className="ecosystem-context__label">{item.label}</p>
                 <p className="ecosystem-context__detail">{item.detail}</p>
               </div>
@@ -316,13 +426,12 @@ export function ProductEcosystem() {
           <div
             className="ecosystem-flow"
             aria-label="Connected ecosystem workflow"
+            data-eco-reveal="flow"
           >
             <ol className="ecosystem-flow__steps">
               {ecosystemFlowSteps.map((step, idx) => (
                 <li key={step} className="ecosystem-flow__step">
-                  <span className="ecosystem-flow__step-num">
-                    0{idx + 1}
-                  </span>
+                  <span className="ecosystem-flow__step-num">0{idx + 1}</span>
                   <span className="ecosystem-flow__step-text">{step}</span>
                   {idx < ecosystemFlowSteps.length - 1 ? (
                     <ArrowRight
@@ -336,6 +445,7 @@ export function ProductEcosystem() {
               ))}
             </ol>
             <span className="ecosystem-flow__status">
+              <span className="ecosystem-flow__status-dot" aria-hidden="true" />
               Planned desktop ecosystem
             </span>
           </div>
@@ -354,6 +464,7 @@ export function ProductEcosystem() {
               <article
                 key={area.id}
                 className={`ecosystem-card ecosystem-card--${area.layout} ecosystem-card--${area.tone} ${surfaceClass}`}
+                data-eco-card
                 data-eco-reveal="card"
               >
                 <div className="ecosystem-card__top">
@@ -372,6 +483,7 @@ export function ProductEcosystem() {
                     <ArrowUpRight
                       size={15}
                       strokeWidth={1.75}
+                      className="ecosystem-card__link-icon"
                       aria-hidden="true"
                     />
                   </a>

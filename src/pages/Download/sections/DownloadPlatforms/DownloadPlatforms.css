@@ -1,0 +1,168 @@
+.download-platforms {
+  padding-block: var(--section-padding-xl);
+  border-bottom: var(--border-width-thin) solid var(--color-border-subtle);
+}
+
+.download-platforms__grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: clamp(var(--space-4), 1rem + 1vw, var(--space-6));
+}
+
+.platform-card {
+  grid-column: span 3;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: clamp(var(--space-5), 1rem + 1.2vw, var(--space-6));
+  border-radius: var(--radius-xl);
+  background-color: var(--color-surface-primary);
+  border: var(--border-width-thin) solid var(--color-border-subtle);
+  box-shadow: var(--shadow-xs);
+  min-width: 0;
+  transition:
+    transform var(--duration-base) var(--ease-emphasized),
+    border-color var(--transition-fast),
+    box-shadow var(--transition-base);
+}
+
+.platform-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--color-border-hover);
+  box-shadow: var(--shadow-md);
+}
+
+.platform-card--primary {
+  grid-column: span 6;
+  background-color: var(--color-obsidian);
+  color: var(--color-pure-white);
+  border-color: var(--color-border-dark);
+  box-shadow: var(--shadow-dark-lg);
+}
+
+.platform-card--primary:hover {
+  border-color: var(--color-border-dark-strong);
+  box-shadow: var(--shadow-dark-lg);
+}
+
+.platform-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  color: var(--color-text-primary);
+}
+
+.platform-card--primary .platform-card__top {
+  color: var(--color-pure-white);
+}
+
+.platform-card__badge {
+  padding: 4px var(--space-3);
+  border-radius: var(--radius-full);
+  background-color: var(--color-surface-secondary);
+  border: var(--border-width-thin) solid var(--color-border-subtle);
+  font-size: var(--text-caption);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+}
+
+.platform-card__badge.is-primary {
+  background-color: var(--color-pure-white);
+  border-color: var(--color-pure-white);
+  color: var(--color-obsidian);
+  font-weight: var(--font-weight-semibold);
+}
+
+.platform-card__name {
+  font-size: var(--text-h2);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--leading-h2);
+  color: var(--color-text-primary);
+}
+
+.platform-card--primary .platform-card__name {
+  color: var(--color-pure-white);
+}
+
+.platform-card__priority {
+  font-size: var(--text-caption);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+  color: var(--color-text-secondary);
+}
+
+.platform-card--primary .platform-card__priority {
+  color: var(--color-text-inverse-secondary);
+}
+
+.platform-card__summary {
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+  color: var(--color-text-primary);
+}
+
+.platform-card--primary .platform-card__summary {
+  color: var(--color-pure-white);
+}
+
+.platform-card__detail {
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--color-text-secondary);
+}
+
+.platform-card--primary .platform-card__detail {
+  color: var(--color-text-inverse-secondary);
+}
+
+.platform-card__action {
+  margin-top: auto;
+  padding-top: var(--space-3);
+  border-top: var(--border-width-thin) solid var(--color-border-dark);
+}
+
+.platform-card__link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-pure-white);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  transition: opacity var(--transition-fast);
+}
+
+.platform-card__link:hover {
+  opacity: var(--opacity-hover);
+}
+
+@media (max-width: 1023px) {
+  .platform-card--primary {
+    grid-column: span 12;
+  }
+
+  .platform-card:not(.platform-card--primary) {
+    grid-column: span 6;
+  }
+}
+
+@media (max-width: 640px) {
+  .download-platforms__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .platform-card--primary,
+  .platform-card:not(.platform-card--primary) {
+    grid-column: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .platform-card:hover {
+    transform: none;
+  }
+}

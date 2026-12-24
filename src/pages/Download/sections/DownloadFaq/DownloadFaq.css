@@ -1,0 +1,119 @@
+.download-faq {
+  padding-block: var(--section-padding-xl);
+  border-bottom: var(--border-width-thin) solid var(--color-border-subtle);
+}
+
+.download-faq__grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: clamp(var(--space-6), 1.5rem + 2vw, var(--space-12));
+  align-items: start;
+}
+
+.download-faq__header {
+  grid-column: span 5;
+  min-width: 0;
+}
+
+.download-faq__list {
+  grid-column: span 7;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.download-faq-item {
+  border-radius: var(--radius-xl);
+  background-color: var(--color-surface-primary);
+  border: var(--border-width-thin) solid var(--color-border-subtle);
+  transition:
+    border-color var(--transition-fast),
+    box-shadow var(--transition-base);
+}
+
+.download-faq-item:hover:not(.is-open) {
+  border-color: var(--color-border-hover);
+}
+
+.download-faq-item.is-open {
+  border-color: var(--color-border-strong);
+  box-shadow: var(--shadow-sm);
+}
+
+.download-faq-item__trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  width: 100%;
+  min-height: 56px;
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-xl);
+  background-color: transparent;
+  text-align: left;
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--leading-ui);
+  color: var(--color-text-primary);
+}
+
+.download-faq-item__chevron {
+  flex-shrink: 0;
+  color: var(--color-text-secondary);
+  transition:
+    transform var(--transition-base),
+    color var(--transition-fast);
+}
+
+.download-faq-item:hover .download-faq-item__chevron,
+.download-faq-item.is-open .download-faq-item__chevron {
+  color: var(--color-text-primary);
+}
+
+.download-faq-item.is-open .download-faq-item__chevron {
+  transform: rotate(180deg);
+}
+
+.download-faq-item__collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    grid-template-rows var(--transition-base),
+    opacity var(--transition-fast),
+    visibility 0s linear var(--duration-base);
+}
+
+.download-faq-item__collapse.is-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  visibility: visible;
+  transition:
+    grid-template-rows var(--transition-slow),
+    opacity var(--transition-base) 40ms,
+    visibility 0s linear 0s;
+}
+
+.download-faq-item__answer-inner {
+  overflow: hidden;
+}
+
+.download-faq-item__answer {
+  padding: 0 var(--space-5) var(--space-5);
+  font-size: var(--text-sm);
+  line-height: var(--leading-body);
+  color: var(--color-text-secondary);
+}
+
+@media (max-width: 1023px) {
+  .download-faq__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .download-faq__header,
+  .download-faq__list {
+    grid-column: auto;
+  }
+}

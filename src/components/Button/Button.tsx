@@ -1,12 +1,15 @@
+import { useCallback, useEffect, useRef } from 'react';
 import type {
   AriaAttributes,
   ButtonHTMLAttributes,
   HTMLAttributeAnchorTarget,
   HTMLAttributes,
   MouseEvent,
+  PointerEvent as ReactPointerEvent,
   ReactNode,
 } from 'react';
 import { Link } from 'react-router-dom';
+import { prefersReducedMotion } from '../../animations/animationUtils';
 import './Button.css';
 
 export type ButtonVariant =
@@ -61,11 +64,67 @@ export function Button({
   form,
   className = '',
   onClick,
+  onPointerMove,
+  onPointerLeave,
   tabIndex,
   role,
   ...sharedProps
 }: ButtonProps) {
   const isDisabled = disabled || loading;
+  const rafRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (rafRef.current !== null) {
+        window.cancelAnimationFrame(rafRef.current);
+      }
+    };
+  }, []);
+
+  const handlePointerMove = useCallback(
+    (event: ReactPointerEvent<HTMLElement>) => {
+      onPointerMove?.(event);
+
+      if (
+        isDisabled ||
+        event.pointerType !== 'mouse' ||
+        prefersReducedMotion()
+      ) {
+        return;
+      }
+
+      const targetEl = event.currentTarget;
+      const clientX = event.clientX;
+      const clientY = event.clientY;
+
+      if (rafRef.current !== null) {
+        window.cancelAnimationFrame(rafRef.current);
+      }
+
+      rafRef.current = window.requestAnimationFrame(() => {
+        const rect = targetEl.getBoundingClientRect();
+        targetEl.style.setProperty('--btn-cursor-x', `${clientX - rect.left}px`);
+        targetEl.style.setProperty('--btn-cursor-y', `${clientY - rect.top}px`);
+        targetEl.style.setProperty('--btn-cursor-active', '1');
+        rafRef.current = null;
+      });
+    },
+    [isDisabled, onPointerMove],
+  );
+
+  const handlePointerLeave = useCallback(
+    (event: ReactPointerEvent<HTMLElement>) => {
+      onPointerLeave?.(event);
+
+      if (rafRef.current !== null) {
+        window.cancelAnimationFrame(rafRef.current);
+        rafRef.current = null;
+      }
+
+      event.currentTarget.style.setProperty('--btn-cursor-active', '0');
+    },
+    [onPointerLeave],
+  );
 
   const classes = [
     'foster-button',
@@ -87,13 +146,14 @@ export function Button({
 
   const content = (
     <>
-      {loading ? (
-        <span className="foster-button__spinner" aria-hidden="true" />
-      ) : iconPosition === 'left' ? (
-        iconNode
-      ) : null}
-      <span className="foster-button__label">{children}</span>
-      {!loading && iconPosition === 'right' ? iconNode : null}
+      <span className="foster-button__content">
+        {iconPosition === 'left' ? iconNode : null}
+        <span className="foster-button__label">{children}</span>
+        {iconPosition === 'right' ? iconNode : null}
+      </span>
+      <span className="foster-button__spinner-wrap" aria-hidden="true">
+        <span className="foster-button__spinner" />
+      </span>
     </>
   );
 
@@ -115,6 +175,8 @@ export function Button({
         aria-busy={loading || undefined}
         tabIndex={isDisabled ? -1 : tabIndex}
         onClick={handleLinkClick}
+        onPointerMove={handlePointerMove}
+        onPointerLeave={handlePointerLeave}
         {...sharedProps}
       >
         {content}
@@ -137,6 +199,8 @@ export function Button({
         aria-busy={loading || undefined}
         tabIndex={isDisabled ? -1 : tabIndex}
         onClick={handleLinkClick}
+        onPointerMove={handlePointerMove}
+        onPointerLeave={handlePointerLeave}
         {...sharedProps}
       >
         {content}
@@ -153,6 +217,8 @@ export function Button({
       aria-busy={loading || undefined}
       tabIndex={tabIndex}
       onClick={onClick}
+      onPointerMove={handlePointerMove}
+      onPointerLeave={handlePointerLeave}
       name={name}
       value={value}
       form={form}

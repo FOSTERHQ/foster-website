@@ -1,0 +1,67 @@
+.contact-cta {
+  padding-block: var(--section-padding-xl);
+}
+
+.contact-cta__banner {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: clamp(var(--space-6), 1.5rem + 2vw, var(--space-12));
+  align-items: center;
+  padding: clamp(var(--space-8), 1.5rem + 2.5vw, var(--space-14));
+  border-radius: var(--radius-xl);
+  border: var(--border-width-thin) solid var(--color-border-dark);
+  box-shadow: var(--shadow-dark-lg);
+}
+
+.contact-cta__content {
+  grid-column: span 8;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  min-width: 0;
+}
+
+.contact-cta__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.contact-cta__mark {
+  grid-column: span 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-6);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface-dark);
+  border: var(--border-width-thin) solid var(--color-border-dark);
+  min-width: 0;
+}
+
+@media (max-width: 1023px) {
+  .contact-cta__banner {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .contact-cta__content,
+  .contact-cta__mark {
+    grid-column: auto;
+  }
+}
+
+@media (max-width: 640px) {
+  .contact-cta__actions {
+    width: 100%;
+  }
+
+  .contact-cta__actions .foster-button {
+    width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .contact-cta__banner {
+    padding: var(--space-5);
+  }
+}
