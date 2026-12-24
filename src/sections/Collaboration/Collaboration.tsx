@@ -36,7 +36,7 @@ export function Collaboration() {
 
   const sectionRef = useRef<HTMLElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
-  const hasMountedRef = useRef(false);
+  const prevModeRef = useRef<CollaborationModeId>(activeModeId);
 
   const activeMode =
     collaborationModes.find((mode) => mode.id === activeModeId) ??
@@ -49,10 +49,10 @@ export function Collaboration() {
   }, []);
 
   useEffect(() => {
-    if (!hasMountedRef.current) {
-      hasMountedRef.current = true;
+    if (prevModeRef.current === activeModeId) {
       return;
     }
+    prevModeRef.current = activeModeId;
     const panel = panelRef.current;
     if (!panel) return;
     return animatePanelFade(panel);
@@ -141,8 +141,8 @@ export function Collaboration() {
             </div>
           </div>
 
-          <div className="collaboration-showcase" data-collab-reveal>
-            <div className="collab-window">
+          <div className="collaboration-showcase">
+            <div className="collab-window" data-collab-reveal>
               <div className="collab-window__chrome">
                 <div className="collab-window__title-wrap">
                   <span className="collab-window__icon" aria-hidden="true">

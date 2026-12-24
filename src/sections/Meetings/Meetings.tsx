@@ -33,7 +33,7 @@ export function Meetings() {
 
   const sectionRef = useRef<HTMLElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
-  const hasMountedRef = useRef(false);
+  const prevModeRef = useRef<MeetingModeId>(activeModeId);
 
   const activeMode =
     meetingModes.find((mode) => mode.id === activeModeId) ?? meetingModes[0];
@@ -45,10 +45,10 @@ export function Meetings() {
   }, []);
 
   useEffect(() => {
-    if (!hasMountedRef.current) {
-      hasMountedRef.current = true;
+    if (prevModeRef.current === activeModeId) {
       return;
     }
+    prevModeRef.current = activeModeId;
     const panel = panelRef.current;
     if (!panel) return;
     return animatePanelFade(panel);

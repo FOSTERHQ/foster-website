@@ -38,7 +38,7 @@ export function Communication() {
 
   const sectionRef = useRef<HTMLElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
-  const hasMountedRef = useRef(false);
+  const prevModeRef = useRef<CommunicationModeId>(activeModeId);
 
   const activeMode =
     communicationModes.find((mode) => mode.id === activeModeId) ??
@@ -53,10 +53,10 @@ export function Communication() {
 
   /* Subtle transition when switching between communication modes */
   useEffect(() => {
-    if (!hasMountedRef.current) {
-      hasMountedRef.current = true;
+    if (prevModeRef.current === activeModeId) {
       return;
     }
+    prevModeRef.current = activeModeId;
     const panel = panelRef.current;
     if (!panel) return;
     return animatePanelFade(panel);
@@ -145,8 +145,8 @@ export function Communication() {
             </div>
           </div>
 
-          <div className="communication-showcase" data-comm-reveal>
-            <div className="comm-window">
+          <div className="communication-showcase">
+            <div className="comm-window" data-comm-reveal>
               <div className="comm-window__chrome">
                 <div className="comm-window__channel">
                   <span className="comm-window__icon" aria-hidden="true">

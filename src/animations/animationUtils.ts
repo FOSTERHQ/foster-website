@@ -61,7 +61,7 @@ export function animateStaggeredReveal(
   selector: string,
   trigger?: gsap.DOMTarget,
 ): () => void {
-  if (prefersReducedMotion()) {
+  if (prefersReducedMotion() || !scope.querySelector(selector)) {
     return () => {};
   }
 
@@ -75,8 +75,9 @@ export function animateStaggeredReveal(
       clearProps: 'opacity,transform',
       scrollTrigger: {
         trigger: trigger ?? scope,
-        start: 'top 84%',
+        start: 'top 95%',
         once: true,
+        invalidateOnRefresh: true,
       },
     });
   }, scope);

@@ -32,7 +32,7 @@ export function Security() {
 
   const sectionRef = useRef<HTMLElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
-  const hasMountedRef = useRef(false);
+  const prevModeRef = useRef<SecurityControl['id']>(activeControlId);
 
   const activeControl =
     securityControls.find((item) => item.id === activeControlId) ??
@@ -45,10 +45,10 @@ export function Security() {
   }, []);
 
   useEffect(() => {
-    if (!hasMountedRef.current) {
-      hasMountedRef.current = true;
+    if (prevModeRef.current === activeControlId) {
       return;
     }
+    prevModeRef.current = activeControlId;
     const panel = panelRef.current;
     if (!panel) return;
     return animatePanelFade(panel);
@@ -138,8 +138,8 @@ export function Security() {
             </div>
           </div>
 
-          <div className="security-showcase" data-security-reveal>
-            <div className="security-console">
+          <div className="security-showcase">
+            <div className="security-console" data-security-reveal>
               <div className="security-console__chrome">
                 <div className="security-console__title-wrap">
                   <span

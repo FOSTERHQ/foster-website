@@ -37,7 +37,7 @@ export function Productivity() {
 
   const sectionRef = useRef<HTMLElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
-  const hasMountedRef = useRef(false);
+  const prevModeRef = useRef<ProductivityModeId>(activeModeId);
 
   const activeMode =
     productivityModes.find((mode) => mode.id === activeModeId) ??
@@ -50,10 +50,10 @@ export function Productivity() {
   }, []);
 
   useEffect(() => {
-    if (!hasMountedRef.current) {
-      hasMountedRef.current = true;
+    if (prevModeRef.current === activeModeId) {
       return;
     }
+    prevModeRef.current = activeModeId;
     const panel = panelRef.current;
     if (!panel) return;
     return animatePanelFade(panel);
@@ -142,8 +142,8 @@ export function Productivity() {
             </div>
           </div>
 
-          <div className="productivity-showcase" data-prod-reveal>
-            <div className="prod-window">
+          <div className="productivity-showcase">
+            <div className="prod-window" data-prod-reveal>
               <div className="prod-window__chrome">
                 <div className="prod-window__title-wrap">
                   <span className="prod-window__icon" aria-hidden="true">
