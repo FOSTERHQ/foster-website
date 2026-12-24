@@ -199,3 +199,141 @@ export function getProductPillar(id: ProductPillarId): ProductPillar {
   }
   return pillar;
 }
+
+export type CommunicationModeId =
+  | 'channels'
+  | 'direct'
+  | 'groups'
+  | 'requests';
+
+export interface CommunicationMessage {
+  initials: string;
+  author: string;
+  role: string;
+  time: string;
+  body: string;
+  mutedAvatar?: boolean;
+}
+
+export interface CommunicationMode {
+  id: CommunicationModeId;
+  label: string;
+  summary: string;
+  headerTitle: string;
+  headerMeta: string;
+  contextBadge: string;
+  footerLeft: string;
+  footerRight: string;
+  messages: readonly CommunicationMessage[];
+  requestPreview?: {
+    senderInitials: string;
+    senderName: string;
+    senderOrg: string;
+    note: string;
+  };
+}
+
+export const communicationModes: readonly CommunicationMode[] = [
+  {
+    id: 'channels',
+    label: 'Organization channels',
+    summary:
+      'Organize team discussions by project, department, or topic with clear hierarchy that reduces notification noise.',
+    headerTitle: '# product-engineering',
+    headerMeta: 'Department channel • Quiet notifications',
+    contextBadge: 'Structured topic',
+    footerLeft: 'Indexed for fast message & context search',
+    footerRight: 'Linked to Product Workspace',
+    messages: [
+      {
+        initials: 'AL',
+        author: 'Amira Lin',
+        role: 'Product Lead',
+        time: '09:30',
+        body: 'Published the desktop navigation spec for review. Please keep feedback inside this channel thread so decisions stay searchable.',
+      },
+      {
+        initials: 'MK',
+        author: 'Marcus K.',
+        role: 'Engineering',
+        time: '09:44',
+        body: 'Reviewed and synced with the engineering space. All keyboard focus rules and milestone follow-ups are attached.',
+        mutedAvatar: true,
+      },
+    ],
+  },
+  {
+    id: 'direct',
+    label: 'Direct messaging',
+    summary:
+      'Hold focused one-to-one conversations without cluttering shared project channels or pulling in unrelated teammates.',
+    headerTitle: 'Amira Lin',
+    headerMeta: 'Direct conversation • Focused thread',
+    contextBadge: '1 : 1 clarity',
+    footerLeft: 'Direct context kept separate from team noise',
+    footerRight: 'Ready for instant call',
+    messages: [
+      {
+        initials: 'MK',
+        author: 'Marcus K.',
+        role: 'Engineering',
+        time: '11:05',
+        body: 'Do you want to align on the enterprise rollout notes before the afternoon team cadence?',
+        mutedAvatar: true,
+      },
+      {
+        initials: 'AL',
+        author: 'Amira Lin',
+        role: 'Product Lead',
+        time: '11:08',
+        body: 'Yes — shared the updated summary in your workspace. Let’s walk through the final checklist together.',
+      },
+    ],
+  },
+  {
+    id: 'groups',
+    label: 'Group conversations',
+    summary:
+      'Coordinate multi-person working discussions across teams for fast alignment without creating permanent channels.',
+    headerTitle: 'Design, Engineering & Security',
+    headerMeta: 'Group conversation • 4 teammates',
+    contextBadge: 'Working group',
+    footerLeft: 'Lightweight coordination across teams',
+    footerRight: 'Shared files attached',
+    messages: [
+      {
+        initials: 'SL',
+        author: 'Sora L.',
+        role: 'Design Systems',
+        time: '14:12',
+        body: 'Updated the monochrome surface hierarchy across desktop frames for dark and light views.',
+      },
+      {
+        initials: 'NR',
+        author: 'Nadia R.',
+        role: 'Security',
+        time: '14:18',
+        body: 'Confirmed access permissions align with organization policy. Ready to share with the wider project workspace.',
+        mutedAvatar: true,
+      },
+    ],
+  },
+  {
+    id: 'requests',
+    label: 'Message requests',
+    summary:
+      'Review incoming contact requests with clear sender context before admitting new conversations into your inbox.',
+    headerTitle: 'Incoming message request',
+    headerMeta: 'Inbox screening • Review before accepting',
+    contextBadge: 'Controlled inbox',
+    footerLeft: 'Protects team focus from unsolicited noise',
+    footerRight: 'Organization policy enforced',
+    messages: [],
+    requestPreview: {
+      senderInitials: 'DP',
+      senderName: 'Dev Patel',
+      senderOrg: 'Partner Onboarding Team',
+      note: 'Hello — reaching out to coordinate shared workspace onboarding documentation and schedule a brief alignment call.',
+    },
+  },
+];
