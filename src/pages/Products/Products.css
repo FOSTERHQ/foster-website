@@ -738,6 +738,10 @@
   min-width: 0;
 }
 
+.products-cta__aside .foster-logo {
+  align-self: flex-start;
+}
+
 .products-cta__availability {
   display: flex;
   align-items: flex-start;

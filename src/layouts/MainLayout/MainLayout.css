@@ -5,6 +5,33 @@
   min-height: 100dvh;
 }
 
+.skip-link {
+  position: fixed;
+  top: -100%;
+  left: var(--space-4);
+  z-index: var(--z-modal);
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control-height-md);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-md);
+  background-color: var(--color-obsidian);
+  color: var(--color-pure-white);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-semibold);
+  box-shadow: var(--shadow-lg);
+}
+
+.skip-link:focus,
+.skip-link:focus-visible {
+  top: var(--space-3);
+}
+
 .main-layout__main {
   flex: 1 0 auto;
+}
+
+.main-layout__main:focus {
+  outline: none;
 }

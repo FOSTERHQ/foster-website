@@ -1,4 +1,4 @@
-.foster-logo {
+:where(.foster-logo) {
   display: block;
   width: auto;
   height: auto;
@@ -69,17 +69,20 @@
   aspect-ratio: 1 / 1;
 }
 
-.foster-logo--symbol.foster-logo--sm,
-.foster-logo--app-icon.foster-logo--sm {
+:where(.foster-logo--symbol.foster-logo--sm),
+:where(.foster-logo--app-icon.foster-logo--sm) {
   width: 24px;
+  height: 24px;
 }
 
-.foster-logo--symbol.foster-logo--md,
-.foster-logo--app-icon.foster-logo--md {
+:where(.foster-logo--symbol.foster-logo--md),
+:where(.foster-logo--app-icon.foster-logo--md) {
   width: 32px;
+  height: 32px;
 }
 
-.foster-logo--symbol.foster-logo--lg,
-.foster-logo--app-icon.foster-logo--lg {
+:where(.foster-logo--symbol.foster-logo--lg),
+:where(.foster-logo--app-icon.foster-logo--lg) {
   width: 48px;
+  height: 48px;
 }

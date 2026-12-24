@@ -11,8 +11,13 @@ export interface MainLayoutProps {
 export function MainLayout({ children }: MainLayoutProps) {
   return (
     <div className="main-layout">
+      <a href="#main-content" className="skip-link">
+        Skip to main content
+      </a>
       <Header />
-      <main className="main-layout__main">{children ?? <Outlet />}</main>
+      <main id="main-content" tabIndex={-1} className="main-layout__main">
+        {children ?? <Outlet />}
+      </main>
       <Footer />
     </div>
   );

@@ -3,8 +3,20 @@ import { useLocation } from 'react-router-dom';
 import { ArrowUp } from 'lucide-react';
 import { prefersReducedMotion } from '../../animations/animationUtils';
 import { ScrollTrigger } from '../../animations/gsapConfig';
+import { siteConfig } from '../../constants/siteConfig';
 import { useScrollPosition } from '../../hooks/useScrollPosition';
 import './ScrollToTop.css';
+
+const ROUTE_TITLES: Record<string, string> = {
+  [siteConfig.routes.home]: `${siteConfig.name} — ${siteConfig.tagline}`,
+  [siteConfig.routes.products]: `Products — ${siteConfig.name}`,
+  [siteConfig.routes.about]: `About — ${siteConfig.name}`,
+  [siteConfig.routes.download]: `Download — ${siteConfig.name}`,
+  [siteConfig.routes.contact]: `Contact — ${siteConfig.name}`,
+  [siteConfig.routes.privacyPolicy]: `Privacy Policy — ${siteConfig.name}`,
+  [siteConfig.routes.termsOfService]: `Terms of Service — ${siteConfig.name}`,
+  [siteConfig.routes.cookiePolicy]: `Cookie Policy — ${siteConfig.name}`,
+};
 
 export interface ScrollToTopProps {
   showButton?: boolean;
@@ -14,6 +26,11 @@ export function ScrollToTop({ showButton = false }: ScrollToTopProps) {
   const { pathname, hash, key } = useLocation();
   const prevPathnameRef = useRef(pathname);
   const { isScrolled } = useScrollPosition(320);
+
+  useEffect(() => {
+    document.title =
+      ROUTE_TITLES[pathname] ?? `Page Not Found — ${siteConfig.name}`;
+  }, [pathname]);
 
   useEffect(() => {
     const isCrossRoute = prevPathnameRef.current !== pathname;

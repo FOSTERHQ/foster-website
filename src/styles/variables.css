@@ -11,7 +11,8 @@
   --color-brand-primary: var(--color-obsidian);
   --color-brand-inverse: var(--color-pure-white);
   --color-text-primary: var(--color-obsidian);
-  --color-text-secondary: var(--color-graphite);
+  /* Accessible monochrome secondary text meeting WCAG 2.2 AA (>= 4.5:1) on light and soft surfaces */
+  --color-text-secondary: #666666;
   --color-text-muted: var(--color-muted-grey);
   --color-text-inverse: var(--color-pure-white);
   --color-text-inverse-secondary: var(--color-muted-grey);
