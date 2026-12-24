@@ -1,0 +1,69 @@
+:root {
+  /* Official Monochrome Colour System (FOSTER V2.1) */
+  --color-obsidian: #090909;
+  --color-pure-white: #ffffff;
+  --color-graphite: #777777;
+  --color-dark-surface: #171717;
+  --color-soft-grey: #e8e8e8;
+  --color-muted-grey: #a3a3a3;
+
+  /* Semantic Color Tokens */
+  --color-brand-primary: var(--color-obsidian);
+  --color-brand-inverse: var(--color-pure-white);
+  --color-text-primary: var(--color-obsidian);
+  --color-text-secondary: var(--color-graphite);
+  --color-text-muted: var(--color-muted-grey);
+  --color-text-inverse: var(--color-pure-white);
+  --color-surface-light: var(--color-pure-white);
+  --color-surface-dark: var(--color-dark-surface);
+  --color-surface-obsidian: var(--color-obsidian);
+  --color-border-subtle: var(--color-soft-grey);
+  --color-border-dark: rgba(255, 255, 255, 0.14);
+
+  /* Official Brand Typography: Poppins (V2.1 Mandatory Primary Typeface) */
+  --font-display: 'Poppins', Arial, sans-serif;
+  --font-body: 'Poppins', Arial, sans-serif;
+
+  /* Fluid Type Scale */
+  --text-display: clamp(2.25rem, 1.5rem + 3vw, 4.5rem);
+  --text-h1: clamp(2rem, 1.65rem + 1.5vw, 3rem);
+  --text-h2: clamp(1.625rem, 1.4rem + 0.9vw, 2.25rem);
+  --text-h3: clamp(1.25rem, 1.15rem + 0.5vw, 1.625rem);
+  --text-body-lg: clamp(1.0625rem, 1.02rem + 0.18vw, 1.125rem);
+  --text-body: 1rem;
+  --text-sm: 0.875rem;
+  --text-caption: 0.75rem;
+
+  /* Spacing Scale (4px base unit) */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-20: 5rem;
+  --space-24: 6rem;
+
+  /* Radii */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-full: 9999px;
+
+  /* Layout */
+  --container-max-width: 1200px;
+  --container-narrow-width: 840px;
+  --container-wide-width: 1360px;
+  --container-padding: 1.5rem;
+  --header-height: 72px;
+
+  /* Transitions & Z-Index */
+  --transition-fast: 150ms ease;
+  --transition-base: 220ms ease;
+  --z-header: 100;
+  --z-overlay: 200;
+}

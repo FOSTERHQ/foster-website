@@ -1,0 +1,34 @@
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.text-secondary {
+  color: var(--color-text-secondary);
+}
+
+.text-muted {
+  color: var(--color-text-muted);
+}
+
+.surface-light {
+  background-color: var(--color-surface-light);
+  color: var(--color-text-primary);
+}
+
+.surface-dark {
+  background-color: var(--color-surface-dark);
+  color: var(--color-text-inverse);
+}
+
+.surface-obsidian {
+  background-color: var(--color-surface-obsidian);
+  color: var(--color-text-inverse);
+}

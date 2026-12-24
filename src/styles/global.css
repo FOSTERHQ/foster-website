@@ -1,0 +1,22 @@
+html,
+body {
+  min-height: 100%;
+  background-color: var(--color-surface-light);
+  color: var(--color-text-primary);
+}
+
+#root {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-obsidian);
+  outline-offset: 2px;
+}
+
+::selection {
+  background-color: var(--color-obsidian);
+  color: var(--color-pure-white);
+}

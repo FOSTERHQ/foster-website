@@ -1,0 +1,45 @@
+.product-ecosystem-section {
+  padding-block: var(--space-16);
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.product-ecosystem-section__inner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-10);
+}
+
+.product-ecosystem-section__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--space-6);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.product-ecosystem-section__card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-6);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-lg);
+}
+
+.product-ecosystem-section__card-eyebrow {
+  font-size: var(--text-caption);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-text-secondary);
+}
+
+.product-ecosystem-section__card-title {
+  font-size: var(--text-h3);
+}
+
+.product-ecosystem-section__card-summary {
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+}

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 100 100" role="img" aria-label="FOSTER inverse application icon">
+  <rect width="100" height="100" rx="16" fill="#FFFFFF"/>
+  <g fill="#090909" transform="translate(21 21) scale(0.58)">
+    <path d="M22.5 0 H98.5 Q100 0 100 1.5 V21 Q100 22.5 98.5 22.5 H22.5 V45.3 L0 67.8 V22.5 Z"/>
+    <path d="M37 45.3 H76.5 Q78 45.3 78 46.8 V66.3 Q78 67.8 76.5 67.8 H22.5 V98.5 Q22.5 100 21 100 H1.5 Q0 100 0 98.5 V82.3 Z"/>
+  </g>
+</svg>

@@ -1,0 +1,71 @@
+.foster-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  font-family: var(--font-body);
+  font-weight: 500;
+  border-radius: var(--radius-md);
+  border: 1px solid transparent;
+  transition:
+    background-color var(--transition-fast),
+    color var(--transition-fast),
+    border-color var(--transition-fast);
+  white-space: nowrap;
+}
+
+.foster-button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Sizes */
+.foster-button--sm {
+  min-height: 36px;
+  padding: 0 var(--space-4);
+  font-size: var(--text-sm);
+}
+
+.foster-button--md {
+  min-height: 44px;
+  padding: 0 var(--space-6);
+  font-size: var(--text-body);
+}
+
+.foster-button--lg {
+  min-height: 48px;
+  padding: 0 var(--space-8);
+  font-size: var(--text-body);
+}
+
+/* Variants */
+.foster-button--primary {
+  background-color: var(--color-obsidian);
+  color: var(--color-pure-white);
+  border-color: var(--color-obsidian);
+}
+
+.foster-button--primary:hover:not(:disabled) {
+  background-color: var(--color-dark-surface);
+  border-color: var(--color-dark-surface);
+}
+
+.foster-button--secondary {
+  background-color: var(--color-pure-white);
+  color: var(--color-obsidian);
+  border-color: var(--color-border-subtle);
+}
+
+.foster-button--secondary:hover:not(:disabled) {
+  border-color: var(--color-obsidian);
+}
+
+.foster-button--ghost {
+  background-color: transparent;
+  color: inherit;
+  border-color: transparent;
+}
+
+.foster-button--ghost:hover:not(:disabled) {
+  background-color: rgba(9, 9, 9, 0.06);
+}
