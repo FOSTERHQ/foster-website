@@ -151,6 +151,17 @@
   }
 }
 
+@media (max-width: 767px) {
+  .foster-footer__list {
+    gap: 0;
+  }
+
+  .foster-footer__link {
+    min-height: var(--control-height-md);
+    padding-block: var(--space-2);
+  }
+}
+
 @media (max-width: 480px) {
   .foster-footer__columns {
     grid-template-columns: minmax(0, 1fr);

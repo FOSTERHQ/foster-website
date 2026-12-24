@@ -25,21 +25,21 @@ export function ScrollToTop({ showButton = false }: ScrollToTopProps) {
     if (hash) {
       const targetId = hash.slice(1);
       const scrollBehavior: ScrollBehavior =
-        isCrossRoute || prefersReducedMotion() ? 'auto' : 'smooth';
+        isCrossRoute || prefersReducedMotion() ? 'instant' : 'smooth';
 
       if (isCrossRoute) {
         rafId1 = requestAnimationFrame(() => {
           ScrollTrigger.refresh();
           const targetElement = document.getElementById(targetId);
           targetElement?.scrollIntoView({
-            behavior: 'auto',
+            behavior: 'instant',
             block: 'start',
           });
 
           rafId2 = requestAnimationFrame(() => {
             const alignedTarget = document.getElementById(targetId);
             alignedTarget?.scrollIntoView({
-              behavior: 'auto',
+              behavior: 'instant',
               block: 'start',
             });
           });
@@ -58,7 +58,7 @@ export function ScrollToTop({ showButton = false }: ScrollToTopProps) {
       };
     }
 
-    window.scrollTo({ top: 0, behavior: 'auto' });
+    window.scrollTo({ top: 0, behavior: 'instant' });
     rafId1 = requestAnimationFrame(() => {
       ScrollTrigger.refresh();
     });

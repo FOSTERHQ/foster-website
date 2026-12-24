@@ -430,4 +430,9 @@
     justify-content: space-between;
     gap: var(--space-4);
   }
+
+  .foster-header__nav,
+  .foster-header__actions {
+    display: none;
+  }
 }
