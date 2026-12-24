@@ -11,6 +11,12 @@ export const siteConfig = {
     download: '/download',
     contact: '/contact',
   },
+  /* Planned placeholder anchors until dedicated pages and authentication are introduced */
+  plannedLinks: {
+    solutions: '#solutions',
+    resources: '#resources',
+    signIn: '#sign-in',
+  },
   brandAssets: {
     logoDark: '/brand/foster-logo.svg',
     logoLight: '/brand/foster-logo-white.svg',

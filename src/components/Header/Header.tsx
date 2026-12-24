@@ -1,8 +1,16 @@
-import { useState } from 'react';
-import { Link, NavLink } from 'react-router-dom';
-import { Menu, X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
+import { Link, NavLink, useLocation } from 'react-router-dom';
+import { ArrowRight, ChevronDown, Menu, X } from 'lucide-react';
+import { prefersReducedMotion } from '../../animations/animationUtils';
+import { gsap } from '../../animations/gsapConfig';
 import { siteConfig } from '../../constants/siteConfig';
-import { headerCta, mainNavItems } from '../../data/navigationData';
+import {
+  headerCta,
+  headerSignIn,
+  mainNavItems,
+} from '../../data/navigationData';
+import type { NavItem } from '../../data/navigationData';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
 import { useScrollPosition } from '../../hooks/useScrollPosition';
 import { Button } from '../Button/Button';
@@ -11,94 +19,560 @@ import { Logo } from '../Logo/Logo';
 import './Header.css';
 
 export function Header() {
+  const { pathname } = useLocation();
   const { isScrolled } = useScrollPosition();
-  const isMobile = useMediaQuery('(max-width: 768px)');
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const isMobile = useMediaQuery('(max-width: 900px)');
 
-  const closeMenu = () => setIsMenuOpen(false);
-  const toggleMenu = () => setIsMenuOpen((prev) => !prev);
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [openDropdownId, setOpenDropdownId] = useState<string | null>(null);
+  const [mobileExpandedId, setMobileExpandedId] = useState<string | null>(null);
+
+  const effectiveMenuOpen = isMobile && isMenuOpen;
+  const effectiveDropdownId = !isMobile ? openDropdownId : null;
+  const effectiveMobileExpandedId = effectiveMenuOpen ? mobileExpandedId : null;
+
+  const headerRef = useRef<HTMLElement>(null);
+  const headerInnerRef = useRef<HTMLDivElement>(null);
+  const dropdownWrapperRef = useRef<HTMLLIElement>(null);
+  const dropdownTriggerRef = useRef<HTMLButtonElement>(null);
+  const dropdownPanelRef = useRef<HTMLDivElement>(null);
+  const mobileNavRef = useRef<HTMLElement>(null);
+  const menuToggleRef = useRef<HTMLButtonElement>(null);
+
+  const closeDesktopDropdown = () => setOpenDropdownId(null);
+
+  const closeMobileMenu = () => {
+    setIsMenuOpen(false);
+    setMobileExpandedId(null);
+  };
+
+  const closeAllMenus = () => {
+    closeDesktopDropdown();
+    closeMobileMenu();
+  };
+
+  const toggleMobileMenu = () => {
+    setIsMenuOpen((prev) => {
+      if (prev) {
+        setMobileExpandedId(null);
+      }
+      return !prev;
+    });
+  };
+
+  const toggleDesktopDropdown = (id: string) => {
+    setOpenDropdownId((prev) => (prev === id ? null : id));
+  };
+
+  const toggleMobileAccordion = (id: string) => {
+    setMobileExpandedId((prev) => (prev === id ? null : id));
+  };
+
+  /* Restrained entrance animation on initial mount */
+  useEffect(() => {
+    const target = headerInnerRef.current;
+    if (!target || prefersReducedMotion()) {
+      return;
+    }
+
+    const ctx = gsap.context(() => {
+      gsap.from(target, {
+        opacity: 0,
+        y: -6,
+        duration: 0.4,
+        ease: 'power2.out',
+        clearProps: 'opacity,transform',
+      });
+    }, headerRef);
+
+    return () => ctx.revert();
+  }, []);
+
+  /* Restrained dropdown reveal animation */
+  useEffect(() => {
+    const panel = dropdownPanelRef.current;
+    if (!effectiveDropdownId || !panel || prefersReducedMotion()) {
+      return;
+    }
+
+    const ctx = gsap.context(() => {
+      gsap.from(panel, {
+        opacity: 0,
+        y: -6,
+        duration: 0.18,
+        ease: 'power2.out',
+        clearProps: 'opacity,transform',
+      });
+    }, dropdownWrapperRef);
+
+    return () => ctx.revert();
+  }, [effectiveDropdownId]);
+
+  /* Restrained mobile drawer reveal animation */
+  useEffect(() => {
+    const drawer = mobileNavRef.current;
+    if (!effectiveMenuOpen || !drawer || prefersReducedMotion()) {
+      return;
+    }
+
+    const ctx = gsap.context(() => {
+      gsap.from(drawer, {
+        opacity: 0,
+        y: -8,
+        duration: 0.22,
+        ease: 'power2.out',
+        clearProps: 'opacity,transform',
+      });
+    }, mobileNavRef);
+
+    return () => ctx.revert();
+  }, [effectiveMenuOpen]);
+
+  /* Desktop dropdown outside-click, focus-out, and Escape key handling */
+  useEffect(() => {
+    if (!effectiveDropdownId) {
+      return;
+    }
+
+    const handlePointerDown = (event: PointerEvent) => {
+      if (
+        dropdownWrapperRef.current &&
+        !dropdownWrapperRef.current.contains(event.target as Node)
+      ) {
+        setOpenDropdownId(null);
+      }
+    };
+
+    const handleFocusIn = (event: FocusEvent) => {
+      if (
+        dropdownWrapperRef.current &&
+        !dropdownWrapperRef.current.contains(event.target as Node)
+      ) {
+        setOpenDropdownId(null);
+      }
+    };
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setOpenDropdownId(null);
+        dropdownTriggerRef.current?.focus();
+      }
+    };
+
+    document.addEventListener('pointerdown', handlePointerDown);
+    document.addEventListener('focusin', handleFocusIn);
+    document.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown);
+      document.removeEventListener('focusin', handleFocusIn);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [effectiveDropdownId]);
+
+  /* Mobile menu body scroll lock and Escape key handling */
+  useEffect(() => {
+    if (!effectiveMenuOpen) {
+      return;
+    }
+
+    const previousOverflow = document.body.style.overflow;
+    const previousPaddingRight = document.body.style.paddingRight;
+    const scrollbarWidth =
+      window.innerWidth - document.documentElement.clientWidth;
+
+    document.body.style.overflow = 'hidden';
+    if (scrollbarWidth > 0) {
+      document.body.style.paddingRight = `${scrollbarWidth}px`;
+    }
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setIsMenuOpen(false);
+        setMobileExpandedId(null);
+        menuToggleRef.current?.focus();
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.body.style.paddingRight = previousPaddingRight;
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [effectiveMenuOpen]);
+
+  const handleTriggerKeyDown = (
+    event: ReactKeyboardEvent<HTMLButtonElement>,
+    item: NavItem,
+  ) => {
+    if (!item.dropdown) return;
+
+    if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      if (effectiveDropdownId !== item.id) {
+        setOpenDropdownId(item.id);
+        requestAnimationFrame(() => {
+          const firstLink =
+            dropdownPanelRef.current?.querySelector<HTMLAnchorElement>('a');
+          firstLink?.focus();
+        });
+      } else {
+        const firstLink =
+          dropdownPanelRef.current?.querySelector<HTMLAnchorElement>('a');
+        firstLink?.focus();
+      }
+    }
+  };
+
+  const handleDropdownPanelKeyDown = (
+    event: ReactKeyboardEvent<HTMLDivElement>,
+  ) => {
+    const links = Array.from(
+      dropdownPanelRef.current?.querySelectorAll<HTMLAnchorElement>('a') ?? [],
+    );
+    if (links.length === 0) return;
+
+    const currentIndex = links.indexOf(
+      document.activeElement as HTMLAnchorElement,
+    );
+
+    if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      const nextIndex =
+        currentIndex >= 0 ? (currentIndex + 1) % links.length : 0;
+      links[nextIndex].focus();
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      if (currentIndex <= 0) {
+        dropdownTriggerRef.current?.focus();
+      } else {
+        links[currentIndex - 1].focus();
+      }
+    } else if (event.key === 'Home') {
+      event.preventDefault();
+      links[0].focus();
+    } else if (event.key === 'End') {
+      event.preventDefault();
+      links[links.length - 1].focus();
+    }
+  };
+
+  const headerClasses = [
+    'foster-header',
+    isScrolled ? 'foster-header--scrolled' : '',
+    effectiveMenuOpen ? 'foster-header--menu-open' : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
 
   return (
-    <header
-      className={`foster-header ${isScrolled ? 'foster-header--scrolled' : ''}`}
-    >
-      <Container className="foster-header__inner">
-        <Link
-          to={siteConfig.routes.home}
-          className="foster-header__brand"
-          aria-label={`${siteConfig.name} home`}
-          onClick={closeMenu}
-        >
-          <Logo variant="dark" size="md" />
-        </Link>
-
-        {!isMobile ? (
-          <>
-            <nav className="foster-header__nav" aria-label="Primary navigation">
-              <ul className="foster-header__nav-list">
-                {mainNavItems.map((item) => (
-                  <li key={item.path}>
-                    <NavLink
-                      to={item.path}
-                      end={item.path === siteConfig.routes.home}
-                      className={({ isActive }) =>
-                        `foster-header__nav-link ${isActive ? 'is-active' : ''}`
-                      }
-                    >
-                      {item.label}
-                    </NavLink>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-
-            <div className="foster-header__actions">
-              <Button to={headerCta.path} variant="primary" size="sm">
-                {headerCta.label}
-              </Button>
-            </div>
-          </>
-        ) : (
-          <button
-            type="button"
-            className="foster-header__menu-toggle"
-            aria-label={isMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            aria-expanded={isMenuOpen}
-            aria-controls="primary-mobile-nav"
-            onClick={toggleMenu}
+    <header ref={headerRef} className={headerClasses}>
+      <Container>
+        <div ref={headerInnerRef} className="foster-header__inner">
+          <Link
+            to={siteConfig.routes.home}
+            className="foster-header__brand"
+            aria-label={`${siteConfig.name} home`}
+            onClick={closeAllMenus}
           >
-            {isMenuOpen ? (
-              <X size={24} strokeWidth={1.75} aria-hidden="true" />
-            ) : (
-              <Menu size={24} strokeWidth={1.75} aria-hidden="true" />
-            )}
-          </button>
-        )}
+            <Logo variant="dark" size="md" alt="" />
+          </Link>
+
+          {!isMobile ? (
+            <>
+              <nav
+                className="foster-header__nav"
+                aria-label="Primary navigation"
+              >
+                <ul className="foster-header__nav-list">
+                  {mainNavItems.map((item) => {
+                    if (item.dropdown) {
+                      const isOpen = effectiveDropdownId === item.id;
+                      const isRouteActive =
+                        item.path !== undefined && pathname === item.path;
+                      const panelId = `header-dropdown-${item.id}`;
+
+                      return (
+                        <li
+                          key={item.id}
+                          ref={dropdownWrapperRef}
+                          className="foster-header__nav-item foster-header__nav-item--dropdown"
+                        >
+                          <button
+                            ref={dropdownTriggerRef}
+                            type="button"
+                            className={`foster-header__dropdown-trigger ${
+                              isOpen ? 'is-open' : ''
+                            } ${isRouteActive ? 'is-active' : ''}`}
+                            aria-expanded={isOpen}
+                            aria-controls={panelId}
+                            aria-haspopup="true"
+                            onClick={() => toggleDesktopDropdown(item.id)}
+                            onKeyDown={(e) => handleTriggerKeyDown(e, item)}
+                          >
+                            <span>{item.label}</span>
+                            <ChevronDown
+                              size={16}
+                              strokeWidth={1.75}
+                              className="foster-header__chevron"
+                              aria-hidden="true"
+                            />
+                          </button>
+
+                          {isOpen ? (
+                            <div className="foster-header__dropdown-anchor">
+                              <div
+                                ref={dropdownPanelRef}
+                                id={panelId}
+                                className="foster-header__dropdown-panel"
+                                aria-label={`${item.label} menu`}
+                                onKeyDown={handleDropdownPanelKeyDown}
+                              >
+                                <div className="foster-header__dropdown-grid">
+                                  {item.dropdown.items.map((subItem) => (
+                                    <Link
+                                      key={subItem.id}
+                                      to={subItem.path}
+                                      className="foster-header__dropdown-link"
+                                      onClick={closeDesktopDropdown}
+                                    >
+                                      <span className="foster-header__dropdown-title">
+                                        {subItem.label}
+                                      </span>
+                                      <span className="foster-header__dropdown-desc">
+                                        {subItem.description}
+                                      </span>
+                                    </Link>
+                                  ))}
+                                </div>
+
+                                <div className="foster-header__dropdown-footer">
+                                  <Link
+                                    to={item.dropdown.footerLink.path}
+                                    className="foster-header__dropdown-all"
+                                    onClick={closeDesktopDropdown}
+                                  >
+                                    <span>
+                                      {item.dropdown.footerLink.label}
+                                    </span>
+                                    <ArrowRight
+                                      size={16}
+                                      strokeWidth={1.75}
+                                      aria-hidden="true"
+                                    />
+                                  </Link>
+                                </div>
+                              </div>
+                            </div>
+                          ) : null}
+                        </li>
+                      );
+                    }
+
+                    if (item.path) {
+                      return (
+                        <li key={item.id} className="foster-header__nav-item">
+                          <NavLink
+                            to={item.path}
+                            end={item.path === siteConfig.routes.home}
+                            className={({ isActive }) =>
+                              `foster-header__nav-link ${
+                                isActive ? 'is-active' : ''
+                              }`
+                            }
+                            onClick={closeDesktopDropdown}
+                          >
+                            {item.label}
+                          </NavLink>
+                        </li>
+                      );
+                    }
+
+                    return (
+                      <li key={item.id} className="foster-header__nav-item">
+                        <a
+                          href={item.href}
+                          className="foster-header__nav-link"
+                          onClick={closeDesktopDropdown}
+                        >
+                          {item.label}
+                        </a>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </nav>
+
+              <div className="foster-header__actions">
+                <Button
+                  href={headerSignIn.href}
+                  variant="ghost"
+                  size="sm"
+                  onClick={closeDesktopDropdown}
+                >
+                  {headerSignIn.label}
+                </Button>
+                <Button
+                  to={headerCta.path}
+                  variant="primary"
+                  size="sm"
+                  onClick={closeDesktopDropdown}
+                >
+                  {headerCta.label}
+                </Button>
+              </div>
+            </>
+          ) : (
+            <button
+              ref={menuToggleRef}
+              type="button"
+              className="foster-header__menu-toggle"
+              aria-label={
+                effectiveMenuOpen
+                  ? 'Close navigation menu'
+                  : 'Open navigation menu'
+              }
+              aria-expanded={effectiveMenuOpen}
+              aria-controls="primary-mobile-nav"
+              onClick={toggleMobileMenu}
+            >
+              {effectiveMenuOpen ? (
+                <X size={22} strokeWidth={1.75} aria-hidden="true" />
+              ) : (
+                <Menu size={22} strokeWidth={1.75} aria-hidden="true" />
+              )}
+            </button>
+          )}
+        </div>
       </Container>
 
-      {isMobile && isMenuOpen ? (
+      {effectiveMenuOpen ? (
         <nav
+          ref={mobileNavRef}
           id="primary-mobile-nav"
           className="foster-header__mobile-nav"
           aria-label="Mobile navigation"
         >
-          <Container>
+          <Container className="foster-header__mobile-container">
             <ul className="foster-header__mobile-list">
-              {mainNavItems.map((item) => (
-                <li key={item.path}>
-                  <NavLink
-                    to={item.path}
-                    end={item.path === siteConfig.routes.home}
-                    className={({ isActive }) =>
-                      `foster-header__mobile-link ${isActive ? 'is-active' : ''}`
-                    }
-                    onClick={closeMenu}
-                  >
-                    {item.label}
-                  </NavLink>
-                </li>
-              ))}
+              {mainNavItems.map((item) => {
+                if (item.dropdown) {
+                  const isExpanded = effectiveMobileExpandedId === item.id;
+                  const subMenuId = `mobile-submenu-${item.id}`;
+                  const isRouteActive =
+                    item.path !== undefined && pathname === item.path;
+
+                  return (
+                    <li key={item.id} className="foster-header__mobile-item">
+                      <button
+                        type="button"
+                        className={`foster-header__mobile-trigger ${
+                          isExpanded ? 'is-expanded' : ''
+                        } ${isRouteActive ? 'is-active' : ''}`}
+                        aria-expanded={isExpanded}
+                        aria-controls={subMenuId}
+                        onClick={() => toggleMobileAccordion(item.id)}
+                      >
+                        <span>{item.label}</span>
+                        <ChevronDown
+                          size={18}
+                          strokeWidth={1.75}
+                          className="foster-header__chevron"
+                          aria-hidden="true"
+                        />
+                      </button>
+
+                      {isExpanded ? (
+                        <ul
+                          id={subMenuId}
+                          className="foster-header__mobile-sublist"
+                        >
+                          <li>
+                            <Link
+                              to={item.dropdown.footerLink.path}
+                              className="foster-header__mobile-sublink foster-header__mobile-sublink--overview"
+                              onClick={closeMobileMenu}
+                            >
+                              {item.dropdown.footerLink.label}
+                            </Link>
+                          </li>
+                          {item.dropdown.items.map((subItem) => (
+                            <li key={subItem.id}>
+                              <Link
+                                to={subItem.path}
+                                className="foster-header__mobile-sublink"
+                                onClick={closeMobileMenu}
+                              >
+                                <span className="foster-header__mobile-sublabel">
+                                  {subItem.label}
+                                </span>
+                                <span className="foster-header__mobile-subdesc">
+                                  {subItem.description}
+                                </span>
+                              </Link>
+                            </li>
+                          ))}
+                        </ul>
+                      ) : null}
+                    </li>
+                  );
+                }
+
+                if (item.path) {
+                  return (
+                    <li key={item.id} className="foster-header__mobile-item">
+                      <NavLink
+                        to={item.path}
+                        end={item.path === siteConfig.routes.home}
+                        className={({ isActive }) =>
+                          `foster-header__mobile-link ${
+                            isActive ? 'is-active' : ''
+                          }`
+                        }
+                        onClick={closeMobileMenu}
+                      >
+                        {item.label}
+                      </NavLink>
+                    </li>
+                  );
+                }
+
+                return (
+                  <li key={item.id} className="foster-header__mobile-item">
+                    <a
+                      href={item.href}
+                      className="foster-header__mobile-link"
+                      onClick={closeMobileMenu}
+                    >
+                      {item.label}
+                    </a>
+                  </li>
+                );
+              })}
             </ul>
+
+            <div className="foster-header__mobile-actions">
+              <Button
+                href={headerSignIn.href}
+                variant="outline"
+                size="lg"
+                fullWidth
+                onClick={closeMobileMenu}
+              >
+                {headerSignIn.label}
+              </Button>
+              <Button
+                to={headerCta.path}
+                variant="primary"
+                size="lg"
+                fullWidth
+                onClick={closeMobileMenu}
+              >
+                {headerCta.label}
+              </Button>
+            </div>
           </Container>
         </nav>
       ) : null}

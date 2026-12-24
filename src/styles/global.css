@@ -38,3 +38,7 @@ body {
   background-color: var(--color-pure-white);
   color: var(--color-obsidian);
 }
+
+section[id] {
+  scroll-margin-top: var(--header-height);
+}

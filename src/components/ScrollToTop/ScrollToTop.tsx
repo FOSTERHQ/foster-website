@@ -10,12 +10,22 @@ export interface ScrollToTopProps {
 }
 
 export function ScrollToTop({ showButton = false }: ScrollToTopProps) {
-  const { pathname } = useLocation();
+  const { pathname, hash } = useLocation();
   const { isScrolled } = useScrollPosition(320);
 
   useEffect(() => {
+    if (hash) {
+      const targetElement = document.getElementById(hash.slice(1));
+      if (targetElement) {
+        targetElement.scrollIntoView({
+          behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+        });
+      }
+      return;
+    }
+
     window.scrollTo({ top: 0, behavior: 'auto' });
-  }, [pathname]);
+  }, [pathname, hash]);
 
   if (!showButton || !isScrolled) {
     return null;
