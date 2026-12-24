@@ -39,6 +39,7 @@ export function animateSectionReveal(
         duration,
         delay,
         ease: ANIMATION_DEFAULTS.ease,
+        clearProps: 'opacity,transform',
         scrollTrigger: trigger
           ? {
               trigger,
@@ -49,6 +50,56 @@ export function animateSectionReveal(
       },
     );
   });
+
+  return () => {
+    ctx.revert();
+  };
+}
+
+export function animateStaggeredReveal(
+  scope: HTMLElement,
+  selector: string,
+  trigger?: gsap.DOMTarget,
+): () => void {
+  if (prefersReducedMotion()) {
+    return () => {};
+  }
+
+  const ctx = gsap.context(() => {
+    gsap.from(selector, {
+      opacity: 0,
+      y: 20,
+      duration: 0.55,
+      stagger: 0.1,
+      ease: ANIMATION_DEFAULTS.ease,
+      clearProps: 'opacity,transform',
+      scrollTrigger: {
+        trigger: trigger ?? scope,
+        start: 'top 84%',
+        once: true,
+      },
+    });
+  }, scope);
+
+  return () => {
+    ctx.revert();
+  };
+}
+
+export function animatePanelFade(target: HTMLElement): () => void {
+  if (prefersReducedMotion()) {
+    return () => {};
+  }
+
+  const ctx = gsap.context(() => {
+    gsap.from(target, {
+      opacity: 0.35,
+      y: 6,
+      duration: 0.22,
+      ease: ANIMATION_DEFAULTS.ease,
+      clearProps: 'opacity,transform',
+    });
+  }, target);
 
   return () => {
     ctx.revert();

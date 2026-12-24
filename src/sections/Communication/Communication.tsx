@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
 import {
   ArrowRight,
   Hash,
@@ -9,8 +8,10 @@ import {
   ShieldCheck,
   Users,
 } from 'lucide-react';
-import { prefersReducedMotion } from '../../animations/animationUtils';
-import { gsap } from '../../animations/gsapConfig';
+import {
+  animatePanelFade,
+  animateStaggeredReveal,
+} from '../../animations/animationUtils';
 import { Button } from '../../components/Button/Button';
 import { Container } from '../../components/Container/Container';
 import { SectionHeading } from '../../components/SectionHeading/SectionHeading';
@@ -20,6 +21,7 @@ import {
   getProductPillar,
 } from '../../data/productData';
 import type { CommunicationModeId } from '../../data/productData';
+import { handleTabListKeyDown } from '../../hooks/useTabNavigation';
 import './Communication.css';
 
 const MODE_ICONS: Record<CommunicationModeId, typeof Hash> = {
@@ -45,27 +47,8 @@ export function Communication() {
   /* Restrained scroll-triggered section entrance */
   useEffect(() => {
     const root = sectionRef.current;
-    if (!root || prefersReducedMotion()) {
-      return;
-    }
-
-    const ctx = gsap.context(() => {
-      gsap.from('[data-comm-reveal]', {
-        opacity: 0,
-        y: 20,
-        duration: 0.55,
-        stagger: 0.1,
-        ease: 'power2.out',
-        clearProps: 'opacity,transform',
-        scrollTrigger: {
-          trigger: root,
-          start: 'top 84%',
-          once: true,
-        },
-      });
-    }, sectionRef);
-
-    return () => ctx.revert();
+    if (!root) return;
+    return animateStaggeredReveal(root, '[data-comm-reveal]', root);
   }, []);
 
   /* Subtle transition when switching between communication modes */
@@ -74,50 +57,10 @@ export function Communication() {
       hasMountedRef.current = true;
       return;
     }
-
     const panel = panelRef.current;
-    if (!panel || prefersReducedMotion()) {
-      return;
-    }
-
-    const ctx = gsap.context(() => {
-      gsap.from(panel, {
-        opacity: 0.35,
-        y: 6,
-        duration: 0.22,
-        ease: 'power2.out',
-        clearProps: 'opacity,transform',
-      });
-    }, panelRef);
-
-    return () => ctx.revert();
+    if (!panel) return;
+    return animatePanelFade(panel);
   }, [activeModeId]);
-
-  const handleTabKeyDown = (
-    event: ReactKeyboardEvent<HTMLButtonElement>,
-    index: number,
-  ) => {
-    const count = communicationModes.length;
-    let nextIndex = -1;
-
-    if (event.key === 'ArrowDown' || event.key === 'ArrowRight') {
-      nextIndex = (index + 1) % count;
-    } else if (event.key === 'ArrowUp' || event.key === 'ArrowLeft') {
-      nextIndex = (index - 1 + count) % count;
-    } else if (event.key === 'Home') {
-      nextIndex = 0;
-    } else if (event.key === 'End') {
-      nextIndex = count - 1;
-    }
-
-    if (nextIndex >= 0) {
-      event.preventDefault();
-      const nextMode = communicationModes[nextIndex];
-      setActiveModeId(nextMode.id);
-      const nextTab = document.getElementById(`comm-tab-${nextMode.id}`);
-      nextTab?.focus();
-    }
-  };
 
   const ActiveIcon = MODE_ICONS[activeMode.id];
 
@@ -160,7 +103,15 @@ export function Communication() {
                       isSelected ? 'is-selected' : ''
                     }`}
                     onClick={() => setActiveModeId(mode.id)}
-                    onKeyDown={(e) => handleTabKeyDown(e, index)}
+                    onKeyDown={(e) =>
+                      handleTabListKeyDown(
+                        e,
+                        communicationModes,
+                        index,
+                        'comm-tab-',
+                        setActiveModeId,
+                      )
+                    }
                   >
                     <span className="communication-tab__head">
                       <span
