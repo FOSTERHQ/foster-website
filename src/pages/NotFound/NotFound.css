@@ -1,5 +1,5 @@
 .not-found-page {
-  padding-block: var(--space-24);
+  padding-block: var(--section-padding-xl);
 }
 
 .not-found-page__inner {

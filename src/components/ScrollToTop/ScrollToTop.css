@@ -6,15 +6,22 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 44px;
-  height: 44px;
+  width: var(--control-height-md);
+  height: var(--control-height-md);
   border-radius: var(--radius-md);
   background-color: var(--color-obsidian);
   color: var(--color-pure-white);
-  border: 1px solid var(--color-border-dark);
-  transition: background-color var(--transition-fast);
+  border: var(--border-width-thin) solid var(--color-border-dark);
+  box-shadow: var(--shadow-dark-sm);
+  transition:
+    background-color var(--transition-fast),
+    transform var(--transition-fast);
 }
 
 .scroll-to-top:hover {
-  background-color: var(--color-dark-surface);
+  background-color: var(--color-accent-hover);
+}
+
+.scroll-to-top:active {
+  transform: translateY(1px);
 }

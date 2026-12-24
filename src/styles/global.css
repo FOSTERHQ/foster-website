@@ -1,22 +1,40 @@
 html,
 body {
   min-height: 100%;
-  background-color: var(--color-surface-light);
+  background-color: var(--color-surface-primary);
   color: var(--color-text-primary);
+  overflow-x: clip;
 }
 
 #root {
   min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-obsidian);
-  outline-offset: 2px;
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.surface-dark :focus-visible,
+.surface-obsidian :focus-visible {
+  outline-color: var(--focus-ring-color-inverse);
+}
+
+[disabled],
+[aria-disabled='true'] {
+  cursor: not-allowed;
 }
 
 ::selection {
   background-color: var(--color-obsidian);
   color: var(--color-pure-white);
+}
+
+.surface-dark ::selection,
+.surface-obsidian ::selection {
+  background-color: var(--color-pure-white);
+  color: var(--color-obsidian);
 }

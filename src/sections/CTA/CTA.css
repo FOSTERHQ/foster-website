@@ -1,5 +1,5 @@
 .cta-section {
-  padding-block: var(--space-20);
+  padding-block: var(--section-padding-lg);
 }
 
 .cta-section__inner {

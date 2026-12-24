@@ -1,18 +1,18 @@
 .product-ecosystem-section {
-  padding-block: var(--space-16);
-  border-bottom: 1px solid var(--color-border-subtle);
+  padding-block: var(--section-padding-md);
+  border-bottom: var(--border-width-thin) solid var(--color-border-subtle);
 }
 
 .product-ecosystem-section__inner {
   display: flex;
   flex-direction: column;
-  gap: var(--space-10);
+  gap: var(--section-gap);
 }
 
 .product-ecosystem-section__grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: var(--space-6);
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+  gap: var(--grid-gap);
   list-style: none;
   margin: 0;
   padding: 0;
@@ -22,16 +22,17 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  padding: var(--space-6);
-  border: 1px solid var(--color-border-subtle);
+  padding: var(--card-padding);
+  border: var(--border-width-thin) solid var(--color-border-subtle);
   border-radius: var(--radius-lg);
 }
 
 .product-ecosystem-section__card-eyebrow {
   font-size: var(--text-caption);
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
+  line-height: var(--leading-caption);
   text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: var(--tracking-eyebrow);
   color: var(--color-text-secondary);
 }
 
@@ -41,5 +42,6 @@
 
 .product-ecosystem-section__card-summary {
   font-size: var(--text-sm);
+  line-height: var(--leading-sm);
   color: var(--color-text-secondary);
 }

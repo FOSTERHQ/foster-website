@@ -1,11 +1,11 @@
 .about-page {
-  padding-block: var(--space-16);
+  padding-block: var(--section-padding-md);
 }
 
 .about-page__inner {
   display: flex;
   flex-direction: column;
-  gap: var(--space-10);
+  gap: var(--section-gap);
 }
 
 .about-page__principles {
@@ -13,7 +13,7 @@
   flex-direction: column;
   gap: var(--space-4);
   padding-top: var(--space-6);
-  border-top: 1px solid var(--color-border-subtle);
+  border-top: var(--border-width-thin) solid var(--color-border-subtle);
 }
 
 .about-page__list {

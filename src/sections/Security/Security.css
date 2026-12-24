@@ -1,6 +1,6 @@
 .security-section {
-  padding-block: var(--space-16);
-  border-bottom: 1px solid var(--color-border-dark);
+  padding-block: var(--section-padding-md);
+  border-bottom: var(--border-width-thin) solid var(--color-border-dark);
 }
 
 .security-section__inner {
@@ -13,5 +13,5 @@
   display: grid;
   gap: var(--space-3);
   padding-left: var(--space-6);
-  color: var(--color-text-muted);
+  color: var(--color-text-inverse-secondary);
 }

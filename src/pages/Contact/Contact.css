@@ -1,5 +1,5 @@
 .contact-page {
-  padding-block: var(--space-16);
+  padding-block: var(--section-padding-md);
 }
 
 .contact-page__inner {
@@ -12,8 +12,8 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
-  padding: var(--space-6);
-  border: 1px solid var(--color-border-subtle);
+  padding: var(--card-padding);
+  border: var(--border-width-thin) solid var(--color-border-subtle);
   border-radius: var(--radius-lg);
 }
 
@@ -21,6 +21,11 @@
   color: var(--color-text-primary);
   text-decoration: underline;
   text-underline-offset: 3px;
+  transition: opacity var(--transition-fast);
+}
+
+.contact-page__email:hover {
+  opacity: var(--opacity-hover);
 }
 
 .contact-page__actions {

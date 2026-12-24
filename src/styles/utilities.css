@@ -1,3 +1,4 @@
+/* Accessibility */
 .sr-only {
   position: absolute;
   width: 1px;
@@ -10,6 +11,11 @@
   border: 0;
 }
 
+/* Text Roles */
+.text-primary {
+  color: var(--color-text-primary);
+}
+
 .text-secondary {
   color: var(--color-text-secondary);
 }
@@ -18,8 +24,18 @@
   color: var(--color-text-muted);
 }
 
+.text-inverse {
+  color: var(--color-text-inverse);
+}
+
+/* Surface Roles */
 .surface-light {
   background-color: var(--color-surface-light);
+  color: var(--color-text-primary);
+}
+
+.surface-subtle {
+  background-color: var(--color-surface-secondary);
   color: var(--color-text-primary);
 }
 
@@ -31,4 +47,100 @@
 .surface-obsidian {
   background-color: var(--color-surface-obsidian);
   color: var(--color-text-inverse);
+}
+
+/* Reusable Containers */
+.container {
+  width: 100%;
+  max-width: var(--container-max-width);
+  margin-inline: auto;
+  padding-inline: var(--container-padding);
+}
+
+.container--narrow {
+  max-width: var(--container-narrow-width);
+}
+
+.container--wide {
+  max-width: var(--container-wide-width);
+}
+
+/* Section Spacing */
+.section {
+  padding-block: var(--section-padding-md);
+}
+
+.section--sm {
+  padding-block: var(--section-padding-sm);
+}
+
+.section--lg {
+  padding-block: var(--section-padding-lg);
+}
+
+/* Flex & Grid Primitives */
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--stack-gap);
+}
+
+.stack--sm {
+  gap: var(--space-2);
+}
+
+.stack--lg {
+  gap: var(--space-8);
+}
+
+.cluster {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.grid-auto {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+  gap: var(--grid-gap);
+}
+
+/* Surfaces, Cards & Dividers */
+.card {
+  padding: var(--card-padding);
+  background-color: var(--color-surface-primary);
+  border: var(--border-width-thin) solid var(--color-border-subtle);
+  border-radius: var(--radius-lg);
+}
+
+.card--dark {
+  padding: var(--card-padding);
+  background-color: var(--color-surface-dark);
+  color: var(--color-text-inverse);
+  border: var(--border-width-thin) solid var(--color-border-dark);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-dark-sm);
+}
+
+.divider {
+  border: 0;
+  border-top: var(--border-width-thin) solid var(--color-divider);
+  margin: 0;
+}
+
+.divider--dark {
+  border-top-color: var(--color-divider-dark);
+}
+
+/* Links */
+.link-inline {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  transition: opacity var(--transition-fast);
+}
+
+.link-inline:hover {
+  opacity: var(--opacity-hover);
 }
