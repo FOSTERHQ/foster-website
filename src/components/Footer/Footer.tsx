@@ -20,7 +20,7 @@ export function Footer() {
               className="foster-footer__logo-link"
               aria-label={`${siteConfig.name} home`}
             >
-              <Logo variant="light" size="md" alt="" />
+              <Logo variant="light" size="md" alt="" loading="lazy" />
             </Link>
             <p className="foster-footer__description">
               {footerMeta.description}

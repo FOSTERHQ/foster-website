@@ -1,16 +1,41 @@
+import { Suspense, lazy } from 'react';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { RouteLoader } from './components/RouteLoader/RouteLoader';
 import { ScrollToTop } from './components/ScrollToTop/ScrollToTop';
 import { siteConfig } from './constants/siteConfig';
 import { MainLayout } from './layouts/MainLayout/MainLayout';
-import { About } from './pages/About/About';
-import { Contact } from './pages/Contact/Contact';
-import { Download } from './pages/Download/Download';
 import { Home } from './pages/Home/Home';
-import { CookiePolicy } from './pages/Legal/CookiePolicy';
-import { PrivacyPolicy } from './pages/Legal/PrivacyPolicy';
-import { TermsOfService } from './pages/Legal/TermsOfService';
-import { NotFound } from './pages/NotFound/NotFound';
-import { Products } from './pages/Products/Products';
+
+const Products = lazy(() =>
+  import('./pages/Products/Products').then((m) => ({ default: m.Products })),
+);
+const About = lazy(() =>
+  import('./pages/About/About').then((m) => ({ default: m.About })),
+);
+const Download = lazy(() =>
+  import('./pages/Download/Download').then((m) => ({ default: m.Download })),
+);
+const Contact = lazy(() =>
+  import('./pages/Contact/Contact').then((m) => ({ default: m.Contact })),
+);
+const PrivacyPolicy = lazy(() =>
+  import('./pages/Legal/PrivacyPolicy').then((m) => ({
+    default: m.PrivacyPolicy,
+  })),
+);
+const TermsOfService = lazy(() =>
+  import('./pages/Legal/TermsOfService').then((m) => ({
+    default: m.TermsOfService,
+  })),
+);
+const CookiePolicy = lazy(() =>
+  import('./pages/Legal/CookiePolicy').then((m) => ({
+    default: m.CookiePolicy,
+  })),
+);
+const NotFound = lazy(() =>
+  import('./pages/NotFound/NotFound').then((m) => ({ default: m.NotFound })),
+);
 
 export function App() {
   return (
@@ -19,23 +44,70 @@ export function App() {
       <Routes>
         <Route element={<MainLayout />}>
           <Route path={siteConfig.routes.home} element={<Home />} />
-          <Route path={siteConfig.routes.products} element={<Products />} />
-          <Route path={siteConfig.routes.about} element={<About />} />
-          <Route path={siteConfig.routes.download} element={<Download />} />
-          <Route path={siteConfig.routes.contact} element={<Contact />} />
+          <Route
+            path={siteConfig.routes.products}
+            element={
+              <Suspense fallback={<RouteLoader />}>
+                <Products />
+              </Suspense>
+            }
+          />
+          <Route
+            path={siteConfig.routes.about}
+            element={
+              <Suspense fallback={<RouteLoader />}>
+                <About />
+              </Suspense>
+            }
+          />
+          <Route
+            path={siteConfig.routes.download}
+            element={
+              <Suspense fallback={<RouteLoader />}>
+                <Download />
+              </Suspense>
+            }
+          />
+          <Route
+            path={siteConfig.routes.contact}
+            element={
+              <Suspense fallback={<RouteLoader />}>
+                <Contact />
+              </Suspense>
+            }
+          />
           <Route
             path={siteConfig.routes.privacyPolicy}
-            element={<PrivacyPolicy />}
+            element={
+              <Suspense fallback={<RouteLoader />}>
+                <PrivacyPolicy />
+              </Suspense>
+            }
           />
           <Route
             path={siteConfig.routes.termsOfService}
-            element={<TermsOfService />}
+            element={
+              <Suspense fallback={<RouteLoader />}>
+                <TermsOfService />
+              </Suspense>
+            }
           />
           <Route
             path={siteConfig.routes.cookiePolicy}
-            element={<CookiePolicy />}
+            element={
+              <Suspense fallback={<RouteLoader />}>
+                <CookiePolicy />
+              </Suspense>
+            }
           />
-          <Route path="*" element={<NotFound />} />
+          <Route
+            path="*"
+            element={
+              <Suspense fallback={<RouteLoader />}>
+                <NotFound />
+              </Suspense>
+            }
+          />
         </Route>
       </Routes>
     </BrowserRouter>

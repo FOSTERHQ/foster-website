@@ -51,46 +51,44 @@ export function Hero() {
 
       timeline
         .from('[data-hero-reveal="eyebrow"]', {
-          opacity: 0,
-          y: 8,
-          duration: 0.3,
+          y: 6,
+          duration: 0.28,
         })
         .from(
           '[data-hero-reveal="heading"]',
           {
-            opacity: 0,
-            y: 12,
-            duration: 0.36,
+            y: 10,
+            duration: 0.34,
           },
-          '-=0.26',
+          '-=0.22',
         )
         .from(
           '[data-hero-reveal="actions"]',
           {
             opacity: 0,
-            y: 10,
-            duration: 0.32,
+            y: 8,
+            duration: 0.3,
           },
-          '-=0.26',
+          '-=0.24',
         )
         .from(
           '[data-hero-reveal="stage"]',
           {
             opacity: 0,
-            y: 16,
-            duration: 0.45,
+            y: 14,
+            duration: 0.42,
           },
-          '-=0.22',
+          '-=0.2',
         )
         .from(
           '[data-hero-reveal="layer"]',
           {
             opacity: 0,
-            y: 12,
-            duration: 0.38,
+            y: 10,
+            duration: 0.34,
             stagger: 0.08,
           },
-          '-=0.28',
+          '-=0.26',
         );
     }, sectionRef);
 

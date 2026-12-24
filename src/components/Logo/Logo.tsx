@@ -27,6 +27,8 @@ export interface LogoProps {
   variant?: LogoVariant;
   size?: LogoSize;
   alt?: string;
+  loading?: 'eager' | 'lazy';
+  fetchPriority?: 'high' | 'auto' | 'low';
   className?: string;
 }
 
@@ -38,6 +40,16 @@ type LogoGroup =
   | 'wordmark'
   | 'symbol'
   | 'app-icon';
+
+const LOGO_DIMENSIONS_MAP: Record<LogoGroup, { width: number; height: number }> = {
+  horizontal: { width: 554, height: 100 },
+  tagline: { width: 564, height: 113 },
+  stacked: { width: 418, height: 257 },
+  'stacked-compact': { width: 418, height: 224 },
+  wordmark: { width: 418, height: 80 },
+  symbol: { width: 512, height: 512 },
+  'app-icon': { width: 512, height: 512 },
+};
 
 const LOGO_SRC_MAP: Record<LogoVariant, string> = {
   dark: siteConfig.brandAssets.logoDark,
@@ -88,11 +100,14 @@ export function Logo({
   variant = 'dark',
   size = 'md',
   alt,
+  loading = 'eager',
+  fetchPriority,
   className = '',
 }: LogoProps) {
   const src = LOGO_SRC_MAP[variant];
   const group = getLogoGroup(variant);
   const resolvedAlt = alt ?? getDefaultAlt(group);
+  const dimensions = LOGO_DIMENSIONS_MAP[group];
 
   const classes = [
     'foster-logo',
@@ -107,6 +122,10 @@ export function Logo({
     <img
       src={src}
       alt={resolvedAlt}
+      width={dimensions.width}
+      height={dimensions.height}
+      loading={loading}
+      fetchPriority={fetchPriority}
       className={classes}
       decoding="async"
       draggable={false}

@@ -274,7 +274,7 @@ export function Header() {
             aria-label={`${siteConfig.name} home`}
             onClick={closeAllMenus}
           >
-            <Logo variant="dark" size="md" alt="" />
+            <Logo variant="dark" size="md" alt="" fetchPriority="high" />
           </Link>
 
           {!isMobile ? (

@@ -3,7 +3,10 @@ export const siteConfig = {
   tagline: 'Work better. Grow together.',
   description:
     'A communication and collaboration platform that brings conversations, teams and work into one connected environment.',
+  /* Placeholder contact email — not rendered live on website until verified */
   contactEmail: 'contact@foster.example',
+  /* Confirmed production origin; configure VITE_SITE_URL at build time once finalized */
+  siteUrl: (import.meta.env.VITE_SITE_URL ?? '').trim().replace(/\/+$/, ''),
   routes: {
     home: '/',
     products: '/products',

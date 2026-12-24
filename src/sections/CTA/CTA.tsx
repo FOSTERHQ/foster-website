@@ -62,6 +62,7 @@ export function CTA() {
                   variant="symbol-white"
                   size="sm"
                   alt=""
+                  loading="lazy"
                   className="cta-banner__symbol"
                 />
                 <span className="cta-banner__tagline">{siteConfig.tagline}</span>
@@ -99,7 +100,7 @@ export function CTA() {
 
             <div className="cta-banner__panel" data-cta-reveal>
               <div className="cta-banner__panel-head">
-                <Logo variant="light" size="sm" alt="" />
+                <Logo variant="light" size="sm" alt="" loading="lazy" />
                 <span className="cta-banner__panel-status">
                   Platform Architecture
                 </span>

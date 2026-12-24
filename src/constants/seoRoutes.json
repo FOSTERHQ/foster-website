@@ -1,0 +1,89 @@
+{
+  "notFound": {
+    "title": "Page Not Found — FOSTER",
+    "description": "The requested page on the FOSTER website could not be found.",
+    "robots": "noindex, nofollow"
+  },
+  "routes": [
+    {
+      "path": "/",
+      "title": "FOSTER — Work better. Grow together.",
+      "description": "FOSTER brings communication, collaboration, purposeful meetings, and daily productivity together in one connected enterprise environment.",
+      "robots": "index, follow",
+      "ogType": "website",
+      "schemaType": "WebSite",
+      "changefreq": "weekly",
+      "priority": "1.0"
+    },
+    {
+      "path": "/products",
+      "title": "Products — FOSTER",
+      "description": "Explore the five core FOSTER platform pillars: communication, collaboration, meetings, productivity workflows, and privacy-focused access governance.",
+      "robots": "index, follow",
+      "ogType": "website",
+      "schemaType": "WebPage",
+      "changefreq": "weekly",
+      "priority": "0.9"
+    },
+    {
+      "path": "/about",
+      "title": "About — FOSTER",
+      "description": "Learn why FOSTER exists, the mission behind connecting conversations and teamwork, and the product principles guiding its development.",
+      "robots": "index, follow",
+      "ogType": "website",
+      "schemaType": "AboutPage",
+      "changefreq": "monthly",
+      "priority": "0.8"
+    },
+    {
+      "path": "/download",
+      "title": "Download — FOSTER",
+      "description": "Review platform availability for the planned FOSTER Desktop application. Windows builds are coming soon as desktop development progresses.",
+      "robots": "index, follow",
+      "ogType": "website",
+      "schemaType": "WebPage",
+      "changefreq": "weekly",
+      "priority": "0.8"
+    },
+    {
+      "path": "/contact",
+      "title": "Contact — FOSTER",
+      "description": "Explore enquiry topics, preview the FOSTER contact form validation, and learn how to share feedback as the platform takes shape.",
+      "robots": "index, follow",
+      "ogType": "website",
+      "schemaType": "ContactPage",
+      "changefreq": "monthly",
+      "priority": "0.7"
+    },
+    {
+      "path": "/privacy-policy",
+      "title": "Privacy Policy — FOSTER",
+      "description": "Initial website Privacy Policy draft explaining how the FOSTER marketing website handles data, browser navigation, and user privacy rights.",
+      "robots": "index, follow",
+      "ogType": "website",
+      "schemaType": "WebPage",
+      "changefreq": "yearly",
+      "priority": "0.4"
+    },
+    {
+      "path": "/terms-of-service",
+      "title": "Terms of Service — FOSTER",
+      "description": "Initial website Terms of Service draft outlining permitted use, intellectual property, and scope for the FOSTER marketing website.",
+      "robots": "index, follow",
+      "ogType": "website",
+      "schemaType": "WebPage",
+      "changefreq": "yearly",
+      "priority": "0.4"
+    },
+    {
+      "path": "/cookie-policy",
+      "title": "Cookie Policy — FOSTER",
+      "description": "Initial website Cookie Policy draft explaining cookie usage and browser storage transparency on the FOSTER marketing website.",
+      "robots": "index, follow",
+      "ogType": "website",
+      "schemaType": "WebPage",
+      "changefreq": "yearly",
+      "priority": "0.4"
+    }
+  ]
+}
