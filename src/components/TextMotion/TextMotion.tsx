@@ -144,17 +144,17 @@ export function TextMotion({
 
       if (isFocusVariant) {
         /* Framer TextMotion Preset #7 — 'focus': character optical sharpening */
-        const charStagger = tokens.length > 40 ? 0.68 / count : 0.019;
+        const charStagger = tokens.length > 40 ? 0.72 / count : 0.02;
         fromVars = {
           opacity: 0,
           scale: 1.15,
-          filter: 'blur(16px)',
+          filter: 'blur(18px)',
         };
         toVars = {
           opacity: 1,
           scale: 1,
           filter: 'blur(0px)',
-          duration: 0.78,
+          duration: 0.8,
           delay,
           stagger: charStagger,
           ease: 'power3.out',

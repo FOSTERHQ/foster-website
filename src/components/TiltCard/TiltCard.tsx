@@ -64,11 +64,11 @@ export function TiltCard({
       return;
     }
 
-    const rotateXTo = gsap.quickTo(cardEl, 'rotateX', {
+    const rotateXTo = gsap.quickTo(cardEl, 'rotationX', {
       duration: 0.24,
       ease: 'power2.out',
     });
-    const rotateYTo = gsap.quickTo(cardEl, 'rotateY', {
+    const rotateYTo = gsap.quickTo(cardEl, 'rotationY', {
       duration: 0.24,
       ease: 'power2.out',
     });
@@ -80,7 +80,11 @@ export function TiltCard({
       duration: 0.28,
       ease: 'power2.out',
     });
-    const scaleTo = gsap.quickTo(cardEl, 'scale', {
+    const scaleXTo = gsap.quickTo(cardEl, 'scaleX', {
+      duration: 0.28,
+      ease: 'power2.out',
+    });
+    const scaleYTo = gsap.quickTo(cardEl, 'scaleY', {
       duration: 0.28,
       ease: 'power2.out',
     });
@@ -112,7 +116,8 @@ export function TiltCard({
       rotateYTo(normX * 2 * maxTiltY);
       xTo(normX * 2 * maxShift);
       yTo(normY * 2 * maxShift);
-      scaleTo(hoverScale);
+      scaleXTo(hoverScale);
+      scaleYTo(hoverScale);
 
       cardEl.style.setProperty('--card-glare-x', `${(relX * 100).toFixed(2)}%`);
       cardEl.style.setProperty('--card-glare-y', `${(relY * 100).toFixed(2)}%`);
@@ -149,7 +154,8 @@ export function TiltCard({
       rotateYTo(0);
       xTo(0);
       yTo(0);
-      scaleTo(1);
+      scaleXTo(1);
+      scaleYTo(1);
 
       cardEl.style.setProperty('--card-glare-active', '0');
       cardEl.style.setProperty('--card-shadow-x', '0px');
@@ -165,6 +171,7 @@ export function TiltCard({
       }
       stageEl.removeEventListener('pointermove', handlePointerMove);
       stageEl.removeEventListener('pointerleave', handlePointerLeave);
+      gsap.killTweensOf(cardEl);
       gsap.set(cardEl, { clearProps: 'transform' });
       cardEl.style.removeProperty('--card-glare-active');
       cardEl.style.removeProperty('--card-shadow-x');
