@@ -3,10 +3,6 @@
    ========================================================================== */
 
 .hero-section {
-  --hero-cursor-x: 50%;
-  --hero-cursor-y: 28%;
-  --hero-cursor-active: 0;
-
   position: relative;
   padding-block: clamp(var(--space-10), 1.5rem + 3vw, var(--space-16)) var(--section-padding-lg);
   border-bottom: var(--border-width-thin) solid var(--color-border-subtle);
@@ -15,52 +11,6 @@
       var(--color-surface-light) 0%,
       var(--color-surface-light) 56%,
       var(--color-surface-secondary) 100%);
-}
-
-/* ==========================================================================
-   Background — Subtle Architectural Grid + Cursor Spotlight Reveal
-   ========================================================================== */
-
-.hero-section__backdrop {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  overflow: hidden;
-}
-
-.hero-section__backdrop-grid {
-  position: absolute;
-  inset: 0;
-  background-image:
-    linear-gradient(to right, rgba(9, 9, 9, 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(9, 9, 9, 0.045) 1px, transparent 1px);
-  background-size: 64px 64px;
-  mask-image: radial-gradient(ellipse 80% 62% at 50% 24%,
-      #000 12%,
-      transparent 82%);
-  -webkit-mask-image: radial-gradient(ellipse 80% 62% at 50% 24%,
-      #000 12%,
-      transparent 82%);
-}
-
-.hero-section__backdrop-cursor {
-  position: absolute;
-  inset: 0;
-  background-image:
-    linear-gradient(to right, rgba(9, 9, 9, 0.11) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(9, 9, 9, 0.11) 1px, transparent 1px);
-  background-size: 64px 64px;
-  opacity: var(--hero-cursor-active);
-  mask-image: radial-gradient(280px circle at var(--hero-cursor-x) var(--hero-cursor-y),
-      #000 0%,
-      rgba(0, 0, 0, 0.35) 45%,
-      transparent 100%);
-  -webkit-mask-image: radial-gradient(280px circle at var(--hero-cursor-x) var(--hero-cursor-y),
-      #000 0%,
-      rgba(0, 0, 0, 0.35) 45%,
-      transparent 100%);
-  transition: opacity var(--duration-slow) var(--ease-standard);
 }
 
 .hero-section__inner {
@@ -523,49 +473,21 @@
   min-width: 0;
 }
 
+.hero-layer-parallax {
+  min-width: 0;
+  height: 100%;
+  will-change: transform;
+}
+
+.hero-layer-parallax .tilt-card__stage {
+  height: 100%;
+}
+
 .hero-layer {
-  display: flex;
-  flex-direction: column;
   gap: var(--space-3);
   height: 100%;
   padding: var(--space-5);
   border-radius: var(--radius-lg);
-  will-change: transform;
-  transition:
-    border-color var(--transition-fast),
-    box-shadow var(--transition-base);
-}
-
-.hero-layer--security {
-  background-color: var(--color-surface-primary);
-  border: var(--border-width-thin) solid rgba(9, 9, 9, 0.14);
-  box-shadow:
-    0 2px 6px rgba(9, 9, 9, 0.05),
-    0 16px 32px -12px rgba(9, 9, 9, 0.13);
-}
-
-.hero-layer--security:hover {
-  border-color: var(--color-border-hover);
-  box-shadow:
-    0 4px 10px rgba(9, 9, 9, 0.06),
-    0 22px 42px -14px rgba(9, 9, 9, 0.17);
-}
-
-.hero-layer--meeting {
-  background-color: var(--color-surface-dark);
-  color: var(--color-pure-white);
-  border: var(--border-width-thin) solid var(--color-border-dark-strong);
-  box-shadow:
-    0 2px 6px rgba(9, 9, 9, 0.35),
-    0 22px 44px -12px rgba(9, 9, 9, 0.42),
-    inset 0 1px 0 rgba(255, 255, 255, 0.1);
-}
-
-.hero-layer--meeting:hover {
-  box-shadow:
-    0 4px 10px rgba(9, 9, 9, 0.4),
-    0 28px 54px -14px rgba(9, 9, 9, 0.5),
-    inset 0 1px 0 rgba(255, 255, 255, 0.14);
 }
 
 .hero-layer__header {
@@ -838,10 +760,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero-section__backdrop-cursor {
-    display: none;
-  }
-
   .hero-workspace__status-dot::after,
   .hero-layer__live-dot,
   .hero-workspace__caret {

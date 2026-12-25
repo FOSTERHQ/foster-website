@@ -2,8 +2,10 @@ import { useEffect, useRef } from 'react';
 import { prefersReducedMotion } from '../../../../animations/animationUtils';
 import { gsap } from '../../../../animations/gsapConfig';
 import { Container } from '../../../../components/Container/Container';
+import { DotGridBackground } from '../../../../components/DotGridBackground/DotGridBackground';
 import { Logo } from '../../../../components/Logo/Logo';
 import { SectionHeading } from '../../../../components/SectionHeading/SectionHeading';
+import { TiltCard } from '../../../../components/TiltCard/TiltCard';
 import { contactHeroData } from '../../contactPageData';
 import './ContactHero.css';
 
@@ -36,6 +38,8 @@ export function ContactHero() {
       className="contact-hero"
       aria-labelledby="contact-hero-heading"
     >
+      <DotGridBackground mask="radial" />
+
       <Container className="contact-hero__inner">
         <div className="contact-hero__grid">
           <div className="contact-hero__content" data-contact-hero>
@@ -49,10 +53,15 @@ export function ContactHero() {
             />
           </div>
 
-          <aside
-            className="contact-hero__status surface-obsidian"
+          <TiltCard
+            as="aside"
+            stageClassName="contact-hero__status-stage"
+            className="contact-hero__status"
             aria-label="Contact availability status"
-            data-contact-hero
+            maxTiltX={6}
+            maxTiltY={8}
+            maxShift={3}
+            data-contact-hero=""
           >
             <div className="contact-status__head">
               <Logo
@@ -70,7 +79,7 @@ export function ContactHero() {
               Verified direct email, phone, and office details are omitted until
               official communication channels are published.
             </p>
-          </aside>
+          </TiltCard>
         </div>
       </Container>
     </section>

@@ -1,6 +1,23 @@
+/* ==========================================================================
+   FOSTER About Hero — Orbital Dot Grid & 3D Obsidian Brand Plaque
+   ========================================================================== */
+
 .about-hero {
+  position: relative;
   padding-block: var(--section-padding-xl) var(--section-padding-lg);
   border-bottom: var(--border-width-thin) solid var(--color-border-subtle);
+  overflow-x: clip;
+  background: linear-gradient(
+    180deg,
+    var(--color-surface-light) 0%,
+    var(--color-surface-light) 60%,
+    var(--color-surface-secondary) 100%
+  );
+}
+
+.about-hero__inner {
+  position: relative;
+  z-index: 1;
 }
 
 .about-hero__grid {
@@ -24,18 +41,23 @@
   gap: var(--space-3);
 }
 
-.about-hero__brand-card {
+.about-hero__cta-arrow {
+  transition: transform var(--duration-base) var(--ease-emphasized);
+}
+
+.about-hero__actions .foster-button:hover .about-hero__cta-arrow {
+  transform: translateX(3px);
+}
+
+.about-hero__card-stage {
   grid-column: span 5;
-  display: flex;
-  flex-direction: column;
+}
+
+.about-hero__brand-card {
   align-items: center;
   text-align: center;
   gap: var(--space-6);
   padding: clamp(var(--space-8), 1.5rem + 2vw, var(--space-12));
-  border-radius: var(--radius-xl);
-  border: var(--border-width-thin) solid var(--color-border-dark);
-  box-shadow: var(--shadow-dark-lg);
-  min-width: 0;
 }
 
 .about-hero__logo-stage {
@@ -46,11 +68,12 @@
 }
 
 .about-hero__brand-note {
+  width: 100%;
   padding-top: var(--space-4);
   border-top: var(--border-width-thin) solid var(--color-border-dark);
   font-size: var(--text-caption);
   line-height: var(--leading-sm);
-  color: var(--color-muted-grey);
+  color: var(--color-text-inverse-secondary);
 }
 
 @media (max-width: 1023px) {
@@ -59,7 +82,7 @@
   }
 
   .about-hero__content,
-  .about-hero__brand-card {
+  .about-hero__card-stage {
     grid-column: auto;
   }
 }

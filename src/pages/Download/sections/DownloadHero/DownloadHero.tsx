@@ -4,8 +4,10 @@ import { prefersReducedMotion } from '../../../../animations/animationUtils';
 import { gsap } from '../../../../animations/gsapConfig';
 import { Button } from '../../../../components/Button/Button';
 import { Container } from '../../../../components/Container/Container';
+import { DotGridBackground } from '../../../../components/DotGridBackground/DotGridBackground';
 import { Logo } from '../../../../components/Logo/Logo';
 import { SectionHeading } from '../../../../components/SectionHeading/SectionHeading';
+import { TiltCard } from '../../../../components/TiltCard/TiltCard';
 import { siteConfig } from '../../../../constants/siteConfig';
 import { initDownloadSectionEffects } from '../../downloadEffects';
 import { downloadHeroData } from '../../downloadPageData';
@@ -18,7 +20,7 @@ export function DownloadHero() {
     const heroEl = heroRef.current;
     if (!heroEl) return;
 
-    const cleanupEffects = initDownloadSectionEffects(heroEl, heroEl);
+    const cleanupEffects = initDownloadSectionEffects(heroEl);
 
     if (prefersReducedMotion()) {
       return cleanupEffects;
@@ -61,10 +63,7 @@ export function DownloadHero() {
       className="download-hero"
       aria-labelledby="download-hero-heading"
     >
-      <div className="download-hero__backdrop" aria-hidden="true">
-        <div className="download-hero__backdrop-grid" />
-        <div className="download-hero__backdrop-cursor" />
-      </div>
+      <DotGridBackground mask="radial" />
 
       <Container className="download-hero__inner">
         <div className="download-hero__grid">
@@ -114,11 +113,15 @@ export function DownloadHero() {
             </div>
           </div>
 
-          <aside
-            className="download-hero__client surface-obsidian"
+          <TiltCard
+            as="aside"
+            stageClassName="download-hero__client-stage"
+            className="download-hero__client"
             aria-label="FOSTER Desktop release status overview"
-            data-download-hero
-            data-cursor-surface
+            maxTiltX={6}
+            maxTiltY={8}
+            maxShift={3}
+            data-download-hero=""
           >
             <div className="download-client__top">
               <div className="download-client__app-id">
@@ -159,7 +162,7 @@ export function DownloadHero() {
               <Logo variant="light" size="sm" alt="" />
               <span>{siteConfig.tagline}</span>
             </div>
-          </aside>
+          </TiltCard>
         </div>
       </Container>
     </section>

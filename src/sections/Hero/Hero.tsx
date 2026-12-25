@@ -15,8 +15,10 @@ import { prefersReducedMotion } from '../../animations/animationUtils';
 import { gsap } from '../../animations/gsapConfig';
 import { Button } from '../../components/Button/Button';
 import { Container } from '../../components/Container/Container';
+import { DotGridBackground } from '../../components/DotGridBackground/DotGridBackground';
 import { Logo } from '../../components/Logo/Logo';
 import { SectionHeading } from '../../components/SectionHeading/SectionHeading';
+import { TiltCard } from '../../components/TiltCard/TiltCard';
 import { siteConfig } from '../../constants/siteConfig';
 import './Hero.css';
 
@@ -105,48 +107,19 @@ export function Hero() {
     return () => ctx.revert();
   }, []);
 
-  /* Cursor-reactive grid illumination & subtle midground/foreground parallax */
+  /* Subtle midground/foreground parallax */
   useEffect(() => {
-    const sectionEl = sectionRef.current;
     const stageEl = stageRef.current;
     const workspaceEl = workspaceRef.current;
     const securityEl = securityLayerRef.current;
     const meetingEl = meetingLayerRef.current;
 
     if (
-      !sectionEl ||
       prefersReducedMotion() ||
       !window.matchMedia('(hover: hover) and (pointer: fine)').matches
     ) {
       return;
     }
-
-    let frameId: number | null = null;
-    let latestSectionX = 0;
-    let latestSectionY = 0;
-
-    const handleSectionPointerMove = (event: PointerEvent) => {
-      if (event.pointerType !== 'mouse') return;
-      const rect = sectionEl.getBoundingClientRect();
-      latestSectionX = event.clientX - rect.left;
-      latestSectionY = event.clientY - rect.top;
-
-      if (frameId === null) {
-        frameId = window.requestAnimationFrame(() => {
-          sectionEl.style.setProperty('--hero-cursor-x', `${latestSectionX}px`);
-          sectionEl.style.setProperty('--hero-cursor-y', `${latestSectionY}px`);
-          sectionEl.style.setProperty('--hero-cursor-active', '1');
-          frameId = null;
-        });
-      }
-    };
-
-    const handleSectionPointerLeave = () => {
-      sectionEl.style.setProperty('--hero-cursor-active', '0');
-    };
-
-    sectionEl.addEventListener('pointermove', handleSectionPointerMove);
-    sectionEl.addEventListener('pointerleave', handleSectionPointerLeave);
 
     const desktopMedia = window.matchMedia('(min-width: 1100px)');
     let cleanupParallax: (() => void) | null = null;
@@ -231,12 +204,6 @@ export function Hero() {
     desktopMedia.addEventListener('change', setupParallax);
 
     return () => {
-      if (frameId !== null) {
-        window.cancelAnimationFrame(frameId);
-      }
-      sectionEl.removeEventListener('pointermove', handleSectionPointerMove);
-      sectionEl.removeEventListener('pointerleave', handleSectionPointerLeave);
-      sectionEl.style.removeProperty('--hero-cursor-active');
       desktopMedia.removeEventListener('change', setupParallax);
       cleanupParallax?.();
     };
@@ -269,10 +236,7 @@ export function Hero() {
       className="hero-section"
       aria-labelledby="hero-heading"
     >
-      <div className="hero-section__backdrop" aria-hidden="true">
-        <div className="hero-section__backdrop-grid" />
-        <div className="hero-section__backdrop-cursor" />
-      </div>
+      <DotGridBackground mask="radial" />
 
       <Container className="hero-section__inner">
         <div className="hero-section__header">
@@ -480,55 +444,65 @@ export function Hero() {
 
           <div className="hero-stage__layers" aria-hidden="true">
             <div className="hero-layer-reveal" data-hero-reveal="layer">
-              <div
-                ref={securityLayerRef}
-                className="hero-layer hero-layer--security"
-              >
-                <div className="hero-layer__header">
-                  <span className="hero-layer__eyebrow">Security</span>
-                  <Lock size={14} strokeWidth={1.75} />
-                </div>
-                <p className="hero-layer__title">
-                  Role-based workspace governance
-                </p>
-                <ul className="hero-layer__checklist">
-                  <li>
-                    <CheckCircle2 size={14} strokeWidth={1.75} />
-                    <span>Organizational access controls</span>
-                  </li>
-                  <li>
-                    <CheckCircle2 size={14} strokeWidth={1.75} />
-                    <span>Verified workspace audit clarity</span>
-                  </li>
-                </ul>
+              <div ref={securityLayerRef} className="hero-layer-parallax">
+                <TiltCard
+                  surfaceTone="light"
+                  maxTiltX={6}
+                  maxTiltY={8}
+                  maxShift={3}
+                  className="hero-layer hero-layer--security"
+                >
+                  <div className="hero-layer__header">
+                    <span className="hero-layer__eyebrow">Security</span>
+                    <Lock size={14} strokeWidth={1.75} />
+                  </div>
+                  <p className="hero-layer__title">
+                    Role-based workspace governance
+                  </p>
+                  <ul className="hero-layer__checklist">
+                    <li>
+                      <CheckCircle2 size={14} strokeWidth={1.75} />
+                      <span>Organizational access controls</span>
+                    </li>
+                    <li>
+                      <CheckCircle2 size={14} strokeWidth={1.75} />
+                      <span>Verified workspace audit clarity</span>
+                    </li>
+                  </ul>
+                </TiltCard>
               </div>
             </div>
 
             <div className="hero-layer-reveal" data-hero-reveal="layer">
-              <div
-                ref={meetingLayerRef}
-                className="hero-layer hero-layer--meeting"
-              >
-                <div className="hero-layer__header">
-                  <span className="hero-layer__eyebrow">Meetings</span>
-                  <span className="hero-layer__live">
-                    <span className="hero-layer__live-dot" />
-                    Live session
-                  </span>
-                </div>
-                <p className="hero-layer__title">Release Cadence Alignment</p>
-                <p className="hero-layer__summary">
-                  Instant team call from #product-launch with shared agenda and
-                  follow-up notes.
-                </p>
-                <div className="hero-layer__participants">
-                  <div className="hero-layer__avatars">
-                    <span>AL</span>
-                    <span>MK</span>
-                    <span>NR</span>
+              <div ref={meetingLayerRef} className="hero-layer-parallax">
+                <TiltCard
+                  surfaceTone="dark"
+                  maxTiltX={6}
+                  maxTiltY={8}
+                  maxShift={3}
+                  className="hero-layer hero-layer--meeting"
+                >
+                  <div className="hero-layer__header">
+                    <span className="hero-layer__eyebrow">Meetings</span>
+                    <span className="hero-layer__live">
+                      <span className="hero-layer__live-dot" />
+                      Live session
+                    </span>
                   </div>
-                  <span className="hero-layer__count">Audio &amp; video</span>
-                </div>
+                  <p className="hero-layer__title">Release Cadence Alignment</p>
+                  <p className="hero-layer__summary">
+                    Instant team call from #product-launch with shared agenda and
+                    follow-up notes.
+                  </p>
+                  <div className="hero-layer__participants">
+                    <div className="hero-layer__avatars">
+                      <span>AL</span>
+                      <span>MK</span>
+                      <span>NR</span>
+                    </div>
+                    <span className="hero-layer__count">Audio &amp; video</span>
+                  </div>
+                </TiltCard>
               </div>
             </div>
           </div>

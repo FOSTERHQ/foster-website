@@ -4,8 +4,10 @@ import { prefersReducedMotion } from '../../../../animations/animationUtils';
 import { gsap } from '../../../../animations/gsapConfig';
 import { Button } from '../../../../components/Button/Button';
 import { Container } from '../../../../components/Container/Container';
+import { DotGridBackground } from '../../../../components/DotGridBackground/DotGridBackground';
 import { Logo } from '../../../../components/Logo/Logo';
 import { SectionHeading } from '../../../../components/SectionHeading/SectionHeading';
+import { TiltCard } from '../../../../components/TiltCard/TiltCard';
 import { siteConfig } from '../../../../constants/siteConfig';
 import {
   productsCapabilities,
@@ -51,6 +53,8 @@ export function ProductsHero() {
       className="products-hero"
       aria-labelledby="products-hero-heading"
     >
+      <DotGridBackground mask="radial" />
+
       <Container className="products-hero__inner">
         <div className="products-hero__grid">
           <div className="products-hero__content" data-products-hero>
@@ -84,10 +88,15 @@ export function ProductsHero() {
             </div>
           </div>
 
-          <aside
-            className="products-hero__blueprint surface-obsidian"
+          <TiltCard
+            as="aside"
+            stageClassName="products-hero__blueprint-stage"
+            className="products-hero__blueprint"
             aria-label="FOSTER platform index"
-            data-products-hero
+            maxTiltX={5}
+            maxTiltY={7}
+            maxShift={3}
+            data-products-hero=""
           >
             <div className="products-blueprint__head">
               <div className="products-blueprint__brand">
@@ -126,7 +135,7 @@ export function ProductsHero() {
             <p className="products-blueprint__note">
               {productsHeroData.architectureNote}
             </p>
-          </aside>
+          </TiltCard>
         </div>
       </Container>
     </section>

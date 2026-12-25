@@ -4,8 +4,10 @@ import { prefersReducedMotion } from '../../../../animations/animationUtils';
 import { gsap } from '../../../../animations/gsapConfig';
 import { Button } from '../../../../components/Button/Button';
 import { Container } from '../../../../components/Container/Container';
+import { DotGridBackground } from '../../../../components/DotGridBackground/DotGridBackground';
 import { Logo } from '../../../../components/Logo/Logo';
 import { SectionHeading } from '../../../../components/SectionHeading/SectionHeading';
+import { TiltCard } from '../../../../components/TiltCard/TiltCard';
 import { siteConfig } from '../../../../constants/siteConfig';
 import { aboutHeroData } from '../../aboutPageData';
 import './AboutHero.css';
@@ -13,6 +15,7 @@ import './AboutHero.css';
 export function AboutHero() {
   const heroRef = useRef<HTMLElement>(null);
 
+  /* Above-the-fold entrance choreography */
   useEffect(() => {
     const heroEl = heroRef.current;
     if (!heroEl || prefersReducedMotion()) {
@@ -22,10 +25,10 @@ export function AboutHero() {
     const ctx = gsap.context(() => {
       gsap.from('[data-about-hero]', {
         opacity: 0,
-        y: 18,
-        duration: 0.55,
-        stagger: 0.08,
-        ease: 'power2.out',
+        y: 16,
+        duration: 0.52,
+        stagger: 0.1,
+        ease: 'power3.out',
         clearProps: 'opacity,transform',
       });
     }, heroEl);
@@ -39,6 +42,8 @@ export function AboutHero() {
       className="about-hero"
       aria-labelledby="about-hero-heading"
     >
+      <DotGridBackground mask="radial" />
+
       <Container className="about-hero__inner">
         <div className="about-hero__grid">
           <div className="about-hero__content" data-about-hero>
@@ -56,7 +61,13 @@ export function AboutHero() {
                 to={siteConfig.routes.products}
                 variant="primary"
                 size="lg"
-                icon={<ArrowRight size={18} strokeWidth={1.75} />}
+                icon={
+                  <ArrowRight
+                    size={18}
+                    strokeWidth={1.75}
+                    className="about-hero__cta-arrow"
+                  />
+                }
                 iconPosition="right"
               >
                 Explore Products
@@ -71,14 +82,22 @@ export function AboutHero() {
             </div>
           </div>
 
-          <div className="about-hero__brand-card surface-obsidian" data-about-hero>
-            <div className="about-hero__logo-stage">
+          <TiltCard
+            stageClassName="about-hero__card-stage"
+            className="about-hero__brand-card"
+            maxTiltX={9}
+            maxTiltY={11}
+            maxShift={5}
+            data-about-hero=""
+          >
+            <div className="about-hero__logo-stage tilt-card__depth-2">
               <Logo variant="stacked-light" size="lg" alt="FOSTER" />
             </div>
-            <p className="about-hero__brand-note">
+
+            <p className="about-hero__brand-note tilt-card__depth-1">
               {aboutHeroData.brandCardNote}
             </p>
-          </div>
+          </TiltCard>
         </div>
       </Container>
     </section>

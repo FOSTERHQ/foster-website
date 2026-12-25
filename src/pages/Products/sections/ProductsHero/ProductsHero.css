@@ -1,6 +1,19 @@
 .products-hero {
+  position: relative;
   padding-block: var(--section-padding-xl) var(--section-padding-lg);
   border-bottom: var(--border-width-thin) solid var(--color-border-subtle);
+  overflow-x: clip;
+  background: linear-gradient(
+    180deg,
+    var(--color-surface-light) 0%,
+    var(--color-surface-light) 60%,
+    var(--color-surface-secondary) 100%
+  );
+}
+
+.products-hero__inner {
+  position: relative;
+  z-index: 1;
 }
 
 .products-hero__grid {
@@ -24,16 +37,13 @@
   gap: var(--space-3);
 }
 
-.products-hero__blueprint {
+.products-hero__blueprint-stage {
   grid-column: span 5;
-  display: flex;
-  flex-direction: column;
+}
+
+.products-hero__blueprint {
   gap: var(--space-4);
   padding: clamp(var(--space-5), 1rem + 1.2vw, var(--space-6));
-  border-radius: var(--radius-xl);
-  border: var(--border-width-thin) solid var(--color-border-dark);
-  box-shadow: var(--shadow-dark-lg);
-  min-width: 0;
 }
 
 .products-blueprint__head {
@@ -128,7 +138,7 @@
   }
 
   .products-hero__content,
-  .products-hero__blueprint {
+  .products-hero__blueprint-stage {
     grid-column: auto;
   }
 }

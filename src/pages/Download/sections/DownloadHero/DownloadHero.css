@@ -1,8 +1,4 @@
 .download-hero {
-  --download-cursor-x: 50%;
-  --download-cursor-y: 35%;
-  --download-cursor-active: 0;
-
   position: relative;
   padding-block: var(--section-padding-xl) var(--section-padding-lg);
   border-bottom: var(--border-width-thin) solid var(--color-border-subtle);
@@ -13,56 +9,6 @@
     var(--color-surface-light) 60%,
     var(--color-surface-secondary) 100%
   );
-}
-
-.download-hero__backdrop {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  overflow: hidden;
-}
-
-.download-hero__backdrop-grid {
-  position: absolute;
-  inset: 0;
-  background-image:
-    linear-gradient(to right, rgba(9, 9, 9, 0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(9, 9, 9, 0.04) 1px, transparent 1px);
-  background-size: 64px 64px;
-  mask-image: radial-gradient(
-    ellipse 84% 72% at 50% 35%,
-    #000 10%,
-    transparent 84%
-  );
-  -webkit-mask-image: radial-gradient(
-    ellipse 84% 72% at 50% 35%,
-    #000 10%,
-    transparent 84%
-  );
-}
-
-.download-hero__backdrop-cursor {
-  position: absolute;
-  inset: 0;
-  background-image:
-    linear-gradient(to right, rgba(9, 9, 9, 0.1) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(9, 9, 9, 0.1) 1px, transparent 1px);
-  background-size: 64px 64px;
-  opacity: var(--download-cursor-active);
-  mask-image: radial-gradient(
-    260px circle at var(--download-cursor-x) var(--download-cursor-y),
-    #000 0%,
-    rgba(0, 0, 0, 0.35) 45%,
-    transparent 100%
-  );
-  -webkit-mask-image: radial-gradient(
-    260px circle at var(--download-cursor-x) var(--download-cursor-y),
-    #000 0%,
-    rgba(0, 0, 0, 0.35) 45%,
-    transparent 100%
-  );
-  transition: opacity var(--duration-slow) var(--ease-standard);
 }
 
 .download-hero__inner {
@@ -111,23 +57,13 @@
   gap: var(--space-3);
 }
 
-.download-hero__client {
+.download-hero__client-stage {
   grid-column: span 5;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-5);
-  padding: clamp(var(--space-5), 1rem + 1.5vw, var(--space-6));
-  border-radius: var(--radius-xl);
-  border: var(--border-width-thin) solid var(--color-border-dark);
-  box-shadow: var(--shadow-dark-lg);
-  min-width: 0;
-  transition:
-    border-color var(--transition-fast),
-    box-shadow var(--transition-base);
 }
 
-.download-hero__client:hover {
-  border-color: var(--color-border-dark-strong);
+.download-hero__client {
+  gap: var(--space-5);
+  padding: clamp(var(--space-5), 1rem + 1.5vw, var(--space-6));
 }
 
 .download-client__top {
@@ -239,7 +175,7 @@
   }
 
   .download-hero__content,
-  .download-hero__client {
+  .download-hero__client-stage {
     grid-column: auto;
   }
 }
@@ -261,10 +197,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .download-hero__backdrop-cursor {
-    display: none;
-  }
-
   .download-client__badge-dot {
     animation: none;
   }
