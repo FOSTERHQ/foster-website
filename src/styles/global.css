@@ -7,6 +7,31 @@ body {
   overflow-x: clip;
 }
 
+/* Lenis smooth scroll integration — preserve native document flow & sticky ancestors */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+html.lenis {
+  scroll-behavior: auto !important;
+}
+
+html.lenis-stopped {
+  overflow: hidden;
+}
+
+[data-lenis-prevent],
+[data-lenis-prevent-wheel],
+[data-lenis-prevent-touch],
+[data-lenis-prevent-keyboard] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-smooth iframe {
+  pointer-events: none;
+}
+
 #root {
   min-height: 100vh;
   min-height: 100dvh;

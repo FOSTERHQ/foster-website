@@ -20,6 +20,7 @@ import { Logo } from '../../components/Logo/Logo';
 import { SectionHeading } from '../../components/SectionHeading/SectionHeading';
 import { TiltCard } from '../../components/TiltCard/TiltCard';
 import { siteConfig } from '../../constants/siteConfig';
+import { scrollToTarget } from '../../utils/scrollUtils';
 import './Hero.css';
 
 const WORKSPACE_NAV = [
@@ -53,7 +54,7 @@ export function Hero() {
       const timeline = gsap.timeline({
         defaults: {
           ease: 'power3.out',
-          clearProps: 'opacity,transform',
+          clearProps: 'transform,opacity,willChange',
         },
       });
 
@@ -206,10 +207,7 @@ export function Hero() {
     }
 
     event?.preventDefault();
-    ecosystemEl.scrollIntoView({
-      behavior: prefersReducedMotion() ? 'auto' : 'smooth',
-      block: 'start',
-    });
+    scrollToTarget(ecosystemEl);
 
     if (window.location.hash !== '#ecosystem') {
       window.history.replaceState(

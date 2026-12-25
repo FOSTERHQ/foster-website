@@ -143,40 +143,38 @@ export function TextMotion({
       let toVars: gsap.TweenVars;
 
       if (isFocusVariant) {
-        /* Framer TextMotion Preset #7 — 'focus': character optical sharpening */
-        const charStagger = tokens.length > 40 ? 0.72 / count : 0.02;
+        /* GPU-composited optical character focus reveal (scale + transform + opacity only) */
+        const charStagger = tokens.length > 40 ? 0.72 / count : 0.018;
         fromVars = {
           opacity: 0,
-          scale: 1.15,
-          filter: 'blur(18px)',
+          scale: 1.14,
+          y: 6,
         };
         toVars = {
           opacity: 1,
           scale: 1,
-          filter: 'blur(0px)',
-          duration: 0.8,
+          y: 0,
+          duration: 0.72,
           delay,
           stagger: charStagger,
           ease: 'power3.out',
-          clearProps: 'transform,filter,willChange',
+          clearProps: replay ? 'transform,willChange' : 'transform,opacity,willChange',
         };
       } else if (variant === 'paragraph') {
-        /* Distinct word-level upward unblur glide for paragraphs */
-        const wordStagger = tokens.length > 22 ? 0.5 / count : 0.023;
+        /* Distinct word-level upward glide (GPU-composited transform + opacity only) */
+        const wordStagger = tokens.length > 22 ? 0.5 / count : 0.022;
         fromVars = {
           opacity: 0,
           y: 14,
-          filter: 'blur(5px)',
         };
         toVars = {
           opacity: 1,
           y: 0,
-          filter: 'blur(0px)',
-          duration: 0.54,
+          duration: 0.52,
           delay,
           stagger: wordStagger,
           ease: 'power3.out',
-          clearProps: 'transform,filter,willChange',
+          clearProps: replay ? 'transform,willChange' : 'transform,opacity,willChange',
         };
       } else {
         /* Restrained horizontal slide-in for eyebrows */
@@ -190,7 +188,7 @@ export function TextMotion({
           duration: 0.44,
           delay,
           ease: 'power3.out',
-          clearProps: 'transform,willChange',
+          clearProps: replay ? 'transform,willChange' : 'transform,opacity,willChange',
         };
       }
 

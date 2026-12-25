@@ -3,6 +3,7 @@ import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { RouteLoader } from './components/RouteLoader/RouteLoader';
 import { ScrollToTop } from './components/ScrollToTop/ScrollToTop';
 import { siteConfig } from './constants/siteConfig';
+import { SmoothScrollProvider } from './context/SmoothScrollContext';
 import { MainLayout } from './layouts/MainLayout/MainLayout';
 import { Home } from './pages/Home/Home';
 
@@ -40,8 +41,9 @@ const NotFound = lazy(() =>
 export function App() {
   return (
     <BrowserRouter>
-      <ScrollToTop />
-      <Routes>
+      <SmoothScrollProvider>
+        <ScrollToTop />
+        <Routes>
         <Route element={<MainLayout />}>
           <Route path={siteConfig.routes.home} element={<Home />} />
           <Route
@@ -109,7 +111,8 @@ export function App() {
             }
           />
         </Route>
-      </Routes>
+        </Routes>
+      </SmoothScrollProvider>
     </BrowserRouter>
   );
 }

@@ -29,7 +29,7 @@ export function AboutHero() {
         duration: 0.52,
         stagger: 0.1,
         ease: 'power3.out',
-        clearProps: 'opacity,transform',
+        clearProps: 'transform,opacity,willChange',
       });
     }, heroEl);
 

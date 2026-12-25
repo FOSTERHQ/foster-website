@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { prefersReducedMotion } from '../../animations/animationUtils';
+import { scrollToTarget } from '../../utils/scrollUtils';
 import type { EnquiryCategoryId } from './contactPageData';
 import { ContactCategories } from './sections/ContactCategories/ContactCategories';
 import { ContactCta } from './sections/ContactCta/ContactCta';
@@ -15,15 +15,13 @@ export function Contact() {
 
   const handleSelectCategoryCard = (categoryId: EnquiryCategoryId) => {
     setSelectedCategory(categoryId);
-    const formSection = document.getElementById('contact-form-section');
-    if (formSection) {
-      formSection.scrollIntoView({
-        behavior: prefersReducedMotion() ? 'auto' : 'smooth',
-      });
-    }
-    window.setTimeout(() => {
-      document.getElementById('contact-category')?.focus();
-    }, 150);
+    scrollToTarget('contact-form-section', {
+      onComplete: () => {
+        document.getElementById('contact-category')?.focus({
+          preventScroll: true,
+        });
+      },
+    });
   };
 
   return (

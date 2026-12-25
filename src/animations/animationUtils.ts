@@ -39,12 +39,13 @@ export function animateSectionReveal(
         duration,
         delay,
         ease: ANIMATION_DEFAULTS.ease,
-        clearProps: 'opacity,transform',
+        clearProps: 'transform,opacity,willChange',
         scrollTrigger: trigger
           ? {
               trigger,
               start: ANIMATION_DEFAULTS.scrollTriggerStart,
               once: true,
+              invalidateOnRefresh: true,
             }
           : undefined,
       },
@@ -69,10 +70,10 @@ export function animateStaggeredReveal(
     gsap.from(selector, {
       opacity: 0,
       y: 20,
-      duration: 0.55,
-      stagger: 0.1,
+      duration: 0.56,
+      stagger: ANIMATION_DEFAULTS.stagger,
       ease: ANIMATION_DEFAULTS.ease,
-      clearProps: 'opacity,transform',
+      clearProps: 'transform,opacity,willChange',
       scrollTrigger: {
         trigger: trigger ?? scope,
         start: 'top 95%',
@@ -96,9 +97,9 @@ export function animatePanelFade(target: HTMLElement): () => void {
     gsap.from(target, {
       opacity: 0.35,
       y: 6,
-      duration: 0.22,
+      duration: 0.24,
       ease: ANIMATION_DEFAULTS.ease,
-      clearProps: 'opacity,transform',
+      clearProps: 'transform,opacity,willChange',
     });
   }, target);
 

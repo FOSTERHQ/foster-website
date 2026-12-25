@@ -8,6 +8,7 @@ import {
   footerMeta,
   footerSocialLinks,
 } from '../../data/footerData';
+import { useSmoothScroll } from '../../hooks/useSmoothScroll';
 import { Container } from '../Container/Container';
 import { Logo } from '../Logo/Logo';
 import './Footer.css';
@@ -26,6 +27,7 @@ function isFooterLinkActive(
 
 export function Footer() {
   const { pathname, hash } = useLocation();
+  const { scrollTo } = useSmoothScroll();
   const footerRef = useRef<HTMLElement>(null);
   const wordmarkRef = useRef<HTMLDivElement>(null);
   const [isRevealed, setIsRevealed] = useState(
@@ -127,10 +129,7 @@ export function Footer() {
   }, []);
 
   const handleBackToTop = () => {
-    window.scrollTo({
-      top: 0,
-      behavior: prefersReducedMotion() ? 'auto' : 'smooth',
-    });
+    scrollTo(0);
   };
 
   const wordmarkText = siteConfig.name.toUpperCase();

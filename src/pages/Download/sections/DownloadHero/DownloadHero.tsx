@@ -10,6 +10,7 @@ import { SectionHeading } from '../../../../components/SectionHeading/SectionHea
 import { TextMotion } from '../../../../components/TextMotion/TextMotion';
 import { TiltCard } from '../../../../components/TiltCard/TiltCard';
 import { siteConfig } from '../../../../constants/siteConfig';
+import { scrollToTarget } from '../../../../utils/scrollUtils';
 import { initDownloadSectionEffects } from '../../downloadEffects';
 import { downloadHeroData } from '../../downloadPageData';
 import './DownloadHero.css';
@@ -34,7 +35,7 @@ export function DownloadHero() {
         duration: 0.52,
         stagger: 0.1,
         ease: 'power3.out',
-        clearProps: 'opacity,transform',
+        clearProps: 'transform,opacity,willChange',
       });
     }, heroEl);
 
@@ -45,13 +46,9 @@ export function DownloadHero() {
   }, []);
 
   const scrollToPlatforms = () => {
-    const el = document.getElementById('download-platforms');
-    if (!el) return;
-
-    el.scrollIntoView({
-      behavior: prefersReducedMotion() ? 'auto' : 'smooth',
-      block: 'start',
-    });
+    if (!scrollToTarget('download-platforms')) {
+      return;
+    }
 
     if (window.location.hash !== '#download-platforms') {
       window.history.replaceState(null, '', '#download-platforms');

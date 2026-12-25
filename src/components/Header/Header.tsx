@@ -14,6 +14,7 @@ import {
 import type { NavItem } from '../../data/navigationData';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
 import { useScrollPosition } from '../../hooks/useScrollPosition';
+import { useSmoothScroll } from '../../hooks/useSmoothScroll';
 import { Button } from '../Button/Button';
 import { Container } from '../Container/Container';
 import { Logo } from '../Logo/Logo';
@@ -68,6 +69,7 @@ function isDropdownActive(
 export function Header() {
   const { pathname, hash } = useLocation();
   const { isScrolled } = useScrollPosition();
+  const { lockScroll, unlockScroll } = useSmoothScroll();
   const isMobile = useMediaQuery('(max-width: 900px)');
 
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -273,12 +275,11 @@ export function Header() {
     }
 
     const headerEl = headerRef.current;
-    const previousOverflow = document.body.style.overflow;
     const previousPaddingRight = document.body.style.paddingRight;
     const scrollbarWidth =
       window.innerWidth - document.documentElement.clientWidth;
 
-    document.body.style.overflow = 'hidden';
+    lockScroll();
     if (scrollbarWidth > 0) {
       const comp = `${scrollbarWidth}px`;
       document.body.style.paddingRight = comp;
@@ -296,12 +297,12 @@ export function Header() {
     document.addEventListener('keydown', handleKeyDown);
 
     return () => {
-      document.body.style.overflow = previousOverflow;
+      unlockScroll();
       document.body.style.paddingRight = previousPaddingRight;
       headerEl?.style.removeProperty('--header-scrollbar-comp');
       document.removeEventListener('keydown', handleKeyDown);
     };
-  }, [effectiveMenuOpen]);
+  }, [effectiveMenuOpen, lockScroll, unlockScroll]);
 
   const handleTriggerKeyDown = (
     event: ReactKeyboardEvent<HTMLButtonElement>,
@@ -456,6 +457,7 @@ export function Header() {
                                 id={panelId}
                                 className="foster-header__dropdown-panel"
                                 aria-label={`${item.label} menu`}
+                                data-lenis-prevent=""
                                 onKeyDown={(e) =>
                                   handleDropdownPanelKeyDown(e, item.id)
                                 }
@@ -583,6 +585,7 @@ export function Header() {
                                 role="dialog"
                                 aria-label={`${item.label} status`}
                                 className="foster-header__notice-panel"
+                                data-lenis-prevent=""
                               >
                                 <span className="foster-header__notice-status">
                                   <span
@@ -659,6 +662,7 @@ export function Header() {
                         role="dialog"
                         aria-label="Sign in status"
                         className="foster-header__notice-panel"
+                        data-lenis-prevent=""
                       >
                         <span className="foster-header__notice-status">
                           <span
@@ -739,6 +743,7 @@ export function Header() {
           }`}
           aria-label="Mobile navigation"
           aria-hidden={!effectiveMenuOpen}
+          data-lenis-prevent=""
         >
           <Container className="foster-header__mobile-container">
             <ul className="foster-header__mobile-list">

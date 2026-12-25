@@ -31,7 +31,7 @@ export function initDownloadSectionEffects(
           y: 16,
           duration: 0.48,
           ease: 'power3.out',
-          clearProps: 'opacity,transform',
+          clearProps: 'transform,opacity,willChange',
           scrollTrigger: {
             trigger: el,
             start: 'top 86%',
@@ -56,7 +56,7 @@ export function initDownloadSectionEffects(
           duration: 0.48,
           stagger: 0.07,
           ease: 'power3.out',
-          clearProps: 'opacity,transform',
+          clearProps: 'transform,opacity,willChange',
           scrollTrigger: {
             trigger: group,
             start: 'top 84%',
@@ -75,7 +75,7 @@ export function initDownloadSectionEffects(
           y: 20,
           duration: 0.54,
           ease: 'power3.out',
-          clearProps: 'opacity,transform',
+          clearProps: 'transform,opacity,willChange',
           scrollTrigger: {
             trigger: el,
             start: 'top 85%',

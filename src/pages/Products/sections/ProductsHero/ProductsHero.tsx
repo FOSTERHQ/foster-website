@@ -9,6 +9,7 @@ import { Logo } from '../../../../components/Logo/Logo';
 import { SectionHeading } from '../../../../components/SectionHeading/SectionHeading';
 import { TiltCard } from '../../../../components/TiltCard/TiltCard';
 import { siteConfig } from '../../../../constants/siteConfig';
+import { scrollToTarget } from '../../../../utils/scrollUtils';
 import {
   productsCapabilities,
   productsHeroData,
@@ -30,8 +31,8 @@ export function ProductsHero() {
         y: 18,
         duration: 0.55,
         stagger: 0.08,
-        ease: 'power2.out',
-        clearProps: 'opacity,transform',
+        ease: 'power3.out',
+        clearProps: 'transform,opacity,willChange',
       });
     }, heroEl);
 
@@ -39,12 +40,7 @@ export function ProductsHero() {
   }, []);
 
   const scrollToCapabilities = () => {
-    const target = document.getElementById('products-capabilities');
-    if (target) {
-      target.scrollIntoView({
-        behavior: prefersReducedMotion() ? 'auto' : 'smooth',
-      });
-    }
+    scrollToTarget('products-capabilities');
   };
 
   return (
@@ -117,6 +113,16 @@ export function ProductsHero() {
                   <a
                     href={`#capability-${item.id}`}
                     className="products-blueprint__link"
+                    onClick={(event) => {
+                      const targetId = `capability-${item.id}`;
+                      if (!scrollToTarget(targetId)) {
+                        return;
+                      }
+                      event.preventDefault();
+                      if (window.location.hash !== `#${targetId}`) {
+                        window.history.replaceState(null, '', `#${targetId}`);
+                      }
+                    }}
                   >
                     <span className="products-blueprint__index">
                       {item.index}

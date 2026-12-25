@@ -25,6 +25,7 @@ import {
   productEcosystemOverview,
 } from '../../data/productData';
 import type { EcosystemAreaId } from '../../data/productData';
+import { scrollToTarget } from '../../utils/scrollUtils';
 import './ProductEcosystem.css';
 
 function renderEcosystemPreview(id: EcosystemAreaId) {
@@ -258,7 +259,7 @@ export function ProductEcosystem() {
       const introTl = gsap.timeline({
         defaults: {
           ease: 'power3.out',
-          clearProps: 'opacity,transform',
+          clearProps: 'transform,opacity,willChange',
         },
         scrollTrigger: {
           trigger: root,
@@ -292,7 +293,7 @@ export function ProductEcosystem() {
           duration: 0.54,
           delay: index % 2 === 1 ? 0.08 : 0,
           ease: 'power3.out',
-          clearProps: 'opacity,transform',
+          clearProps: 'transform,opacity,willChange',
           scrollTrigger: {
             trigger: card,
             start: 'top 86%',
@@ -374,10 +375,7 @@ export function ProductEcosystem() {
     }
 
     event.preventDefault();
-    el.scrollIntoView({
-      behavior: prefersReducedMotion() ? 'auto' : 'smooth',
-      block: 'start',
-    });
+    scrollToTarget(el);
 
     if (window.location.hash !== `#${targetId}`) {
       window.history.replaceState(null, '', `#${targetId}`);

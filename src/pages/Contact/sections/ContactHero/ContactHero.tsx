@@ -24,8 +24,8 @@ export function ContactHero() {
         y: 18,
         duration: 0.55,
         stagger: 0.08,
-        ease: 'power2.out',
-        clearProps: 'opacity,transform',
+        ease: 'power3.out',
+        clearProps: 'transform,opacity,willChange',
       });
     }, heroEl);
 
