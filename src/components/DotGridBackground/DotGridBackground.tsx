@@ -5,35 +5,154 @@ export type DotGridMask = 'radial' | 'top-fade' | 'none';
 export type DotGridTone = 'light' | 'dark';
 
 export interface DotGridBackgroundProps {
+  /** Override dot color (supports hex, rgb/rgba, or CSS custom properties) */
+  dotColor?: string;
+  /** Monochrome ink preset when dotColor is omitted */
+  tone?: DotGridTone;
+  /** Base dot diameter in CSS pixels */
+  dotSize?: number;
+  /** Lattice center-to-center spacing in CSS pixels */
+  dotSpacing?: number;
+  /** Orbital angular velocity multiplier */
+  orbitSpeed?: number;
+  /** Cursor influence radius in CSS pixels */
+  impactRadius?: number;
+  /** Maximum scale factor applied at cursor core */
+  scaleOnHover?: number;
+  /** Enable tilted 3D per-dot elliptical orbits inside impactRadius */
+  enableRevolve?: boolean;
+  /** Base resting opacity of idle dots */
+  restAlpha?: number;
   /** Editorial edge fade treatment */
   mask?: DotGridMask;
-  /** Ink polarity tuned for light (#FFFFFF) or dark (#090909) sections */
-  tone?: DotGridTone;
-  /** Nominal CSS-pixel spacing between grid lattice nodes */
-  spacing?: number;
-  /** Subtle orbital drift speed multiplier */
-  orbitalSpeed?: number;
-  /** Enables high-sensitivity pointer 3D lens, grid tilt & mesh reveal */
-  interactive?: boolean;
-  /** Optional className appended to root element */
+  /** Optional className appended to root container */
   className?: string;
 }
 
-const ALPHA_BUCKETS = 12;
-const MESH_BANDS = 3;
-const FOV = 560;
-const ORBIT_RING_STEPS = 84;
+interface OrbitDot {
+  bx: number;
+  by: number;
+  inclination: number;
+  ascension: number;
+  phase: number;
+  speedMult: number;
+}
+
+interface RgbColor {
+  r: number;
+  g: number;
+  b: number;
+}
+
+function smoothstep(t: number): number {
+  const c = Math.max(0, Math.min(1, t));
+  return c * c * (3 - 2 * c);
+}
+
+function resolveCssVar(raw: string, el: Element): string {
+  const s = raw.trim();
+  if (!s.startsWith('var(')) return s;
+
+  const inner = s.slice(4, -1).trim();
+  const commaIdx = inner.indexOf(',');
+  const varName = (commaIdx !== -1 ? inner.slice(0, commaIdx) : inner).trim();
+  const fallback = commaIdx !== -1 ? inner.slice(commaIdx + 1).trim() : '';
+
+  try {
+    const resolved = getComputedStyle(el).getPropertyValue(varName).trim();
+    if (resolved) return resolved;
+  } catch {
+    /* ignore style read errors */
+  }
+
+  if (fallback) return resolveCssVar(fallback, el);
+  return '#090909';
+}
+
+function parseColor(raw: string, el: Element): RgbColor {
+  const color = resolveCssVar(raw, el);
+  if (color.startsWith('rgb')) {
+    const m = color.match(/[\d.]+/g) || [];
+    return {
+      r: Number(m[0]) || 0,
+      g: Number(m[1]) || 0,
+      b: Number(m[2]) || 0,
+    };
+  }
+
+  let hex = color.replace('#', '');
+  if (hex.length === 3) {
+    hex = hex
+      .split('')
+      .map((c) => c + c)
+      .join('');
+  }
+
+  const parsed = parseInt(hex.slice(0, 6), 16);
+  if (Number.isNaN(parsed)) {
+    return { r: 9, g: 9, b: 9 };
+  }
+
+  return {
+    r: (parsed >> 16) & 255,
+    g: (parsed >> 8) & 255,
+    b: parsed & 255,
+  };
+}
 
 export function DotGridBackground({
-  mask = 'radial',
+  dotColor,
   tone = 'light',
-  spacing = 28,
-  orbitalSpeed = 1,
-  interactive = true,
+  dotSize = 3.2,
+  dotSpacing = 26,
+  orbitSpeed = 2.2,
+  impactRadius = 185,
+  scaleOnHover = 2.25,
+  enableRevolve = true,
+  restAlpha = 0.26,
+  mask = 'radial',
   className = '',
 }: DotGridBackgroundProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  const resolvedColorToken =
+    dotColor ??
+    (tone === 'dark' ? 'var(--color-pure-white)' : 'var(--color-obsidian)');
+
+  const cfgRef = useRef({
+    dotColor: resolvedColorToken,
+    dotSize,
+    dotSpacing,
+    orbitSpeed,
+    impactRadius,
+    scaleOnHover,
+    enableRevolve,
+    restAlpha,
+  });
+
+  /* Sync runtime config inside effect for React 19 hook purity */
+  useEffect(() => {
+    cfgRef.current = {
+      dotColor: resolvedColorToken,
+      dotSize,
+      dotSpacing,
+      orbitSpeed,
+      impactRadius,
+      scaleOnHover,
+      enableRevolve,
+      restAlpha,
+    };
+  }, [
+    resolvedColorToken,
+    dotSize,
+    dotSpacing,
+    orbitSpeed,
+    impactRadius,
+    scaleOnHover,
+    enableRevolve,
+    restAlpha,
+  ]);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -51,516 +170,185 @@ export function DotGridBackground({
     let width = 0;
     let height = 0;
     let dpr = 1;
-    let cols = 0;
-    let rows = 0;
-    let frameId: number | null = null;
+    let dots: OrbitDot[] = [];
+    let spacingSnap = cfgRef.current.dotSpacing;
+
+    /* Smoothed pointer state retained through leave decay */
+    const mouse = { x: -9999, y: -9999 };
+    let hovering = false;
+    let leaveTs = 0;
+    let prevTs = 0;
+    let rafId = 0;
+    let globalAngle = 0;
     let isVisible = true;
     let isTabVisible = !document.hidden;
-    let startTime = performance.now();
 
-    /* High-sensitivity pointer tracking in normalized [0..1] viewport space */
-    let pointerActive = false;
-    let targetPtrX = 0.5;
-    let targetPtrY = 0.38;
-    let smoothPtrX = 0.5;
-    let smoothPtrY = 0.38;
-    let pointerStrength = 0;
+    const buildDots = () => {
+      const sp = Math.max(8, cfgRef.current.dotSpacing);
+      spacingSnap = sp;
+      dots = [];
+      const cols = Math.ceil(width / sp) + 2;
+      const rows = Math.ceil(height / sp) + 2;
 
-    /* Preallocated typed arrays for zero per-frame heap allocations */
-    let gridX = new Float32Array(0);
-    let gridY = new Float32Array(0);
-    let gridScale = new Float32Array(0);
-    let gridFocus = new Float32Array(0);
-    let gridValid = new Uint8Array(0);
-
-    const dotRgb = tone === 'dark' ? '255, 255, 255' : '9, 9, 9';
-    const baseMinAlpha = tone === 'dark' ? 0.12 : 0.12;
-    const baseMaxAlpha = tone === 'dark' ? 0.28 : 0.25;
-    const cursorBoostAlpha = tone === 'dark' ? 0.42 : 0.4;
-
-    interface BucketDot {
-      x: number;
-      y: number;
-      r: number;
-    }
-
-    interface MeshSegment {
-      x1: number;
-      y1: number;
-      x2: number;
-      y2: number;
-    }
-
-    const bucketQueues: BucketDot[][] = Array.from(
-      { length: ALPHA_BUCKETS },
-      () => [],
-    );
-    const meshBandQueues: MeshSegment[][] = Array.from(
-      { length: MESH_BANDS },
-      () => [],
-    );
-
-    const resizeCanvas = () => {
-      const rect = container.getBoundingClientRect();
-      width = Math.max(1, Math.round(rect.width));
-      height = Math.max(1, Math.round(rect.height));
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-
-      canvas.width = Math.round(width * dpr);
-      canvas.height = Math.round(height * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-      cols = Math.ceil(width / spacing) + 6;
-      rows = Math.ceil(height / spacing) + 6;
-      const total = cols * rows;
-
-      if (gridX.length < total) {
-        gridX = new Float32Array(total);
-        gridY = new Float32Array(total);
-        gridScale = new Float32Array(total);
-        gridFocus = new Float32Array(total);
-        gridValid = new Uint8Array(total);
-      }
-    };
-
-    const drawOrbitalRingAndSatellites = (
-      cx: number,
-      cy: number,
-      rx: number,
-      ry: number,
-      zShift: number,
-      sinX: number,
-      cosX: number,
-      sinY: number,
-      cosY: number,
-      tiltRoll: number,
-      ringAlpha: number,
-      satellitePhase: number,
-      satelliteCount: number,
-    ) => {
-      const sinR = Math.sin(tiltRoll);
-      const cosR = Math.cos(tiltRoll);
-
-      const projectOrbitPoint = (theta: number) => {
-        const px = Math.cos(theta) * rx;
-        const py = Math.sin(theta) * ry;
-
-        const rx0 = px * cosR - py * sinR;
-        const ry0 = px * sinR + py * cosR;
-
-        const x1 = rx0 * cosY - zShift * sinY;
-        const z1 = rx0 * sinY + zShift * cosY;
-        const y2 = ry0 * cosX - z1 * sinX;
-        const z2 = ry0 * sinX + z1 * cosX;
-
-        const zCam = z2 + 64;
-        if (zCam <= -FOV + 50) return null;
-
-        const scale = FOV / (FOV + zCam);
-        return {
-          x: cx + x1 * scale,
-          y: cy + y2 * scale,
-          scale,
-        };
-      };
-
-      ctx.strokeStyle = `rgba(${dotRgb}, ${ringAlpha.toFixed(3)})`;
-      ctx.lineWidth = 0.85;
-      ctx.beginPath();
-
-      let penDown = false;
-      for (let i = 0; i <= ORBIT_RING_STEPS; i += 1) {
-        const pt = projectOrbitPoint((i / ORBIT_RING_STEPS) * Math.PI * 2);
-        if (!pt) {
-          penDown = false;
-          continue;
-        }
-        if (!penDown) {
-          ctx.moveTo(pt.x, pt.y);
-          penDown = true;
-        } else {
-          ctx.lineTo(pt.x, pt.y);
-        }
-      }
-      ctx.stroke();
-
-      /* Precision satellite nodes gliding along the 3D orbital track */
-      ctx.fillStyle = `rgba(${dotRgb}, ${Math.min(ringAlpha * 3.1, 0.48).toFixed(3)})`;
-      ctx.strokeStyle = `rgba(${dotRgb}, ${Math.min(ringAlpha * 1.9, 0.28).toFixed(3)})`;
-      ctx.lineWidth = 0.75;
-
-      for (let s = 0; s < satelliteCount; s += 1) {
-        const angle = satellitePhase + (s * Math.PI * 2) / satelliteCount;
-        const sat = projectOrbitPoint(angle);
-        if (!sat) continue;
-
-        const satR = 1.9 * Math.min(sat.scale, 1.15);
-        const haloR = 5.2 * Math.min(sat.scale, 1.15);
-
-        ctx.beginPath();
-        ctx.arc(sat.x, sat.y, satR, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.beginPath();
-        ctx.arc(sat.x, sat.y, haloR, 0, Math.PI * 2);
-        ctx.stroke();
-      }
-    };
-
-    const drawFrame = (now: number, staticMode: boolean) => {
-      if (width === 0 || height === 0 || cols === 0 || rows === 0) return;
-
-      ctx.clearRect(0, 0, width, height);
-
-      const elapsed = staticMode ? 0 : ((now - startTime) / 1000) * orbitalSpeed;
-
-      /* High-responsiveness pointer interpolation */
-      const targetStrength = interactive && pointerActive ? 1 : 0;
-      pointerStrength += (targetStrength - pointerStrength) * 0.22;
-      smoothPtrX += (targetPtrX - smoothPtrX) * 0.22;
-      smoothPtrY += (targetPtrY - smoothPtrY) * 0.22;
-
-      const normPtrX = smoothPtrX - 0.5;
-      const normPtrY = smoothPtrY - 0.5;
-      const cursorPxX = smoothPtrX * width;
-      const cursorPxY = smoothPtrY * height;
-
-      /* Smooth Gaussian spotlight radius */
-      const spotlightRadius = Math.min(Math.max(width * 0.26, 200), 300);
-      const maxFieldRadius = spotlightRadius * 1.25;
-      const maxFieldSq = maxFieldRadius * maxFieldRadius;
-
-      /* Sculpted 3D orbital angles with snappy camera parallax */
-      const orbitAngleX =
-        0.24 +
-        Math.sin(elapsed * 0.42) * 0.055 +
-        normPtrY * 0.22 * pointerStrength;
-      const orbitAngleY =
-        Math.cos(elapsed * 0.34) * 0.075 + normPtrX * 0.25 * pointerStrength;
-
-      const sinX = Math.sin(orbitAngleX);
-      const cosX = Math.cos(orbitAngleX);
-      const sinY = Math.sin(orbitAngleY);
-      const cosY = Math.cos(orbitAngleY);
-
-      const driftX = staticMode ? 0 : Math.cos(elapsed * 0.48) * 10;
-      const driftY = staticMode ? 0 : Math.sin(elapsed * 0.38) * 8;
-
-      const cx = width * 0.5;
-      const cy = height * 0.46;
-
-      /* 1. Outer & inner 3D orbital horizon rings with gliding satellite nodes */
-      const outerRx = Math.max(width * 0.39, 220);
-      const outerRy = Math.max(height * 0.34, 150);
-      drawOrbitalRingAndSatellites(
-        cx,
-        cy,
-        outerRx,
-        outerRy,
-        -12,
-        sinX,
-        cosX,
-        sinY,
-        cosY,
-        0.08 + elapsed * 0.05,
-        0.105 + pointerStrength * 0.045,
-        elapsed * 0.24,
-        3,
-      );
-      drawOrbitalRingAndSatellites(
-        cx,
-        cy,
-        outerRx * 0.65,
-        outerRy * 0.65,
-        14,
-        sinX,
-        cosX,
-        sinY,
-        cosY,
-        -0.12 - elapsed * 0.06,
-        0.085 + pointerStrength * 0.04,
-        -elapsed * 0.32 + 1.1,
-        2,
-      );
-
-      /* 2. Project 3D lattice with smooth Gaussian cursor elevation & lens */
-      const halfSpanW = ((cols - 1) * spacing) * 0.5;
-      const halfSpanH = ((rows - 1) * spacing) * 0.5;
-      const worldPtrX = normPtrX * width;
-      const worldPtrY = normPtrY * height;
-
-      for (let i = 0; i < ALPHA_BUCKETS; i += 1) {
-        bucketQueues[i].length = 0;
-      }
-      for (let m = 0; m < MESH_BANDS; m += 1) {
-        meshBandQueues[m].length = 0;
-      }
-
-      for (let row = 0; row < rows; row += 1) {
-        const y0Base = row * spacing - halfSpanH + driftY;
-        const rowPhase = row * 0.38;
-
-        for (let col = 0; col < cols; col += 1) {
-          const idx = row * cols + col;
-          const x0Base = col * spacing - halfSpanW + driftX;
-          const colPhase = col * 0.34;
-
-          /* Continuous sculptural 3D wave & gentle dome curvature */
-          const radialDist = Math.hypot(
-            x0Base / (halfSpanW || 1),
-            y0Base / (halfSpanH || 1),
-          );
-          const waveZ = staticMode
-            ? (1 - Math.min(radialDist, 1.35)) * 32 +
-              Math.sin(colPhase) * 14 +
-              Math.cos(rowPhase) * 12
-            : Math.sin(colPhase + elapsed * 0.92) * 19 +
-              Math.cos(rowPhase - elapsed * 0.76) * 16 +
-              (1 - Math.min(radialDist, 1.35)) * 34;
-
-          let x0 = x0Base;
-          let y0 = y0Base;
-          let zElev = waveZ;
-
-          /* Silky Gaussian cursor bump — zero sharp boundary kinks */
-          if (pointerStrength > 0.01) {
-            const wdx = x0Base - worldPtrX;
-            const wdy = y0Base - worldPtrY;
-            const wDistSq = wdx * wdx + wdy * wdy;
-
-            if (wDistSq < maxFieldSq * 1.35) {
-              const t = Math.sqrt(wDistSq) / spotlightRadius;
-              const gaussian = Math.exp(-2.8 * t * t) * pointerStrength;
-              const dist = Math.sqrt(wDistSq) || 1;
-              zElev -= gaussian * 46;
-              x0 += (wdx / dist) * gaussian * 7;
-              y0 += (wdy / dist) * gaussian * 7;
-            }
-          }
-
-          /* 3D Y then X orbital rotation */
-          const x1 = x0 * cosY - zElev * sinY;
-          const z1 = x0 * sinY + zElev * cosY;
-          const y2 = y0 * cosX - z1 * sinX;
-          const z2 = y0 * sinX + z1 * cosX;
-
-          const zCam = z2 + 64;
-          if (zCam <= -FOV + 50) {
-            gridValid[idx] = 0;
-            continue;
-          }
-
-          const scale = FOV / (FOV + zCam);
-          const screenX = cx + x1 * scale;
-          const screenY = cy + y2 * scale;
-
-          if (
-            screenX < -18 ||
-            screenX > width + 18 ||
-            screenY < -18 ||
-            screenY > height + 18
-          ) {
-            gridValid[idx] = 0;
-            continue;
-          }
-
-          gridValid[idx] = 1;
-          gridX[idx] = screenX;
-          gridY[idx] = screenY;
-          gridScale[idx] = scale;
-
-          /* Screen-space Gaussian cursor focus falloff */
-          let focus = 0;
-          if (pointerStrength > 0.01) {
-            const dx = screenX - cursorPxX;
-            const dy = screenY - cursorPxY;
-            const distSq = dx * dx + dy * dy;
-
-            if (distSq < maxFieldSq) {
-              const t = Math.sqrt(distSq) / spotlightRadius;
-              focus = Math.exp(-3.1 * t * t) * pointerStrength;
-            }
-          }
-          gridFocus[idx] = focus;
-
-          /* Typography-balanced monochrome depth + sharp focal lift */
-          const depthFactor = Math.min(Math.max((scale - 0.68) / 0.42, 0), 1);
-          const alpha =
-            baseMinAlpha +
-            depthFactor * (baseMaxAlpha - baseMinAlpha) +
-            focus * cursorBoostAlpha;
-          const dotRadius =
-            (1.06 + depthFactor * 0.54) * Math.min(scale, 1.2) + focus * 0.92;
-
-          const bucketIndex = Math.min(
-            ALPHA_BUCKETS - 1,
-            Math.max(0, Math.floor(alpha * 16)),
-          );
-
-          bucketQueues[bucketIndex].push({
-            x: screenX,
-            y: screenY,
-            r: dotRadius,
+      for (let r = 0; r < rows; r += 1) {
+        for (let c = 0; c < cols; c += 1) {
+          dots.push({
+            bx: c * sp,
+            by: r * sp,
+            inclination: Math.random() * Math.PI,
+            ascension: Math.random() * Math.PI * 2,
+            phase: Math.random() * Math.PI * 2,
+            speedMult: 0.7 + Math.random() * 0.6,
           });
         }
       }
+    };
 
-      /* 3. Feathered 3-band cursor constellation mesh (zero hard edges) */
-      if (pointerStrength > 0.03) {
-        for (let row = 0; row < rows; row += 1) {
-          for (let col = 0; col < cols; col += 1) {
-            const idx = row * cols + col;
-            if (!gridValid[idx]) continue;
+    const drawStatic = () => {
+      if (width === 0 || height === 0) return;
+      const cfg = cfgRef.current;
+      if (spacingSnap !== cfg.dotSpacing) buildDots();
 
-            const f0 = gridFocus[idx];
-            if (f0 < 0.04) continue;
+      ctx.clearRect(0, 0, width, height);
+      const rgb = parseColor(cfg.dotColor, canvas);
+      const r = cfg.dotSize / 2;
 
-            const sx = gridX[idx];
-            const sy = gridY[idx];
-
-            if (col + 1 < cols && gridValid[idx + 1]) {
-              const avgF = (f0 + gridFocus[idx + 1]) * 0.5;
-              const band = avgF > 0.45 ? 2 : avgF > 0.18 ? 1 : 0;
-              meshBandQueues[band].push({
-                x1: sx,
-                y1: sy,
-                x2: gridX[idx + 1],
-                y2: gridY[idx + 1],
-              });
-            }
-
-            if (row + 1 < rows && gridValid[idx + cols]) {
-              const avgF = (f0 + gridFocus[idx + cols]) * 0.5;
-              const band = avgF > 0.45 ? 2 : avgF > 0.18 ? 1 : 0;
-              meshBandQueues[band].push({
-                x1: sx,
-                y1: sy,
-                x2: gridX[idx + cols],
-                y2: gridY[idx + cols],
-              });
-            }
-          }
-        }
-
-        const bandAlphas = [
-          0.04 * pointerStrength,
-          0.095 * pointerStrength,
-          0.175 * pointerStrength,
-        ];
-        ctx.lineWidth = 0.75;
-        for (let b = 0; b < MESH_BANDS; b += 1) {
-          const segs = meshBandQueues[b];
-          if (segs.length === 0) continue;
-
-          ctx.strokeStyle = `rgba(${dotRgb}, ${bandAlphas[b].toFixed(3)})`;
-          ctx.beginPath();
-          for (let s = 0; s < segs.length; s += 1) {
-            const seg = segs[s];
-            ctx.moveTo(seg.x1, seg.y1);
-            ctx.lineTo(seg.x2, seg.y2);
-          }
-          ctx.stroke();
-        }
-      }
-
-      /* 4. Architectural 4x4 registration crosshairs & precision halo circles */
-      ctx.strokeStyle = `rgba(${dotRgb}, ${(0.17 + pointerStrength * 0.16).toFixed(3)})`;
-      ctx.lineWidth = 0.85;
+      ctx.fillStyle = `rgba(${rgb.r},${rgb.g},${rgb.b},${cfg.restAlpha})`;
       ctx.beginPath();
+      for (let i = 0; i < dots.length; i += 1) {
+        const d = dots[i];
+        ctx.moveTo(d.bx + r, d.by);
+        ctx.arc(d.bx, d.by, r, 0, Math.PI * 2);
+      }
+      ctx.fill();
+    };
 
-      for (let row = 0; row < rows; row += 4) {
-        for (let col = 0; col < cols; col += 4) {
-          const idx = row * cols + col;
-          if (!gridValid[idx]) continue;
+    const resize = () => {
+      const rect = container.getBoundingClientRect();
+      width = Math.max(0, rect.width);
+      height = Math.max(0, rect.height);
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      buildDots();
+      if (motionQuery.matches) {
+        drawStatic();
+      }
+    };
 
-          const sx = gridX[idx];
-          const sy = gridY[idx];
-          const scale = gridScale[idx];
-          const focus = gridFocus[idx];
-
-          const tick = 2.8 * scale + focus * 3.2;
-          ctx.moveTo(sx - tick, sy);
-          ctx.lineTo(sx + tick, sy);
-          ctx.moveTo(sx, sy - tick);
-          ctx.lineTo(sx, sy + tick);
-
-          if (focus > 0.16 || scale > 1.03) {
-            const haloR = 5.0 * scale + focus * 4.4;
-            ctx.moveTo(sx + haloR, sy);
-            ctx.arc(sx, sy, haloR, 0, Math.PI * 2);
-          }
-        }
+    const loop = (ts: number) => {
+      if (motionQuery.matches || !isVisible || !isTabVisible) {
+        rafId = 0;
+        return;
       }
 
-      ctx.stroke();
+      rafId = window.requestAnimationFrame(loop);
 
-      /* 5. Batch-fill all lattice dots across 12 crisp alpha buckets */
-      for (let b = 0; b < ALPHA_BUCKETS; b += 1) {
-        const list = bucketQueues[b];
-        if (list.length === 0) continue;
+      const dt = Math.min((ts - (prevTs || ts)) / 1e3, 0.05);
+      prevTs = ts;
 
-        const bucketAlpha = Math.min((b + 1.4) / 16, 0.72);
-        ctx.fillStyle = `rgba(${dotRgb}, ${bucketAlpha.toFixed(3)})`;
-        ctx.beginPath();
+      const cfg = cfgRef.current;
+      if (spacingSnap !== cfg.dotSpacing) buildDots();
 
-        for (let j = 0; j < list.length; j += 1) {
-          const d = list[j];
-          ctx.moveTo(d.x + d.r, d.y);
-          ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+      globalAngle += cfg.orbitSpeed * dt;
+      ctx.clearRect(0, 0, width, height);
+
+      const rgb = parseColor(cfg.dotColor, canvas);
+      const mx = mouse.x;
+      const my = mouse.y;
+      const timeSinceLeave = hovering ? 0 : Math.max(0, ts - leaveTs) / 1e3;
+      const decay = hovering
+        ? 1
+        : smoothstep(Math.max(0, 1 - timeSinceLeave * 1.5));
+
+      if (!hovering && decay <= 0 && (mx !== -9999 || my !== -9999)) {
+        mouse.x = -9999;
+        mouse.y = -9999;
+      }
+
+      for (let i = 0; i < dots.length; i += 1) {
+        const d = dots[i];
+        const dx = d.bx - mx;
+        const dy = d.by - my;
+        const distSq = dx * dx + dy * dy;
+        const maxRad = cfg.impactRadius;
+        const inRange =
+          decay > 0.001 && distSq < maxRad * maxRad && distSq > 0;
+
+        let x = d.bx;
+        let y = d.by;
+        let scale = 1;
+        let alpha = cfg.restAlpha;
+
+        if (inRange) {
+          const dist = Math.sqrt(distSq);
+          const t = dist / maxRad;
+          const inf = smoothstep(1 - t) * decay;
+
+          if (cfg.enableRevolve) {
+            const orbitR = (1 - t) * cfg.dotSpacing * 0.72 * inf;
+            const theta = globalAngle * d.speedMult + d.phase;
+
+            /* 3D tilted elliptical orbit around dot's resting lattice center */
+            const cosA = Math.cos(d.ascension);
+            const sinA = Math.sin(d.ascension);
+            const cosI = Math.cos(d.inclination);
+            const sinI = Math.sin(d.inclination);
+
+            const lx = Math.cos(theta);
+            const ly = Math.sin(theta) * cosI;
+            const lz = Math.sin(theta) * sinI;
+
+            const ox = (lx * cosA - ly * sinA) * orbitR;
+            const oy = (lx * sinA + ly * cosA) * orbitR;
+            x = d.bx + ox;
+            y = d.by + oy;
+
+            const depthScale = 1 - inf * (0.25 * (1 - (lz + 1) * 0.5));
+            scale = (1 + (cfg.scaleOnHover - 1) * inf) * depthScale;
+            alpha = (cfg.restAlpha + (1 - cfg.restAlpha) * inf) * depthScale;
+          } else {
+            scale = 1 + (cfg.scaleOnHover - 1) * inf;
+            alpha = cfg.restAlpha + (1 - cfg.restAlpha) * inf;
+          }
         }
 
+        const r = (cfg.dotSize / 2) * scale;
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(${rgb.r},${rgb.g},${rgb.b},${alpha.toFixed(3)})`;
         ctx.fill();
       }
     };
 
-    const tick = (now: number) => {
-      if (motionQuery.matches || !isVisible || !isTabVisible) {
-        frameId = null;
-        return;
-      }
-
-      drawFrame(now, false);
-      frameId = window.requestAnimationFrame(tick);
-    };
-
-    const syncLoopState = () => {
+    const syncLoop = () => {
       if (motionQuery.matches) {
-        if (frameId !== null) {
-          window.cancelAnimationFrame(frameId);
-          frameId = null;
+        if (rafId) {
+          window.cancelAnimationFrame(rafId);
+          rafId = 0;
         }
-        drawFrame(performance.now(), true);
+        drawStatic();
         return;
       }
 
-      if (isVisible && isTabVisible && frameId === null) {
-        startTime = performance.now();
-        frameId = window.requestAnimationFrame(tick);
-      } else if ((!isVisible || !isTabVisible) && frameId !== null) {
-        window.cancelAnimationFrame(frameId);
-        frameId = null;
+      if (isVisible && isTabVisible && !rafId) {
+        prevTs = performance.now();
+        rafId = window.requestAnimationFrame(loop);
+      } else if ((!isVisible || !isTabVisible) && rafId) {
+        window.cancelAnimationFrame(rafId);
+        rafId = 0;
       }
     };
 
-    resizeCanvas();
-    if (motionQuery.matches) {
-      drawFrame(performance.now(), true);
-    } else {
-      syncLoopState();
-    }
-
-    const resizeObserver = new ResizeObserver(() => {
-      resizeCanvas();
-      if (motionQuery.matches) {
-        drawFrame(performance.now(), true);
-      }
-    });
+    const resizeObserver = new ResizeObserver(resize);
     resizeObserver.observe(container);
+    resize();
 
     const intersectionObserver = new IntersectionObserver(
       (entries) => {
         isVisible = entries[0]?.isIntersecting ?? true;
-        syncLoopState();
+        syncLoop();
       },
       { threshold: 0 },
     );
@@ -568,64 +356,61 @@ export function DotGridBackground({
 
     const handleVisibilityChange = () => {
       isTabVisible = !document.hidden;
-      syncLoopState();
+      syncLoop();
     };
     document.addEventListener('visibilitychange', handleVisibilityChange);
+    motionQuery.addEventListener('change', syncLoop);
 
-    const handleMotionChange = () => {
-      syncLoopState();
-    };
-    motionQuery.addEventListener('change', handleMotionChange);
-
-    /* Attach sensitive passive pointer tracking to parent hero section */
+    /* Attach passive pointer listeners to parent hero section (canvas is pointer-events: none) */
     const interactiveHost = container.parentElement;
     let cleanupPointer: (() => void) | null = null;
 
-    if (interactive && interactiveHost && pointerQuery.matches) {
-      const handlePointerMove = (event: PointerEvent) => {
-        if (event.pointerType !== 'mouse' || motionQuery.matches) return;
-        const rect = container.getBoundingClientRect();
-        if (rect.width === 0 || rect.height === 0) return;
-
-        targetPtrX = Math.min(
-          Math.max((event.clientX - rect.left) / rect.width, 0),
-          1,
-        );
-        targetPtrY = Math.min(
-          Math.max((event.clientY - rect.top) / rect.height, 0),
-          1,
-        );
-        pointerActive = true;
+    if (interactiveHost && pointerQuery.matches) {
+      const updateMouseFromEvent = (event: PointerEvent) => {
+        if (event.pointerType !== 'mouse') return;
+        const rect = canvas.getBoundingClientRect();
+        mouse.x = event.clientX - rect.left;
+        mouse.y = event.clientY - rect.top;
+        hovering = true;
       };
 
       const handlePointerLeave = () => {
-        pointerActive = false;
-        targetPtrX = 0.5;
-        targetPtrY = 0.38;
+        hovering = false;
+        leaveTs = performance.now();
       };
 
-      interactiveHost.addEventListener('pointermove', handlePointerMove, {
+      interactiveHost.addEventListener('pointermove', updateMouseFromEvent, {
+        passive: true,
+      });
+      interactiveHost.addEventListener('pointerenter', updateMouseFromEvent, {
         passive: true,
       });
       interactiveHost.addEventListener('pointerleave', handlePointerLeave);
 
       cleanupPointer = () => {
-        interactiveHost.removeEventListener('pointermove', handlePointerMove);
-        interactiveHost.removeEventListener('pointerleave', handlePointerLeave);
+        interactiveHost.removeEventListener('pointermove', updateMouseFromEvent);
+        interactiveHost.removeEventListener(
+          'pointerenter',
+          updateMouseFromEvent,
+        );
+        interactiveHost.removeEventListener(
+          'pointerleave',
+          handlePointerLeave,
+        );
       };
     }
 
+    syncLoop();
+
     return () => {
-      if (frameId !== null) {
-        window.cancelAnimationFrame(frameId);
-      }
+      if (rafId) window.cancelAnimationFrame(rafId);
       resizeObserver.disconnect();
       intersectionObserver.disconnect();
       document.removeEventListener('visibilitychange', handleVisibilityChange);
-      motionQuery.removeEventListener('change', handleMotionChange);
+      motionQuery.removeEventListener('change', syncLoop);
       cleanupPointer?.();
     };
-  }, [interactive, orbitalSpeed, spacing, tone]);
+  }, []);
 
   const maskClass =
     mask === 'radial'
