@@ -184,4 +184,21 @@
   --z-header: 100;
   --z-overlay: 200;
   --z-modal: 300;
+
+  /* Custom Scrollbars */
+  --scrollbar-size: 10px;
+  --scrollbar-size-nested: 8px;
+  --scrollbar-thumb-inset: 2px;
+  --scrollbar-thumb-min-height: 44px;
+  --scrollbar-radius: var(--radius-full);
+  --scrollbar-track: #f5f5f5;
+  --scrollbar-track-border: var(--color-soft-grey);
+  --scrollbar-thumb: rgba(9, 9, 9, 0.28);
+  --scrollbar-thumb-hover: rgba(9, 9, 9, 0.56);
+  --scrollbar-thumb-active: var(--color-obsidian);
+  --scrollbar-firefox-thumb: var(--color-graphite);
+  --scrollbar-dark-track: var(--color-dark-surface);
+  --scrollbar-dark-thumb: rgba(255, 255, 255, 0.28);
+  --scrollbar-dark-thumb-hover: rgba(255, 255, 255, 0.54);
+  --scrollbar-dark-thumb-active: var(--color-pure-white);
 }
