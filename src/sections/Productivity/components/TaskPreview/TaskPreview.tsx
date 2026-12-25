@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { Calendar, Check, FileText, Flag, FolderKanban } from 'lucide-react';
-import { animatePanelFade } from '../../../animations/animationUtils';
-import { TextMotion } from '../../../components/TextMotion/TextMotion';
-import { handleTabListKeyDown } from '../../../hooks/useTabNavigation';
+import { animatePanelFade } from '../../../../animations/animationUtils';
+import { TextMotion } from '../../../../components/TextMotion/TextMotion';
+import { handleTabListKeyDown } from '../../../../hooks/useTabNavigation';
 import {
   productivityTasks,
   taskStatusFilters,
-} from '../productivityData';
-import type { TaskStatusFilterId } from '../productivityData';
+} from '../../productivityData';
+import type { TaskStatusFilterId } from '../../productivityData';
+import './TaskPreview.css';
 
 export function TaskPreview() {
   const [statusFilter, setStatusFilter] = useState<TaskStatusFilterId>('all');

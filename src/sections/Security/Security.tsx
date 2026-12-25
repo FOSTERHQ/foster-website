@@ -7,11 +7,11 @@ import { SectionHeading } from '../../components/SectionHeading/SectionHeading';
 import { TextMotion } from '../../components/TextMotion/TextMotion';
 import { siteConfig } from '../../constants/siteConfig';
 import { securityIntro } from './securityData';
-import { AccountSecurityPreview } from './components/AccountSecurityPreview';
-import { CommunicationControlPreview } from './components/CommunicationControlPreview';
-import { OrganizationAccessPreview } from './components/OrganizationAccessPreview';
-import { PrivacyPreview } from './components/PrivacyPreview';
-import { TrustPrinciples } from './components/TrustPrinciples';
+import { AccountSecurityPreview } from './components/AccountSecurityPreview/AccountSecurityPreview';
+import { CommunicationControlPreview } from './components/CommunicationControlPreview/CommunicationControlPreview';
+import { OrganizationAccessPreview } from './components/OrganizationAccessPreview/OrganizationAccessPreview';
+import { PrivacyPreview } from './components/PrivacyPreview/PrivacyPreview';
+import { TrustPrinciples } from './components/TrustPrinciples/TrustPrinciples';
 import './Security.css';
 
 export function Security() {

@@ -11,12 +11,12 @@ import {
   productivityIntro,
 } from './productivityData';
 import type { StudioProductivityProjectId } from './productivityData';
-import { FileExplorerPreview } from './components/FileExplorerPreview';
-import { NotificationCenter } from './components/NotificationCenter';
-import { ProductivityDashboard } from './components/ProductivityDashboard';
-import { ProjectProgress } from './components/ProjectProgress';
-import { TaskPreview } from './components/TaskPreview';
-import { WorkflowPreview } from './components/WorkflowPreview';
+import { FileExplorerPreview } from './components/FileExplorerPreview/FileExplorerPreview';
+import { NotificationCenter } from './components/NotificationCenter/NotificationCenter';
+import { ProductivityDashboard } from './components/ProductivityDashboard/ProductivityDashboard';
+import { ProjectProgress } from './components/ProjectProgress/ProjectProgress';
+import { TaskPreview } from './components/TaskPreview/TaskPreview';
+import { WorkflowPreview } from './components/WorkflowPreview/WorkflowPreview';
 import './Productivity.css';
 
 export function Productivity() {

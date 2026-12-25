@@ -1,10 +1,11 @@
 import { useEffect, useRef } from 'react';
 import { Check, Hash, Users } from 'lucide-react';
-import { animatePanelFade } from '../../../animations/animationUtils';
-import { TextMotion } from '../../../components/TextMotion/TextMotion';
-import { handleTabListKeyDown } from '../../../hooks/useTabNavigation';
-import { productivityProjects } from '../productivityData';
-import type { StudioProductivityProjectId } from '../productivityData';
+import { animatePanelFade } from '../../../../animations/animationUtils';
+import { TextMotion } from '../../../../components/TextMotion/TextMotion';
+import { handleTabListKeyDown } from '../../../../hooks/useTabNavigation';
+import { productivityProjects } from '../../productivityData';
+import type { StudioProductivityProjectId } from '../../productivityData';
+import './ProjectProgress.css';
 
 export interface ProjectProgressProps {
   selectedProjectId: StudioProductivityProjectId;

@@ -1,5 +1,6 @@
-import { TextMotion } from '../../../components/TextMotion/TextMotion';
-import { trustPrinciplesList } from '../securityData';
+import { TextMotion } from '../../../../components/TextMotion/TextMotion';
+import { trustPrinciplesList } from '../../securityData';
+import './TrustPrinciples.css';
 
 export function TrustPrinciples() {
   return (

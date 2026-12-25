@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { BellOff, BellRing, Check, Eye, RotateCcw, ShieldAlert } from 'lucide-react';
-import { TextMotion } from '../../../components/TextMotion/TextMotion';
+import { TextMotion } from '../../../../components/TextMotion/TextMotion';
 import {
   communicationTrustPillars,
   sampleIncomingRequest,
-} from '../securityData';
-import type { RequestActionState } from '../securityData';
+} from '../../securityData';
+import type { RequestActionState } from '../../securityData';
+import './CommunicationControlPreview.css';
 
 const ACTION_OUTCOMES: Record<
   RequestActionState,

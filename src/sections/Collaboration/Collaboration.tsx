@@ -8,10 +8,10 @@ import { TextMotion } from '../../components/TextMotion/TextMotion';
 import { siteConfig } from '../../constants/siteConfig';
 import { collaborationIntro } from './collaborationData';
 import type { StudioProjectId, StudioTeamId } from './collaborationData';
-import { CollaborationActivity } from './components/CollaborationActivity';
-import { ProjectOverview } from './components/ProjectOverview';
-import { TeamDirectory } from './components/TeamDirectory';
-import { WorkspacePreview } from './components/WorkspacePreview';
+import { CollaborationActivity } from './components/CollaborationActivity/CollaborationActivity';
+import { ProjectOverview } from './components/ProjectOverview/ProjectOverview';
+import { TeamDirectory } from './components/TeamDirectory/TeamDirectory';
+import { WorkspacePreview } from './components/WorkspacePreview/WorkspacePreview';
 import './Collaboration.css';
 
 export function Collaboration() {

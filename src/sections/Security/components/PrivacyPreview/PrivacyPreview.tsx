@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { RotateCcw } from 'lucide-react';
-import { TextMotion } from '../../../components/TextMotion/TextMotion';
-import { privacyPreferencesData } from '../securityData';
+import { TextMotion } from '../../../../components/TextMotion/TextMotion';
+import { privacyPreferencesData } from '../../securityData';
+import './PrivacyPreview.css';
 
 export function PrivacyPreview() {
   const [settings, setSettings] = useState<Record<string, boolean>>(() =>

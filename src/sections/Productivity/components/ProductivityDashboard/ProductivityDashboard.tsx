@@ -11,9 +11,9 @@ import {
   LayoutGrid,
   Search,
 } from 'lucide-react';
-import { animatePanelFade } from '../../../animations/animationUtils';
-import { Logo } from '../../../components/Logo/Logo';
-import { handleTabListKeyDown } from '../../../hooks/useTabNavigation';
+import { animatePanelFade } from '../../../../animations/animationUtils';
+import { Logo } from '../../../../components/Logo/Logo';
+import { handleTabListKeyDown } from '../../../../hooks/useTabNavigation';
 import {
   dashboardNavItems,
   initialNotifications,
@@ -23,11 +23,12 @@ import {
   studioActivityLedger,
   studioProductivityWorkspace,
   upcomingDeadlines,
-} from '../productivityData';
+} from '../../productivityData';
 import type {
   DashboardNavId,
   StudioProductivityProjectId,
-} from '../productivityData';
+} from '../../productivityData';
+import './ProductivityDashboard.css';
 
 const NAV_ICONS: Record<DashboardNavId, typeof LayoutGrid> = {
   overview: LayoutGrid,

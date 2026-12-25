@@ -8,8 +8,8 @@ import {
   Search,
   SlidersHorizontal,
 } from 'lucide-react';
-import { animatePanelFade } from '../../../animations/animationUtils';
-import { Logo } from '../../../components/Logo/Logo';
+import { animatePanelFade } from '../../../../animations/animationUtils';
+import { Logo } from '../../../../components/Logo/Logo';
 import {
   collaborationActivityFeed,
   sharedResourcesList,
@@ -18,13 +18,14 @@ import {
   studioTeams,
   studioWorkspace,
   workspaceSettingsItems,
-} from '../collaborationData';
+} from '../../collaborationData';
 import type {
   StudioProjectId,
   StudioTeamId,
   WorkspaceNavId,
-} from '../collaborationData';
-import { WorkspaceSidebar } from './WorkspaceSidebar';
+} from '../../collaborationData';
+import { WorkspaceSidebar } from '../WorkspaceSidebar/WorkspaceSidebar';
+import './WorkspacePreview.css';
 
 export interface WorkspacePreviewProps {
   selectedTeamId: StudioTeamId;

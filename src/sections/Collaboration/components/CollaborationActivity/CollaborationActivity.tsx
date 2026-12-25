@@ -1,9 +1,10 @@
 import { ArrowRight, FileText, Hash } from 'lucide-react';
-import { TextMotion } from '../../../components/TextMotion/TextMotion';
+import { TextMotion } from '../../../../components/TextMotion/TextMotion';
 import {
   collaborationActivityFeed,
   connectedContextChain,
-} from '../collaborationData';
+} from '../../collaborationData';
+import './CollaborationActivity.css';
 
 export function CollaborationActivity() {
   return (

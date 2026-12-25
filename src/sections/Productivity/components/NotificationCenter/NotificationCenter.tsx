@@ -8,9 +8,10 @@ import {
   FolderKanban,
   Video,
 } from 'lucide-react';
-import { TextMotion } from '../../../components/TextMotion/TextMotion';
-import { initialNotifications } from '../productivityData';
-import type { NotificationCategory } from '../productivityData';
+import { TextMotion } from '../../../../components/TextMotion/TextMotion';
+import { initialNotifications } from '../../productivityData';
+import type { NotificationCategory } from '../../productivityData';
+import './NotificationCenter.css';
 
 const CATEGORY_ICONS: Record<NotificationCategory, typeof Bell> = {
   'Task assignment': CheckSquare,

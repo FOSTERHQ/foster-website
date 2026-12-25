@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
-import { animatePanelFade } from '../../../animations/animationUtils';
-import { TextMotion } from '../../../components/TextMotion/TextMotion';
-import { handleTabListKeyDown } from '../../../hooks/useTabNavigation';
-import { connectedWorkflowStages } from '../productivityData';
-import type { WorkflowStageId } from '../productivityData';
+import { animatePanelFade } from '../../../../animations/animationUtils';
+import { TextMotion } from '../../../../components/TextMotion/TextMotion';
+import { handleTabListKeyDown } from '../../../../hooks/useTabNavigation';
+import { connectedWorkflowStages } from '../../productivityData';
+import type { WorkflowStageId } from '../../productivityData';
+import './WorkflowPreview.css';
 
 export function WorkflowPreview() {
   const [activeStageId, setActiveStageId] =
@@ -65,9 +66,8 @@ export function WorkflowPreview() {
                 aria-selected={isSelected}
                 aria-controls="prod-workflow-panel"
                 tabIndex={isSelected ? 0 : -1}
-                className={`prod-workflow-step ${
-                  isSelected ? 'is-selected' : ''
-                }`}
+                className={`prod-workflow-step ${isSelected ? 'is-selected' : ''
+                  }`}
                 onClick={() => setActiveStageId(stage.id)}
                 onKeyDown={(e) =>
                   handleTabListKeyDown(

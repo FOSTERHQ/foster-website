@@ -1,10 +1,11 @@
 import { useEffect, useRef } from 'react';
 import { Building2, FolderKanban, Hash, Users } from 'lucide-react';
-import { animatePanelFade } from '../../../animations/animationUtils';
-import { TextMotion } from '../../../components/TextMotion/TextMotion';
-import { handleTabListKeyDown } from '../../../hooks/useTabNavigation';
-import { studioTeams, studioWorkspace } from '../collaborationData';
-import type { StudioTeamId } from '../collaborationData';
+import { animatePanelFade } from '../../../../animations/animationUtils';
+import { TextMotion } from '../../../../components/TextMotion/TextMotion';
+import { handleTabListKeyDown } from '../../../../hooks/useTabNavigation';
+import { studioTeams, studioWorkspace } from '../../collaborationData';
+import type { StudioTeamId } from '../../collaborationData';
+import './TeamDirectory.css';
 
 export interface TeamDirectoryProps {
   selectedTeamId: StudioTeamId;

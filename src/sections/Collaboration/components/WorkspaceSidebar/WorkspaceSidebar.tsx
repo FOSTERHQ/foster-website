@@ -6,12 +6,13 @@ import {
   Settings,
   Users,
 } from 'lucide-react';
-import { handleTabListKeyDown } from '../../../hooks/useTabNavigation';
+import { handleTabListKeyDown } from '../../../../hooks/useTabNavigation';
 import {
   studioWorkspace,
   workspaceNavItems,
-} from '../collaborationData';
-import type { WorkspaceNavId } from '../collaborationData';
+} from '../../collaborationData';
+import type { WorkspaceNavId } from '../../collaborationData';
+import './WorkspaceSidebar.css';
 
 const NAV_ICONS: Record<WorkspaceNavId, typeof LayoutGrid> = {
   overview: LayoutGrid,

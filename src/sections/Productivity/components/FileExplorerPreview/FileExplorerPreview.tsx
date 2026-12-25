@@ -7,11 +7,12 @@ import {
   FolderOpen,
   PenTool,
 } from 'lucide-react';
-import { animatePanelFade } from '../../../animations/animationUtils';
-import { TextMotion } from '../../../components/TextMotion/TextMotion';
-import { handleTabListKeyDown } from '../../../hooks/useTabNavigation';
-import { fileFolders, sharedFiles } from '../productivityData';
-import type { FileFolderId, FileKind } from '../productivityData';
+import { animatePanelFade } from '../../../../animations/animationUtils';
+import { TextMotion } from '../../../../components/TextMotion/TextMotion';
+import { handleTabListKeyDown } from '../../../../hooks/useTabNavigation';
+import { fileFolders, sharedFiles } from '../../productivityData';
+import type { FileFolderId, FileKind } from '../../productivityData';
+import './FileExplorerPreview.css';
 
 const FILE_ICONS: Record<FileKind, typeof FileText> = {
   pdf: FileText,

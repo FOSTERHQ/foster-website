@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { Check, FileText, Hash, Users } from 'lucide-react';
-import { animatePanelFade } from '../../../animations/animationUtils';
-import { TextMotion } from '../../../components/TextMotion/TextMotion';
-import { handleTabListKeyDown } from '../../../hooks/useTabNavigation';
-import { studioProjects } from '../collaborationData';
-import type { StudioProjectId } from '../collaborationData';
+import { animatePanelFade } from '../../../../animations/animationUtils';
+import { TextMotion } from '../../../../components/TextMotion/TextMotion';
+import { handleTabListKeyDown } from '../../../../hooks/useTabNavigation';
+import { studioProjects } from '../../collaborationData';
+import type { StudioProjectId } from '../../collaborationData';
+import './ProjectOverview.css';
 
 export interface ProjectOverviewProps {
   selectedProjectId: StudioProjectId;

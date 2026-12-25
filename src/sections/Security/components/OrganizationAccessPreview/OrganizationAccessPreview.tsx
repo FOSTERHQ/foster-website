@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { Building2, Users } from 'lucide-react';
-import { animatePanelFade } from '../../../animations/animationUtils';
-import { TextMotion } from '../../../components/TextMotion/TextMotion';
-import { handleTabListKeyDown } from '../../../hooks/useTabNavigation';
+import { animatePanelFade } from '../../../../animations/animationUtils';
+import { TextMotion } from '../../../../components/TextMotion/TextMotion';
+import { handleTabListKeyDown } from '../../../../hooks/useTabNavigation';
 import {
   organizationMembersPreview,
   organizationRoles,
-} from '../securityData';
-import type { OrganizationRoleId } from '../securityData';
+} from '../../securityData';
+import type { OrganizationRoleId } from '../../securityData';
+import './OrganizationAccessPreview.css';
 
 export function OrganizationAccessPreview() {
   const [selectedRoleId, setSelectedRoleId] =

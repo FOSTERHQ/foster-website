@@ -6,11 +6,12 @@ import {
   Monitor,
   ShieldCheck,
 } from 'lucide-react';
-import { animatePanelFade } from '../../../animations/animationUtils';
-import { TextMotion } from '../../../components/TextMotion/TextMotion';
-import { handleTabListKeyDown } from '../../../hooks/useTabNavigation';
-import { accountSecurityTabs } from '../securityData';
-import type { AccountSecurityTabId } from '../securityData';
+import { animatePanelFade } from '../../../../animations/animationUtils';
+import { TextMotion } from '../../../../components/TextMotion/TextMotion';
+import { handleTabListKeyDown } from '../../../../hooks/useTabNavigation';
+import { accountSecurityTabs } from '../../securityData';
+import type { AccountSecurityTabId } from '../../securityData';
+import './AccountSecurityPreview.css';
 
 const TAB_ICONS: Record<AccountSecurityTabId, typeof ShieldCheck> = {
   overview: ShieldCheck,
