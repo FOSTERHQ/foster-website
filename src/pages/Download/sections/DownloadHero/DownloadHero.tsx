@@ -118,12 +118,12 @@ export function DownloadHero() {
             stageClassName="download-hero__client-stage"
             className="download-hero__client"
             aria-label="FOSTER Desktop release status overview"
-            maxTiltX={6}
-            maxTiltY={8}
-            maxShift={3}
+            maxTiltX={9}
+            maxTiltY={12}
+            maxShift={6}
             data-download-hero=""
           >
-            <div className="download-client__top">
+            <div className="download-client__top tilt-card__depth-2">
               <div className="download-client__app-id">
                 <Logo
                   variant="app-icon-inverse"
@@ -143,7 +143,7 @@ export function DownloadHero() {
               </span>
             </div>
 
-            <div className="download-client__meta-list">
+            <div className="download-client__meta-list tilt-card__depth-1">
               <div className="download-client__meta-row">
                 <span>First planned platform</span>
                 <strong>Windows — Coming soon</strong>
@@ -158,7 +158,7 @@ export function DownloadHero() {
               </div>
             </div>
 
-            <div className="download-client__footer">
+            <div className="download-client__footer tilt-card__depth-1">
               <Logo variant="light" size="sm" alt="" />
               <span>{siteConfig.tagline}</span>
             </div>

@@ -93,12 +93,12 @@ export function ProductsHero() {
             stageClassName="products-hero__blueprint-stage"
             className="products-hero__blueprint"
             aria-label="FOSTER platform index"
-            maxTiltX={5}
-            maxTiltY={7}
-            maxShift={3}
+            maxTiltX={8}
+            maxTiltY={10}
+            maxShift={5}
             data-products-hero=""
           >
-            <div className="products-blueprint__head">
+            <div className="products-blueprint__head tilt-card__depth-2">
               <div className="products-blueprint__brand">
                 <Logo
                   variant="symbol-white"
@@ -111,7 +111,7 @@ export function ProductsHero() {
               <span className="products-blueprint__tag">5 Core Modules</span>
             </div>
 
-            <ul className="products-blueprint__list">
+            <ul className="products-blueprint__list tilt-card__depth-1">
               {productsCapabilities.map((item) => (
                 <li key={item.id} className="products-blueprint__item">
                   <a
@@ -132,7 +132,7 @@ export function ProductsHero() {
               ))}
             </ul>
 
-            <p className="products-blueprint__note">
+            <p className="products-blueprint__note tilt-card__depth-1">
               {productsHeroData.architectureNote}
             </p>
           </TiltCard>

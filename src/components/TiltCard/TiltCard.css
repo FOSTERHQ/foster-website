@@ -1,10 +1,10 @@
 /* ==========================================================================
-   FOSTER 3D Tilt Card — Interactive Perspective, Glare & Hairline Rim
+   FOSTER 3D Tilt Card — High-Sensitivity Perspective, Micro-Grid & Rim Sheen
    ========================================================================== */
 
 .tilt-card__stage {
   min-width: 0;
-  perspective: 1100px;
+  perspective: 900px;
   perspective-origin: 50% 50%;
 }
 
@@ -13,7 +13,7 @@
   --card-glare-y: 30%;
   --card-glare-active: 0;
   --card-shadow-x: 0px;
-  --card-shadow-y: 20px;
+  --card-shadow-y: 24px;
 
   position: relative;
   display: flex;
@@ -23,8 +23,8 @@
   transform-origin: center center;
   will-change: transform;
   transition:
-    border-color var(--transition-base),
-    box-shadow var(--duration-slow) var(--ease-standard);
+    border-color var(--transition-fast),
+    box-shadow var(--duration-base) var(--ease-standard);
 }
 
 .tilt-card--tone-obsidian {
@@ -32,13 +32,13 @@
   color: var(--color-text-inverse);
   border: var(--border-width-thin) solid var(--color-border-dark);
   box-shadow:
-    var(--card-shadow-x) var(--card-shadow-y) 48px -12px rgba(9, 9, 9, 0.45),
-    0 2px 6px rgba(9, 9, 9, 0.3),
-    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    var(--card-shadow-x) var(--card-shadow-y) 56px -10px rgba(9, 9, 9, 0.52),
+    0 4px 12px rgba(9, 9, 9, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
 }
 
 .tilt-card__stage:hover .tilt-card--tone-obsidian {
-  border-color: var(--color-border-dark-strong);
+  border-color: rgba(255, 255, 255, 0.34);
 }
 
 .tilt-card--tone-dark {
@@ -46,29 +46,29 @@
   color: var(--color-pure-white);
   border: var(--border-width-thin) solid var(--color-border-dark-strong);
   box-shadow:
-    var(--card-shadow-x) var(--card-shadow-y) 44px -12px rgba(9, 9, 9, 0.42),
-    0 2px 6px rgba(9, 9, 9, 0.35),
-    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    var(--card-shadow-x) var(--card-shadow-y) 50px -10px rgba(9, 9, 9, 0.48),
+    0 4px 12px rgba(9, 9, 9, 0.36),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 
 .tilt-card__stage:hover .tilt-card--tone-dark {
-  border-color: rgba(255, 255, 255, 0.36);
+  border-color: rgba(255, 255, 255, 0.4);
 }
 
 .tilt-card--tone-light {
   background-color: var(--color-surface-primary);
   color: var(--color-text-primary);
-  border: var(--border-width-thin) solid rgba(9, 9, 9, 0.14);
+  border: var(--border-width-thin) solid rgba(9, 9, 9, 0.15);
   box-shadow:
-    0 2px 6px rgba(9, 9, 9, 0.05),
-    calc(var(--card-shadow-x) * 0.5) calc(var(--card-shadow-y) * 0.8) 32px -12px rgba(9, 9, 9, 0.14);
+    0 2px 8px rgba(9, 9, 9, 0.06),
+    calc(var(--card-shadow-x) * 0.55) calc(var(--card-shadow-y) * 0.85) 38px -10px rgba(9, 9, 9, 0.18);
 }
 
 .tilt-card__stage:hover .tilt-card--tone-light {
-  border-color: var(--color-border-hover);
+  border-color: rgba(9, 9, 9, 0.36);
 }
 
-/* Clipped lighting plane at Z=0 so preserve-3d children stay overflow-safe */
+/* Clipped surface effects plane at Z=0 */
 .tilt-card__surface {
   position: absolute;
   inset: 0;
@@ -82,44 +82,78 @@
 .tilt-card--tone-obsidian .tilt-card__surface,
 .tilt-card--tone-dark .tilt-card__surface {
   background: radial-gradient(
-    ellipse 90% 60% at 50% 0%,
-    rgba(255, 255, 255, 0.055) 0%,
+    ellipse 92% 62% at 50% 0%,
+    rgba(255, 255, 255, 0.07) 0%,
     transparent 65%
   );
 }
 
 .tilt-card--tone-light .tilt-card__surface {
   background: radial-gradient(
-    ellipse 90% 60% at 50% 0%,
-    rgba(9, 9, 9, 0.025) 0%,
+    ellipse 92% 62% at 50% 0%,
+    rgba(9, 9, 9, 0.03) 0%,
     transparent 65%
   );
 }
 
-/* Cursor-reactive studio sheen */
+/* Architectural precision micro-dot weave illuminated beneath cursor glare */
+.tilt-card__texture {
+  position: absolute;
+  inset: 0;
+  opacity: calc(0.35 + var(--card-glare-active) * 0.65);
+  background-image: radial-gradient(
+    circle at 1px 1px,
+    rgba(255, 255, 255, 0.12) 1px,
+    transparent 0
+  );
+  background-size: 18px 18px;
+  mask-image: radial-gradient(
+    260px circle at var(--card-glare-x) var(--card-glare-y),
+    #000 0%,
+    rgba(0, 0, 0, 0.25) 45%,
+    transparent 85%
+  );
+  -webkit-mask-image: radial-gradient(
+    260px circle at var(--card-glare-x) var(--card-glare-y),
+    #000 0%,
+    rgba(0, 0, 0, 0.25) 45%,
+    transparent 85%
+  );
+  transition: opacity var(--duration-base) var(--ease-standard);
+}
+
+.tilt-card--tone-light .tilt-card__texture {
+  background-image: radial-gradient(
+    circle at 1px 1px,
+    rgba(9, 9, 9, 0.11) 1px,
+    transparent 0
+  );
+}
+
+/* High-contrast cursor-reactive specular studio sheen */
 .tilt-card__glare {
   position: absolute;
   inset: 0;
   opacity: var(--card-glare-active);
   background: radial-gradient(
-    320px circle at var(--card-glare-x) var(--card-glare-y),
-    rgba(255, 255, 255, 0.15) 0%,
-    rgba(255, 255, 255, 0.045) 38%,
-    transparent 70%
+    360px circle at var(--card-glare-x) var(--card-glare-y),
+    rgba(255, 255, 255, 0.24) 0%,
+    rgba(255, 255, 255, 0.085) 36%,
+    transparent 72%
   );
-  transition: opacity var(--duration-slow) var(--ease-standard);
+  transition: opacity var(--duration-base) var(--ease-standard);
 }
 
 .tilt-card--tone-light .tilt-card__glare {
   background: radial-gradient(
-    280px circle at var(--card-glare-x) var(--card-glare-y),
-    rgba(9, 9, 9, 0.045) 0%,
-    rgba(9, 9, 9, 0.015) 42%,
-    transparent 72%
+    320px circle at var(--card-glare-x) var(--card-glare-y),
+    rgba(9, 9, 9, 0.065) 0%,
+    rgba(9, 9, 9, 0.02) 44%,
+    transparent 74%
   );
 }
 
-/* Cursor-reactive hairline rim highlight */
+/* Precision hairline bevel highlight tracking cursor perimeter */
 .tilt-card__rim {
   position: absolute;
   inset: 0;
@@ -127,9 +161,10 @@
   border-radius: inherit;
   opacity: var(--card-glare-active);
   background: radial-gradient(
-    240px circle at var(--card-glare-x) var(--card-glare-y),
-    rgba(255, 255, 255, 0.42) 0%,
-    transparent 68%
+    260px circle at var(--card-glare-x) var(--card-glare-y),
+    rgba(255, 255, 255, 0.68) 0%,
+    rgba(255, 255, 255, 0.2) 38%,
+    transparent 70%
   );
   -webkit-mask:
     linear-gradient(#000 0 0) content-box,
@@ -139,35 +174,41 @@
     linear-gradient(#000 0 0) content-box,
     linear-gradient(#000 0 0);
   mask-composite: exclude;
-  transition: opacity var(--duration-slow) var(--ease-standard);
+  transition: opacity var(--duration-base) var(--ease-standard);
 }
 
 .tilt-card--tone-light .tilt-card__rim {
   background: radial-gradient(
-    220px circle at var(--card-glare-x) var(--card-glare-y),
-    rgba(9, 9, 9, 0.24) 0%,
-    transparent 68%
+    240px circle at var(--card-glare-x) var(--card-glare-y),
+    rgba(9, 9, 9, 0.38) 0%,
+    rgba(9, 9, 9, 0.12) 40%,
+    transparent 70%
   );
 }
 
-/* Keep direct interactive/textual children crisply layered above .tilt-card__surface */
+/* Ensure all UI/content children sit crisply above .tilt-card__surface */
 .tilt-card > :not(.tilt-card__surface) {
   position: relative;
   z-index: 1;
 }
 
-/* Optional elevated 3D depth planes */
+/* Deep tactile Z-planes */
 .tilt-card__depth-1 {
-  transform: translateZ(16px);
+  transform: translateZ(22px);
 }
 
 .tilt-card__depth-2 {
   z-index: 2;
-  transform: translateZ(34px);
-  filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.45));
+  transform: translateZ(48px);
+  filter: drop-shadow(0 16px 28px rgba(0, 0, 0, 0.5));
+}
+
+.tilt-card--tone-light .tilt-card__depth-2 {
+  filter: drop-shadow(0 10px 18px rgba(9, 9, 9, 0.14));
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .tilt-card__texture,
   .tilt-card__glare,
   .tilt-card__rim {
     display: none;

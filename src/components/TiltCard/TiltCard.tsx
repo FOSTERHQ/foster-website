@@ -24,6 +24,8 @@ export interface TiltCardProps extends Omit<HTMLAttributes<HTMLElement>, 'childr
   maxTiltY?: number;
   /** Subtle XY translation shift (px) on hover */
   maxShift?: number;
+  /** Hover elevation zoom factor (1.018 default) */
+  hoverScale?: number;
   /** Disable pointer tilt interaction explicitly */
   disabled?: boolean;
 }
@@ -34,9 +36,10 @@ export function TiltCard({
   className = '',
   stageClassName = '',
   surfaceTone = 'obsidian',
-  maxTiltX = 7,
-  maxTiltY = 9,
-  maxShift = 4,
+  maxTiltX = 11,
+  maxTiltY = 14,
+  maxShift = 7,
+  hoverScale = 1.018,
   disabled = false,
   ...stageProps
 }: TiltCardProps) {
@@ -62,20 +65,24 @@ export function TiltCard({
     }
 
     const rotateXTo = gsap.quickTo(cardEl, 'rotateX', {
-      duration: 0.52,
-      ease: 'power3.out',
+      duration: 0.24,
+      ease: 'power2.out',
     });
     const rotateYTo = gsap.quickTo(cardEl, 'rotateY', {
-      duration: 0.52,
-      ease: 'power3.out',
+      duration: 0.24,
+      ease: 'power2.out',
     });
     const xTo = gsap.quickTo(cardEl, 'x', {
-      duration: 0.58,
-      ease: 'power3.out',
+      duration: 0.28,
+      ease: 'power2.out',
     });
     const yTo = gsap.quickTo(cardEl, 'y', {
-      duration: 0.58,
-      ease: 'power3.out',
+      duration: 0.28,
+      ease: 'power2.out',
+    });
+    const scaleTo = gsap.quickTo(cardEl, 'scale', {
+      duration: 0.28,
+      ease: 'power2.out',
     });
 
     let frameId: number | null = null;
@@ -105,17 +112,18 @@ export function TiltCard({
       rotateYTo(normX * 2 * maxTiltY);
       xTo(normX * 2 * maxShift);
       yTo(normY * 2 * maxShift);
+      scaleTo(hoverScale);
 
       cardEl.style.setProperty('--card-glare-x', `${(relX * 100).toFixed(2)}%`);
       cardEl.style.setProperty('--card-glare-y', `${(relY * 100).toFixed(2)}%`);
       cardEl.style.setProperty('--card-glare-active', '1');
       cardEl.style.setProperty(
         '--card-shadow-x',
-        `${(-normX * 28).toFixed(1)}px`,
+        `${(-normX * 42).toFixed(1)}px`,
       );
       cardEl.style.setProperty(
         '--card-shadow-y',
-        `${(22 - normY * 20).toFixed(1)}px`,
+        `${(26 - normY * 28).toFixed(1)}px`,
       );
 
       frameId = null;
@@ -141,10 +149,11 @@ export function TiltCard({
       rotateYTo(0);
       xTo(0);
       yTo(0);
+      scaleTo(1);
 
       cardEl.style.setProperty('--card-glare-active', '0');
       cardEl.style.setProperty('--card-shadow-x', '0px');
-      cardEl.style.setProperty('--card-shadow-y', '20px');
+      cardEl.style.setProperty('--card-shadow-y', '24px');
     };
 
     stageEl.addEventListener('pointermove', handlePointerMove);
@@ -161,7 +170,7 @@ export function TiltCard({
       cardEl.style.removeProperty('--card-shadow-x');
       cardEl.style.removeProperty('--card-shadow-y');
     };
-  }, [disabled, maxShift, maxTiltX, maxTiltY]);
+  }, [disabled, hoverScale, maxShift, maxTiltX, maxTiltY]);
 
   const StageTag = as;
   const stageClasses = ['tilt-card__stage', stageClassName]
@@ -179,6 +188,7 @@ export function TiltCard({
     <StageTag ref={setStageNode} className={stageClasses} {...stageProps}>
       <div ref={cardRef} className={cardClasses}>
         <div className="tilt-card__surface" aria-hidden="true">
+          <span className="tilt-card__texture" />
           <span className="tilt-card__glare" />
           <span className="tilt-card__rim" />
         </div>

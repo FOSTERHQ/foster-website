@@ -139,28 +139,28 @@ export function Hero() {
       }
 
       const moveWorkspaceX = gsap.quickTo(workspaceEl, 'x', {
-        duration: 0.75,
-        ease: 'power3.out',
+        duration: 0.42,
+        ease: 'power2.out',
       });
       const moveWorkspaceY = gsap.quickTo(workspaceEl, 'y', {
-        duration: 0.75,
-        ease: 'power3.out',
+        duration: 0.42,
+        ease: 'power2.out',
       });
       const moveSecurityX = gsap.quickTo(securityEl, 'x', {
-        duration: 0.6,
-        ease: 'power3.out',
+        duration: 0.34,
+        ease: 'power2.out',
       });
       const moveSecurityY = gsap.quickTo(securityEl, 'y', {
-        duration: 0.6,
-        ease: 'power3.out',
+        duration: 0.34,
+        ease: 'power2.out',
       });
       const moveMeetingX = gsap.quickTo(meetingEl, 'x', {
-        duration: 0.52,
-        ease: 'power3.out',
+        duration: 0.28,
+        ease: 'power2.out',
       });
       const moveMeetingY = gsap.quickTo(meetingEl, 'y', {
-        duration: 0.52,
-        ease: 'power3.out',
+        duration: 0.28,
+        ease: 'power2.out',
       });
 
       const handleStagePointerMove = (event: PointerEvent) => {
@@ -171,12 +171,12 @@ export function Hero() {
         const normX = (event.clientX - rect.left) / rect.width - 0.5;
         const normY = (event.clientY - rect.top) / rect.height - 0.5;
 
-        moveWorkspaceX(normX * -3);
-        moveWorkspaceY(normY * -2.5);
-        moveSecurityX(normX * 7);
-        moveSecurityY(normY * 5);
-        moveMeetingX(normX * 10);
-        moveMeetingY(normY * 7);
+        moveWorkspaceX(normX * -5);
+        moveWorkspaceY(normY * -4);
+        moveSecurityX(normX * 12);
+        moveSecurityY(normY * 9);
+        moveMeetingX(normX * 16);
+        moveMeetingY(normY * 12);
       };
 
       const handleStagePointerLeave = () => {
@@ -447,19 +447,19 @@ export function Hero() {
               <div ref={securityLayerRef} className="hero-layer-parallax">
                 <TiltCard
                   surfaceTone="light"
-                  maxTiltX={6}
-                  maxTiltY={8}
-                  maxShift={3}
+                  maxTiltX={9}
+                  maxTiltY={12}
+                  maxShift={5}
                   className="hero-layer hero-layer--security"
                 >
-                  <div className="hero-layer__header">
+                  <div className="hero-layer__header tilt-card__depth-1">
                     <span className="hero-layer__eyebrow">Security</span>
                     <Lock size={14} strokeWidth={1.75} />
                   </div>
-                  <p className="hero-layer__title">
+                  <p className="hero-layer__title tilt-card__depth-2">
                     Role-based workspace governance
                   </p>
-                  <ul className="hero-layer__checklist">
+                  <ul className="hero-layer__checklist tilt-card__depth-1">
                     <li>
                       <CheckCircle2 size={14} strokeWidth={1.75} />
                       <span>Organizational access controls</span>
@@ -477,24 +477,26 @@ export function Hero() {
               <div ref={meetingLayerRef} className="hero-layer-parallax">
                 <TiltCard
                   surfaceTone="dark"
-                  maxTiltX={6}
-                  maxTiltY={8}
-                  maxShift={3}
+                  maxTiltX={9}
+                  maxTiltY={12}
+                  maxShift={5}
                   className="hero-layer hero-layer--meeting"
                 >
-                  <div className="hero-layer__header">
+                  <div className="hero-layer__header tilt-card__depth-1">
                     <span className="hero-layer__eyebrow">Meetings</span>
                     <span className="hero-layer__live">
                       <span className="hero-layer__live-dot" />
                       Live session
                     </span>
                   </div>
-                  <p className="hero-layer__title">Release Cadence Alignment</p>
-                  <p className="hero-layer__summary">
+                  <p className="hero-layer__title tilt-card__depth-2">
+                    Release Cadence Alignment
+                  </p>
+                  <p className="hero-layer__summary tilt-card__depth-1">
                     Instant team call from #product-launch with shared agenda and
                     follow-up notes.
                   </p>
-                  <div className="hero-layer__participants">
+                  <div className="hero-layer__participants tilt-card__depth-1">
                     <div className="hero-layer__avatars">
                       <span>AL</span>
                       <span>MK</span>

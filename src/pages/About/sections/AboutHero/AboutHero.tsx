@@ -85,9 +85,9 @@ export function AboutHero() {
           <TiltCard
             stageClassName="about-hero__card-stage"
             className="about-hero__brand-card"
-            maxTiltX={9}
-            maxTiltY={11}
-            maxShift={5}
+            maxTiltX={12}
+            maxTiltY={15}
+            maxShift={8}
             data-about-hero=""
           >
             <div className="about-hero__logo-stage tilt-card__depth-2">

@@ -58,12 +58,12 @@ export function ContactHero() {
             stageClassName="contact-hero__status-stage"
             className="contact-hero__status"
             aria-label="Contact availability status"
-            maxTiltX={6}
-            maxTiltY={8}
-            maxShift={3}
+            maxTiltX={9}
+            maxTiltY={12}
+            maxShift={6}
             data-contact-hero=""
           >
-            <div className="contact-status__head">
+            <div className="contact-status__head tilt-card__depth-2">
               <Logo
                 variant="symbol-white"
                 size="sm"
@@ -72,10 +72,10 @@ export function ContactHero() {
               />
               <span>{contactHeroData.deliveryStatusHeadline}</span>
             </div>
-            <p className="contact-status__note">
+            <p className="contact-status__note tilt-card__depth-1">
               {contactHeroData.deliveryStatusNote}
             </p>
-            <p className="contact-status__omission">
+            <p className="contact-status__omission tilt-card__depth-1">
               Verified direct email, phone, and office details are omitted until
               official communication channels are published.
             </p>
