@@ -19,31 +19,23 @@
 
 /* Editorial fade masks tuned for clear visual detail with seamless edges */
 .dot-grid-bg--mask-radial {
-  mask-image: radial-gradient(
-    ellipse 92% 80% at 50% 42%,
-    #000 36%,
-    rgba(0, 0, 0, 0.72) 68%,
-    transparent 96%
-  );
-  -webkit-mask-image: radial-gradient(
-    ellipse 92% 80% at 50% 42%,
-    #000 36%,
-    rgba(0, 0, 0, 0.72) 68%,
-    transparent 96%
-  );
+  mask-image: radial-gradient(ellipse 92% 80% at 50% 42%,
+      #000 36%,
+      rgba(0, 0, 0, 0.72) 68%,
+      transparent 96%);
+  -webkit-mask-image: radial-gradient(ellipse 92% 80% at 50% 42%,
+      #000 36%,
+      rgba(0, 0, 0, 0.72) 68%,
+      transparent 96%);
 }
 
 .dot-grid-bg--mask-top-fade {
-  mask-image: linear-gradient(
-    180deg,
-    #000 0%,
-    #000 72%,
-    transparent 100%
-  );
-  -webkit-mask-image: linear-gradient(
-    180deg,
-    #000 0%,
-    #000 72%,
-    transparent 100%
-  );
+  mask-image: linear-gradient(180deg,
+      #000 0%,
+      #000 72%,
+      transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg,
+      #000 0%,
+      #000 72%,
+      transparent 100%);
 }

@@ -1,27 +1,123 @@
+/* ==========================================================================
+   FOSTER Scroll To Top — Monochrome Progress Disc & Smooth Reveal
+   ========================================================================== */
+
 .scroll-to-top {
   position: fixed;
-  right: var(--space-6);
-  bottom: var(--space-6);
-  z-index: var(--z-header);
+  right: max(var(--space-6), env(safe-area-inset-right));
+  bottom: max(var(--space-6), env(safe-area-inset-bottom));
+  z-index: var(--z-sticky);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   width: var(--control-height-md);
   height: var(--control-height-md);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-full);
   background-color: var(--color-obsidian);
   color: var(--color-pure-white);
   border: var(--border-width-thin) solid var(--color-border-dark);
-  box-shadow: var(--shadow-dark-sm);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.08),
+    var(--shadow-dark-md);
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate3d(0, 12px, 0) scale(0.92);
+  will-change: transform, opacity;
   transition:
+    opacity var(--transition-fast),
+    transform var(--duration-base) var(--ease-standard),
+    visibility 0s linear var(--duration-base),
     background-color var(--transition-fast),
-    transform var(--transition-fast);
+    border-color var(--transition-fast),
+    box-shadow var(--transition-base);
 }
 
-.scroll-to-top:hover {
-  background-color: var(--color-accent-hover);
+.scroll-to-top.is-visible {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translate3d(0, 0, 0) scale(1);
+  transition:
+    opacity var(--duration-base) var(--ease-emphasized),
+    transform var(--duration-slow) var(--ease-emphasized),
+    visibility 0s linear 0s,
+    background-color var(--transition-fast),
+    border-color var(--transition-fast),
+    box-shadow var(--transition-base);
 }
 
-.scroll-to-top:active {
-  transform: translateY(1px);
+.scroll-to-top.is-visible:active {
+  transform: translate3d(0, 0, 0) scale(0.94);
+  transition-duration: 80ms;
+}
+
+/* Circular SVG Progress Ring */
+.scroll-to-top__ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+  pointer-events: none;
+}
+
+.scroll-to-top__track {
+  stroke: rgba(255, 255, 255, 0.14);
+}
+
+.scroll-to-top__progress {
+  stroke: var(--color-pure-white);
+}
+
+.scroll-to-top__icon {
+  position: relative;
+  z-index: 1;
+  transition: transform var(--duration-base) var(--ease-emphasized);
+}
+
+/* ==========================================================================
+   Fine-Pointer Hover States (No Sticky Touch Hover)
+   ========================================================================== */
+
+@media (hover: hover) and (pointer: fine) {
+  .scroll-to-top.is-visible:hover {
+    background-color: var(--color-accent-hover);
+    border-color: var(--color-border-dark-strong);
+    transform: translate3d(0, -2px, 0) scale(1);
+    box-shadow:
+      0 0 0 1px rgba(255, 255, 255, 0.14),
+      var(--shadow-dark-lg);
+  }
+
+  .scroll-to-top.is-visible:hover .scroll-to-top__icon {
+    transform: translateY(-2px);
+  }
+}
+
+/* ==========================================================================
+   Responsive & Reduced Motion
+   ========================================================================== */
+
+@media (max-width: 640px) {
+  .scroll-to-top {
+    right: max(var(--space-4), env(safe-area-inset-right));
+    bottom: max(var(--space-4), env(safe-area-inset-bottom));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-to-top {
+    transform: none;
+    transition: opacity 0.01ms linear;
+  }
+
+  .scroll-to-top.is-visible,
+  .scroll-to-top.is-visible:hover,
+  .scroll-to-top.is-visible:active,
+  .scroll-to-top.is-visible:hover .scroll-to-top__icon {
+    transform: none;
+  }
 }

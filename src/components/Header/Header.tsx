@@ -1,10 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type {
+  CSSProperties,
   KeyboardEvent as ReactKeyboardEvent,
+  MouseEvent as ReactMouseEvent,
   PointerEvent as ReactPointerEvent,
 } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { ArrowRight, ChevronDown } from 'lucide-react';
+import { prefersReducedMotion } from '../../animations/animationUtils';
 import { siteConfig } from '../../constants/siteConfig';
 import {
   headerCta,
@@ -69,7 +72,7 @@ function isDropdownActive(
 export function Header() {
   const { pathname, hash } = useLocation();
   const { isScrolled } = useScrollPosition();
-  const { lockScroll, unlockScroll } = useSmoothScroll();
+  const { lockScroll, unlockScroll, scrollTo } = useSmoothScroll();
   const isMobile = useMediaQuery('(max-width: 900px)');
 
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -99,6 +102,10 @@ export function Header() {
   const effectiveMobileExpandedId = effectiveMenuOpen ? mobileExpandedId : null;
 
   const headerRef = useRef<HTMLElement>(null);
+  const navRef = useRef<HTMLElement>(null);
+  const navIndicatorRef = useRef<HTMLSpanElement>(null);
+  const navIndicatorVisibleRef = useRef(false);
+
   const menuWrapperRefs = useRef<Record<string, HTMLElement | null>>({});
   const menuTriggerRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const menuPanelRefs = useRef<Record<string, HTMLDivElement | null>>({});
@@ -128,6 +135,83 @@ export function Header() {
     hoverGuardedIdRef.current = null;
   }, []);
 
+  /* Gliding monochrome hover indicator behind desktop nav items */
+  const positionNavIndicator = useCallback((target: HTMLElement | null) => {
+    const navEl = navRef.current;
+    const indicatorEl = navIndicatorRef.current;
+    if (!navEl || !indicatorEl || prefersReducedMotion()) return;
+
+    if (!target) {
+      navIndicatorVisibleRef.current = false;
+      indicatorEl.style.opacity = '0';
+      return;
+    }
+
+    const navRect = navEl.getBoundingClientRect();
+    const targetRect = target.getBoundingClientRect();
+    const offsetX = targetRect.left - navRect.left;
+    const width = targetRect.width;
+
+    if (!navIndicatorVisibleRef.current) {
+      /* Snap position on first entry so pill fades in place instead of flying from x=0 */
+      indicatorEl.style.transition = 'none';
+      indicatorEl.style.transform = `translate3d(${offsetX.toFixed(1)}px, -50%, 0)`;
+      indicatorEl.style.width = `${width.toFixed(1)}px`;
+      void indicatorEl.offsetWidth;
+      indicatorEl.style.removeProperty('transition');
+      navIndicatorVisibleRef.current = true;
+    } else {
+      indicatorEl.style.transform = `translate3d(${offsetX.toFixed(1)}px, -50%, 0)`;
+      indicatorEl.style.width = `${width.toFixed(1)}px`;
+    }
+
+    indicatorEl.style.opacity = '1';
+  }, []);
+
+  const handleNavItemPointerEnter = useCallback(
+    (event: ReactPointerEvent<HTMLElement>) => {
+      if (event.pointerType !== 'mouse' || isMobile) return;
+      positionNavIndicator(event.currentTarget);
+    },
+    [isMobile, positionNavIndicator],
+  );
+
+  const handleNavPointerLeave = useCallback(() => {
+    if (effectiveDropdownId && menuTriggerRefs.current[effectiveDropdownId]) {
+      positionNavIndicator(menuTriggerRefs.current[effectiveDropdownId]);
+      return;
+    }
+    positionNavIndicator(null);
+  }, [effectiveDropdownId, positionNavIndicator]);
+
+  /* Sync gliding indicator when dropdown opens/closes via keyboard or click */
+  useEffect(() => {
+    if (isMobile) return;
+    const activeNavTrigger = effectiveDropdownId
+      ? menuTriggerRefs.current[effectiveDropdownId]
+      : null;
+
+    if (activeNavTrigger && navRef.current?.contains(activeNavTrigger)) {
+      positionNavIndicator(activeNavTrigger);
+    } else if (!effectiveDropdownId) {
+      positionNavIndicator(null);
+    }
+  }, [effectiveDropdownId, isMobile, positionNavIndicator]);
+
+  /* Clear any queued hover timers on route or breakpoint changes */
+  useEffect(() => {
+    clearHoverTimers();
+    clearHoverGuard();
+    positionNavIndicator(null);
+  }, [
+    pathname,
+    hash,
+    isMobile,
+    clearHoverTimers,
+    clearHoverGuard,
+    positionNavIndicator,
+  ]);
+
   useEffect(() => {
     return () => {
       clearHoverTimers();
@@ -150,6 +234,14 @@ export function Header() {
     closeDesktopDropdown();
     closeMobileMenu();
   }, [closeDesktopDropdown, closeMobileMenu]);
+
+  const handleBrandClick = (event: ReactMouseEvent<HTMLAnchorElement>) => {
+    closeAllMenus();
+    if (pathname === siteConfig.routes.home && !hash) {
+      event.preventDefault();
+      scrollTo(0);
+    }
+  };
 
   const toggleMobileMenu = () => {
     setIsMenuOpen((prev) => {
@@ -280,7 +372,13 @@ export function Header() {
       window.innerWidth - document.documentElement.clientWidth;
 
     lockScroll();
-    if (scrollbarWidth > 0) {
+
+    const overflowHidden =
+      window.getComputedStyle(document.documentElement).overflowY ===
+        'hidden' ||
+      window.getComputedStyle(document.body).overflowY === 'hidden';
+
+    if (scrollbarWidth > 0 && overflowHidden) {
       const comp = `${scrollbarWidth}px`;
       document.body.style.paddingRight = comp;
       headerEl?.style.setProperty('--header-scrollbar-comp', comp);
@@ -343,12 +441,12 @@ export function Header() {
       document.activeElement as HTMLAnchorElement,
     );
 
-    if (event.key === 'ArrowDown') {
+    if (event.key === 'ArrowDown' || event.key === 'ArrowRight') {
       event.preventDefault();
       const nextIndex =
         currentIndex >= 0 ? (currentIndex + 1) % links.length : 0;
       links[nextIndex].focus();
-    } else if (event.key === 'ArrowUp') {
+    } else if (event.key === 'ArrowUp' || event.key === 'ArrowLeft') {
       event.preventDefault();
       if (currentIndex <= 0) {
         menuTriggerRefs.current[itemId]?.focus();
@@ -383,7 +481,7 @@ export function Header() {
               to={siteConfig.routes.home}
               className="foster-header__brand"
               aria-label={`${siteConfig.name} home`}
-              onClick={closeAllMenus}
+              onClick={handleBrandClick}
             >
               <Logo variant="dark" size="md" alt="" fetchPriority="high" />
             </Link>
@@ -391,9 +489,17 @@ export function Header() {
             {!isMobile ? (
               <>
                 <nav
+                  ref={navRef}
                   className="foster-header__nav"
                   aria-label="Primary navigation"
+                  onPointerLeave={handleNavPointerLeave}
                 >
+                  <span
+                    ref={navIndicatorRef}
+                    className="foster-header__nav-indicator"
+                    aria-hidden="true"
+                  />
+
                   <ul className="foster-header__nav-list">
                     {mainNavItems.map((item) => {
                       if (item.dropdown) {
@@ -430,6 +536,7 @@ export function Header() {
                               aria-expanded={isOpen}
                               aria-controls={panelId}
                               aria-haspopup="true"
+                              onPointerEnter={handleNavItemPointerEnter}
                               onClick={() =>
                                 toggleDesktopDropdown(item.id, true)
                               }
@@ -474,6 +581,7 @@ export function Header() {
                                       <Link
                                         key={subItem.id}
                                         to={subItem.path}
+                                        tabIndex={isOpen ? undefined : -1}
                                         className={`foster-header__dropdown-link ${
                                           isSubActive ? 'is-active' : ''
                                         }`}
@@ -504,6 +612,7 @@ export function Header() {
                                 <div className="foster-header__dropdown-footer">
                                   <Link
                                     to={item.dropdown.footerLink.path}
+                                    tabIndex={isOpen ? undefined : -1}
                                     className="foster-header__dropdown-all"
                                     onClick={closeDesktopDropdown}
                                   >
@@ -535,6 +644,7 @@ export function Header() {
                                   isActive ? 'is-active' : ''
                                 }`
                               }
+                              onPointerEnter={handleNavItemPointerEnter}
                               onClick={closeDesktopDropdown}
                             >
                               {item.label}
@@ -566,6 +676,7 @@ export function Header() {
                               aria-expanded={isPlannedOpen}
                               aria-controls={noticeId}
                               aria-haspopup="dialog"
+                              onPointerEnter={handleNavItemPointerEnter}
                               onClick={() => toggleDesktopDropdown(item.id)}
                             >
                               {item.label}
@@ -600,6 +711,7 @@ export function Header() {
                                 <div className="foster-header__notice-footer">
                                   <Link
                                     to={item.plannedInfo.nextPath}
+                                    tabIndex={isPlannedOpen ? undefined : -1}
                                     className="foster-header__notice-link"
                                     onClick={closeDesktopDropdown}
                                   >
@@ -677,6 +789,7 @@ export function Header() {
                         <div className="foster-header__notice-footer">
                           <Link
                             to={headerSignIn.plannedInfo.nextPath}
+                            tabIndex={isSignInOpen ? undefined : -1}
                             className="foster-header__notice-link"
                             onClick={closeDesktopDropdown}
                           >
@@ -747,16 +860,25 @@ export function Header() {
         >
           <Container className="foster-header__mobile-container">
             <ul className="foster-header__mobile-list">
-              {mainNavItems.map((item) => {
+              {mainNavItems.map((item, itemIndex) => {
+                const staggerStyle = {
+                  '--mobile-item-index': itemIndex,
+                } as CSSProperties;
+
                 if (item.dropdown) {
                   const isExpanded = effectiveMobileExpandedId === item.id;
                   const subMenuId = `mobile-submenu-${item.id}`;
                   const isRouteActive = isDropdownActive(pathname, hash, item);
 
                   return (
-                    <li key={item.id} className="foster-header__mobile-item">
+                    <li
+                      key={item.id}
+                      className="foster-header__mobile-item"
+                      style={staggerStyle}
+                    >
                       <button
                         type="button"
+                        tabIndex={effectiveMenuOpen ? undefined : -1}
                         className={`foster-header__mobile-trigger ${
                           isExpanded ? 'is-expanded' : ''
                         } ${isRouteActive ? 'is-active' : ''}`}
@@ -785,6 +907,7 @@ export function Header() {
                             <li>
                               <Link
                                 to={item.dropdown.footerLink.path}
+                                tabIndex={isExpanded ? undefined : -1}
                                 className="foster-header__mobile-sublink foster-header__mobile-sublink--overview"
                                 onClick={closeMobileMenu}
                               >
@@ -807,6 +930,7 @@ export function Header() {
                                 <li key={subItem.id}>
                                   <Link
                                     to={subItem.path}
+                                    tabIndex={isExpanded ? undefined : -1}
                                     className={`foster-header__mobile-sublink ${
                                       isSubActive ? 'is-active' : ''
                                     }`}
@@ -834,10 +958,15 @@ export function Header() {
 
                 if (item.path) {
                   return (
-                    <li key={item.id} className="foster-header__mobile-item">
+                    <li
+                      key={item.id}
+                      className="foster-header__mobile-item"
+                      style={staggerStyle}
+                    >
                       <NavLink
                         to={item.path}
                         end={item.path === siteConfig.routes.home}
+                        tabIndex={effectiveMenuOpen ? undefined : -1}
                         className={({ isActive }) =>
                           `foster-header__mobile-link ${
                             isActive ? 'is-active' : ''
@@ -856,9 +985,14 @@ export function Header() {
                   const noteId = `mobile-planned-${item.id}`;
 
                   return (
-                    <li key={item.id} className="foster-header__mobile-item">
+                    <li
+                      key={item.id}
+                      className="foster-header__mobile-item"
+                      style={staggerStyle}
+                    >
                       <button
                         type="button"
+                        tabIndex={effectiveMenuOpen ? undefined : -1}
                         className={`foster-header__mobile-trigger ${
                           isExpanded ? 'is-expanded' : ''
                         }`}
@@ -892,6 +1026,7 @@ export function Header() {
                             <p>{item.plannedInfo.description}</p>
                             <Link
                               to={item.plannedInfo.nextPath}
+                              tabIndex={isExpanded ? undefined : -1}
                               className="foster-header__notice-link"
                               onClick={closeMobileMenu}
                             >
@@ -921,6 +1056,7 @@ export function Header() {
                   variant="outline"
                   size="lg"
                   fullWidth
+                  tabIndex={effectiveMenuOpen ? undefined : -1}
                   aria-expanded={effectiveMobileExpandedId === headerSignIn.id}
                   aria-controls="mobile-planned-sign-in"
                   onClick={() => toggleMobileAccordion(headerSignIn.id)}
@@ -942,6 +1078,11 @@ export function Header() {
                       <p>{headerSignIn.plannedInfo.description}</p>
                       <Link
                         to={headerSignIn.plannedInfo.nextPath}
+                        tabIndex={
+                          effectiveMobileExpandedId === headerSignIn.id
+                            ? undefined
+                            : -1
+                        }
                         className="foster-header__notice-link"
                         onClick={closeMobileMenu}
                       >
@@ -963,6 +1104,7 @@ export function Header() {
                 variant="primary"
                 size="lg"
                 fullWidth
+                tabIndex={effectiveMenuOpen ? undefined : -1}
                 aria-current={pathname === headerCta.path ? 'page' : undefined}
                 onClick={closeMobileMenu}
               >
