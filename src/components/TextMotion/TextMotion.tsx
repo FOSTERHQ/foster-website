@@ -158,7 +158,7 @@ export function TextMotion({
           delay,
           stagger: charStagger,
           ease: 'power3.out',
-          clearProps: replay ? 'transform,willChange' : 'transform,opacity,willChange',
+          clearProps: 'transform,willChange',
         };
       } else if (variant === 'paragraph') {
         /* Distinct word-level upward glide (GPU-composited transform + opacity only) */
@@ -174,7 +174,7 @@ export function TextMotion({
           delay,
           stagger: wordStagger,
           ease: 'power3.out',
-          clearProps: replay ? 'transform,willChange' : 'transform,opacity,willChange',
+          clearProps: 'transform,willChange',
         };
       } else {
         /* Restrained horizontal slide-in for eyebrows */
@@ -188,7 +188,7 @@ export function TextMotion({
           duration: 0.44,
           delay,
           ease: 'power3.out',
-          clearProps: replay ? 'transform,willChange' : 'transform,opacity,willChange',
+          clearProps: 'transform,opacity,willChange',
         };
       }
 
