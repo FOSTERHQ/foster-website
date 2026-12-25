@@ -1,32 +1,128 @@
-import { useEffect, useRef, useState } from 'react';
-import { ArrowRight } from 'lucide-react';
-import { animatePanelFade } from '../../../../animations/animationUtils';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
+import { prefersReducedMotion } from '../../../../animations/animationUtils';
 import { TextMotion } from '../../../../components/TextMotion/TextMotion';
 import { handleTabListKeyDown } from '../../../../hooks/useTabNavigation';
 import { connectedWorkflowStages } from '../../productivityData';
 import type { WorkflowStageId } from '../../productivityData';
 import './WorkflowPreview.css';
 
+const ECOSYSTEM_CONTINUUM = [
+  'Communication',
+  'Meetings',
+  'Collaboration',
+  'Productivity',
+] as const;
+
+interface StageState {
+  id: WorkflowStageId;
+  direction: 1 | -1;
+}
+
 export function WorkflowPreview() {
-  const [activeStageId, setActiveStageId] =
-    useState<WorkflowStageId>('discussion');
+  const [stageState, setStageState] = useState<StageState>({
+    id: connectedWorkflowStages[0]?.id ?? 'discussion',
+    direction: 1,
+  });
 
   const traceRef = useRef<HTMLDivElement>(null);
-  const prevStageRef = useRef<WorkflowStageId>(activeStageId);
 
+  const totalCount = connectedWorkflowStages.length;
+  const activeIndex = Math.max(
+    0,
+    connectedWorkflowStages.findIndex((stage) => stage.id === stageState.id),
+  );
   const activeStage =
-    connectedWorkflowStages.find((stage) => stage.id === activeStageId) ??
-    connectedWorkflowStages[0];
+    connectedWorkflowStages[activeIndex] ?? connectedWorkflowStages[0];
 
+  const totalStepsLabel = String(totalCount).padStart(2, '0');
+  const spineProgress = totalCount > 1 ? activeIndex / (totalCount - 1) : 1;
+
+  const selectStage = useCallback((nextId: WorkflowStageId) => {
+    setStageState((prev) => {
+      if (prev.id === nextId) return prev;
+      const prevIdx = connectedWorkflowStages.findIndex(
+        (stage) => stage.id === prev.id,
+      );
+      const nextIdx = connectedWorkflowStages.findIndex(
+        (stage) => stage.id === nextId,
+      );
+      return {
+        id: nextId,
+        direction: nextIdx < prevIdx ? -1 : 1,
+      };
+    });
+  }, []);
+
+  const stepStage = (delta: -1 | 1) => {
+    const nextIdx = activeIndex + delta;
+    if (nextIdx < 0 || nextIdx >= totalCount) return;
+    selectStage(connectedWorkflowStages[nextIdx].id);
+  };
+
+  /* Cursor-reactive monochrome spotlight on the obsidian trace card */
   useEffect(() => {
-    if (prevStageRef.current === activeStageId) {
+    const traceEl = traceRef.current;
+    if (
+      !traceEl ||
+      prefersReducedMotion() ||
+      !window.matchMedia('(hover: hover) and (pointer: fine)').matches
+    ) {
       return;
     }
-    prevStageRef.current = activeStageId;
-    const trace = traceRef.current;
-    if (!trace) return;
-    return animatePanelFade(trace);
-  }, [activeStageId]);
+
+    let frameId: number | null = null;
+    let clientX = 0;
+    let clientY = 0;
+
+    const handlePointerMove = (event: PointerEvent) => {
+      if (event.pointerType !== 'mouse') return;
+      clientX = event.clientX;
+      clientY = event.clientY;
+
+      if (frameId === null) {
+        frameId = window.requestAnimationFrame(() => {
+          const rect = traceEl.getBoundingClientRect();
+          traceEl.style.setProperty(
+            '--trace-cursor-x',
+            `${clientX - rect.left}px`,
+          );
+          traceEl.style.setProperty(
+            '--trace-cursor-y',
+            `${clientY - rect.top}px`,
+          );
+          traceEl.style.setProperty('--trace-cursor-active', '1');
+          frameId = null;
+        });
+      }
+    };
+
+    const handlePointerLeave = () => {
+      if (frameId !== null) {
+        window.cancelAnimationFrame(frameId);
+        frameId = null;
+      }
+      traceEl.style.setProperty('--trace-cursor-active', '0');
+    };
+
+    traceEl.addEventListener('pointermove', handlePointerMove);
+    traceEl.addEventListener('pointerleave', handlePointerLeave);
+
+    return () => {
+      if (frameId !== null) {
+        window.cancelAnimationFrame(frameId);
+      }
+      traceEl.removeEventListener('pointermove', handlePointerMove);
+      traceEl.removeEventListener('pointerleave', handlePointerLeave);
+      traceEl.style.removeProperty('--trace-cursor-active');
+    };
+  }, []);
+
+  const activePillarLower = activeStage.pillarLabel.toLowerCase();
+  const matchedContinuum =
+    ECOSYSTEM_CONTINUUM.find((pillar) =>
+      activePillarLower.includes(pillar.toLowerCase()),
+    ) ?? 'Productivity';
 
   return (
     <div className="prod-subblock prod-workflow">
@@ -53,10 +149,20 @@ export function WorkflowPreview() {
         <div
           className="prod-workflow__spine"
           role="tablist"
+          aria-orientation="vertical"
           aria-label="Connected productivity workflow stages"
+          style={
+            { '--workflow-progress': spineProgress } as React.CSSProperties
+          }
         >
+          <span className="prod-workflow__spine-rail" aria-hidden="true">
+            <span className="prod-workflow__spine-fill" />
+          </span>
+
           {connectedWorkflowStages.map((stage, index) => {
-            const isSelected = stage.id === activeStageId;
+            const isSelected = stage.id === activeStage.id;
+            const isPassed = index < activeIndex;
+
             return (
               <button
                 key={stage.id}
@@ -67,22 +173,22 @@ export function WorkflowPreview() {
                 aria-controls="prod-workflow-panel"
                 tabIndex={isSelected ? 0 : -1}
                 className={`prod-workflow-step ${isSelected ? 'is-selected' : ''
-                  }`}
-                onClick={() => setActiveStageId(stage.id)}
+                  } ${isPassed ? 'is-passed' : ''}`}
+                onClick={() => selectStage(stage.id)}
                 onKeyDown={(e) =>
                   handleTabListKeyDown(
                     e,
                     connectedWorkflowStages,
                     index,
                     'workflow-stage-',
-                    setActiveStageId,
+                    selectStage,
                   )
                 }
               >
                 <span className="prod-workflow-step__marker" aria-hidden="true">
                   {stage.step}
                 </span>
-                <div className="prod-workflow-step__body">
+                <span className="prod-workflow-step__body">
                   <span className="prod-workflow-step__pillar">
                     {stage.pillarLabel}
                   </span>
@@ -92,7 +198,7 @@ export function WorkflowPreview() {
                   <span className="prod-workflow-step__summary">
                     {stage.summary}
                   </span>
-                </div>
+                </span>
               </button>
             );
           })}
@@ -103,18 +209,65 @@ export function WorkflowPreview() {
           id="prod-workflow-panel"
           role="tabpanel"
           aria-labelledby={`workflow-stage-${activeStage.id}`}
-          className="prod-workflow-trace"
+          className="prod-workflow-trace surface-obsidian"
         >
+          <div className="prod-workflow-trace__glow" aria-hidden="true" />
+
           <div className="prod-workflow-trace__header">
-            <span className="prod-workflow-trace__step">
-              STAGE {activeStage.step} OF 05
-            </span>
-            <span className="prod-workflow-trace__pillar">
-              {activeStage.pillarLabel}
-            </span>
+            <div className="prod-workflow-trace__progress">
+              <span className="prod-workflow-trace__step">
+                STAGE {activeStage.step} OF {totalStepsLabel}
+              </span>
+              <span
+                className="prod-workflow-trace__segments"
+                aria-hidden="true"
+              >
+                {connectedWorkflowStages.map((stage, idx) => (
+                  <span
+                    key={stage.id}
+                    className={`prod-workflow-trace__segment ${idx <= activeIndex ? 'is-filled' : ''
+                      } ${idx === activeIndex ? 'is-current' : ''}`}
+                  />
+                ))}
+              </span>
+            </div>
+
+            <div className="prod-workflow-trace__controls">
+              <span className="prod-workflow-trace__pillar">
+                {activeStage.pillarLabel}
+              </span>
+              <div className="prod-workflow-trace__steppers">
+                <button
+                  type="button"
+                  className="prod-workflow-trace__nav-btn"
+                  aria-label="Previous workflow stage"
+                  disabled={activeIndex === 0}
+                  onClick={() => stepStage(-1)}
+                >
+                  <ChevronLeft size={15} strokeWidth={1.75} aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  className="prod-workflow-trace__nav-btn"
+                  aria-label="Next workflow stage"
+                  disabled={activeIndex === totalCount - 1}
+                  onClick={() => stepStage(1)}
+                >
+                  <ChevronRight
+                    size={15}
+                    strokeWidth={1.75}
+                    aria-hidden="true"
+                  />
+                </button>
+              </div>
+            </div>
           </div>
 
-          <div className="prod-workflow-trace__card">
+          <div
+            key={activeStage.id}
+            className={`prod-workflow-trace__card ${stageState.direction < 0 ? 'is-backward' : 'is-forward'
+              }`}
+          >
             <p className="prod-workflow-trace__eyebrow">
               {activeStage.artifactEyebrow}
             </p>
@@ -141,13 +294,27 @@ export function WorkflowPreview() {
             className="prod-workflow-trace__continuum"
             aria-label="Unified FOSTER ecosystem flow"
           >
-            <span>Communication</span>
-            <ArrowRight size={13} aria-hidden="true" />
-            <span>Meetings</span>
-            <ArrowRight size={13} aria-hidden="true" />
-            <span>Collaboration</span>
-            <ArrowRight size={13} aria-hidden="true" />
-            <strong>Productivity</strong>
+            {ECOSYSTEM_CONTINUUM.map((pillar, idx) => {
+              const isCurrentPillar = pillar === matchedContinuum;
+              return (
+                <span key={pillar} className="prod-workflow-trace__flow-node">
+                  <span
+                    className={`prod-workflow-trace__flow-label ${isCurrentPillar ? 'is-active' : ''
+                      }`}
+                  >
+                    {pillar}
+                  </span>
+                  {idx < ECOSYSTEM_CONTINUUM.length - 1 ? (
+                    <ArrowRight
+                      size={13}
+                      strokeWidth={1.75}
+                      className="prod-workflow-trace__flow-arrow"
+                      aria-hidden="true"
+                    />
+                  ) : null}
+                </span>
+              );
+            })}
           </div>
         </div>
       </div>

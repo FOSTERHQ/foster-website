@@ -1,8 +1,7 @@
-.prod-workflow-trace :focus-visible {
-  outline-color: var(--focus-ring-color-inverse);
-}
+/* ==========================================================================
+   FOSTER Connected Workflow Spine & Obsidian Trace Stage
+   ========================================================================== */
 
-/* Connected Workflow Spine & Trace */
 .prod-workflow__grid {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -10,7 +9,13 @@
   align-items: stretch;
 }
 
+/* ==========================================================================
+   Left Column — Interactive Vertical Spine
+   ========================================================================== */
+
 .prod-workflow__spine {
+  --workflow-progress: 0;
+
   grid-column: span 5;
   position: relative;
   display: flex;
@@ -20,15 +25,29 @@
   min-width: 0;
 }
 
-.prod-workflow__spine::before {
-  content: '';
+/* Precision spine track & GPU-animated progress fill centered on 30px markers */
+.prod-workflow__spine-rail {
   position: absolute;
   top: 28px;
-  bottom: 48px;
-  left: calc(var(--space-4) + var(--space-4) + 15px);
-  width: 1px;
+  bottom: 44px;
+  left: calc((2 * var(--space-4)) + 16px);
+  width: 1.5px;
+  transform: translateX(-50%);
   background-color: var(--color-border-subtle);
+  border-radius: var(--radius-full);
+  overflow: hidden;
   pointer-events: none;
+}
+
+.prod-workflow__spine-fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background-color: var(--color-obsidian);
+  transform-origin: top center;
+  transform: scaleY(var(--workflow-progress));
+  will-change: transform;
+  transition: transform var(--duration-slow) var(--ease-emphasized);
 }
 
 .prod-workflow-step {
@@ -42,13 +61,18 @@
   border: var(--border-width-thin) solid transparent;
   background-color: transparent;
   text-align: left;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
   transition:
     background-color var(--transition-fast),
-    border-color var(--transition-fast);
+    border-color var(--transition-fast),
+    box-shadow var(--transition-base),
+    transform var(--duration-base) var(--ease-emphasized);
 }
 
-.prod-workflow-step:hover {
-  background-color: var(--color-surface-primary);
+.prod-workflow-step:active {
+  transform: scale(0.99);
+  transition-duration: 80ms;
 }
 
 .prod-workflow-step.is-selected {
@@ -67,17 +91,29 @@
   height: 30px;
   border-radius: var(--radius-full);
   background-color: var(--color-surface-primary);
-  border: var(--border-width-thin) solid var(--color-border-hover);
+  border: var(--border-width-thin) solid var(--color-border-subtle);
   font-size: var(--text-caption);
   font-weight: var(--font-weight-semibold);
-  color: var(--color-text-primary);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-secondary);
   flex-shrink: 0;
+  transition:
+    background-color var(--transition-base),
+    border-color var(--transition-base),
+    color var(--transition-fast),
+    transform var(--duration-base) var(--ease-emphasized);
+}
+
+.prod-workflow-step.is-passed .prod-workflow-step__marker {
+  border-color: var(--color-border-strong);
+  color: var(--color-text-primary);
 }
 
 .prod-workflow-step.is-selected .prod-workflow-step__marker {
   background-color: var(--color-obsidian);
   border-color: var(--color-obsidian);
   color: var(--color-pure-white);
+  transform: scale(1.06);
 }
 
 .prod-workflow-step__body {
@@ -90,14 +126,21 @@
 .prod-workflow-step__pillar {
   font-size: 0.6875rem;
   font-weight: var(--font-weight-medium);
+  line-height: var(--leading-caption);
   letter-spacing: var(--tracking-eyebrow);
   text-transform: uppercase;
   color: var(--color-text-secondary);
+  transition: color var(--transition-fast);
+}
+
+.prod-workflow-step.is-selected .prod-workflow-step__pillar {
+  color: var(--color-text-primary);
 }
 
 .prod-workflow-step__title {
   font-size: var(--text-body);
   font-weight: var(--font-weight-semibold);
+  line-height: var(--leading-ui);
   color: var(--color-text-primary);
 }
 
@@ -107,7 +150,16 @@
   color: var(--color-text-secondary);
 }
 
+/* ==========================================================================
+   Right Column — Obsidian Trace Panel
+   ========================================================================== */
+
 .prod-workflow-trace {
+  --trace-cursor-x: 50%;
+  --trace-cursor-y: 35%;
+  --trace-cursor-active: 0;
+
+  position: relative;
   grid-column: span 7;
   display: flex;
   flex-direction: column;
@@ -119,69 +171,204 @@
   color: var(--color-pure-white);
   border: var(--border-width-thin) solid var(--color-border-dark);
   box-shadow: var(--shadow-dark-lg);
+  overflow: hidden;
+  isolation: isolate;
   min-width: 0;
+  transition: border-color var(--transition-base);
 }
 
+.prod-workflow-trace:hover {
+  border-color: var(--color-border-dark-strong);
+}
+
+/* Top-edge architectural hairline sheen */
+.prod-workflow-trace::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: min(460px, 80%);
+  height: 1px;
+  transform: translateX(-50%);
+  background: linear-gradient(90deg,
+      transparent 0%,
+      rgba(255, 255, 255, 0.28) 50%,
+      transparent 100%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Cursor-reactive monochrome spotlight */
+.prod-workflow-trace__glow {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: var(--trace-cursor-active);
+  background: radial-gradient(440px circle at var(--trace-cursor-x) var(--trace-cursor-y),
+      rgba(255, 255, 255, 0.055) 0%,
+      transparent 65%);
+  transition: opacity var(--duration-slow) var(--ease-standard);
+}
+
+.prod-workflow-trace>*:not(.prod-workflow-trace__glow) {
+  position: relative;
+  z-index: 1;
+}
+
+/* Trace Header & Stepper Controls */
 .prod-workflow-trace__header {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-2);
+  gap: var(--space-3);
   padding-bottom: var(--space-4);
-  border-bottom: var(--border-width-thin) solid var(--color-border-dark);
+  border-bottom: var(--border-width-thin) solid var(--color-divider-dark);
+}
+
+.prod-workflow-trace__progress {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
 
 .prod-workflow-trace__step {
   font-size: var(--text-caption);
   font-weight: var(--font-weight-semibold);
+  line-height: var(--leading-caption);
   letter-spacing: var(--tracking-eyebrow);
-  color: var(--color-muted-grey);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-inverse-secondary);
+}
+
+.prod-workflow-trace__segments {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.prod-workflow-trace__segment {
+  width: 18px;
+  height: 2px;
+  border-radius: var(--radius-full);
+  background-color: var(--color-border-dark);
+  transition:
+    background-color var(--transition-base),
+    width var(--duration-base) var(--ease-emphasized);
+}
+
+.prod-workflow-trace__segment.is-filled {
+  background-color: rgba(255, 255, 255, 0.45);
+}
+
+.prod-workflow-trace__segment.is-current {
+  width: 28px;
+  background-color: var(--color-pure-white);
+}
+
+.prod-workflow-trace__controls {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
 }
 
 .prod-workflow-trace__pillar {
   padding: 4px var(--space-3);
   border-radius: var(--radius-full);
+  background-color: var(--color-surface-dark);
   border: var(--border-width-thin) solid var(--color-border-dark-strong);
   font-size: var(--text-caption);
   font-weight: var(--font-weight-medium);
+  line-height: var(--leading-ui);
   color: var(--color-pure-white);
 }
 
+.prod-workflow-trace__steppers {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.prod-workflow-trace__nav-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-full);
+  background-color: var(--color-surface-dark);
+  border: var(--border-width-thin) solid var(--color-border-dark);
+  color: var(--color-pure-white);
+  touch-action: manipulation;
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast),
+    opacity var(--transition-fast),
+    transform var(--duration-fast) var(--ease-standard);
+}
+
+.prod-workflow-trace__nav-btn:hover:not(:disabled) {
+  background-color: var(--color-hover-dark);
+  border-color: var(--color-border-dark-strong);
+}
+
+.prod-workflow-trace__nav-btn:active:not(:disabled) {
+  transform: scale(0.94);
+}
+
+.prod-workflow-trace__nav-btn:disabled {
+  opacity: 0.32;
+  cursor: not-allowed;
+}
+
+/* Inner Artifact Card (Directional Swap Animation) */
 .prod-workflow-trace__card {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  padding: var(--space-5);
+  padding: clamp(var(--space-4), 1rem + 0.75vw, var(--space-6));
   border-radius: var(--radius-lg);
   background-color: var(--color-surface-dark);
   border: var(--border-width-thin) solid var(--color-border-dark);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.prod-workflow-trace__card.is-forward {
+  animation: workflowCardForward 260ms var(--ease-emphasized) both;
+}
+
+.prod-workflow-trace__card.is-backward {
+  animation: workflowCardBackward 260ms var(--ease-emphasized) both;
 }
 
 .prod-workflow-trace__eyebrow {
   font-size: var(--text-caption);
   font-weight: var(--font-weight-medium);
+  line-height: var(--leading-caption);
   letter-spacing: var(--tracking-eyebrow);
   text-transform: uppercase;
-  color: var(--color-muted-grey);
+  color: var(--color-text-inverse-secondary);
 }
 
 .prod-workflow-trace__title {
   font-size: var(--text-h3);
   font-weight: var(--font-weight-semibold);
   line-height: var(--leading-h3);
+  letter-spacing: var(--tracking-h3);
   color: var(--color-pure-white);
 }
 
 .prod-workflow-trace__meta {
   font-size: var(--text-caption);
-  color: var(--color-muted-grey);
+  line-height: var(--leading-caption);
+  color: var(--color-text-inverse-secondary);
 }
 
 .prod-workflow-trace__body {
   font-size: var(--text-body);
   line-height: var(--leading-body);
-  color: var(--color-pure-white);
+  color: rgba(255, 255, 255, 0.9);
 }
 
 .prod-workflow-trace__refs {
@@ -194,26 +381,107 @@
 .prod-workflow-trace__ref {
   padding: 3px var(--space-2);
   border-radius: var(--radius-sm);
+  background-color: var(--color-surface-dark-elevated);
   border: var(--border-width-thin) solid var(--color-border-dark-strong);
   font-size: var(--text-caption);
-  color: var(--color-muted-grey);
+  line-height: var(--leading-caption);
+  color: var(--color-text-inverse-secondary);
+  transition:
+    color var(--transition-fast),
+    border-color var(--transition-fast);
 }
 
+.prod-workflow-trace__ref:hover {
+  color: var(--color-pure-white);
+  border-color: rgba(255, 255, 255, 0.42);
+}
+
+/* Bottom Ecosystem Continuum (Synced to Active Pillar) */
 .prod-workflow-trace__continuum {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
   padding-top: var(--space-4);
-  border-top: var(--border-width-thin) solid var(--color-border-dark);
+  border-top: var(--border-width-thin) solid var(--color-divider-dark);
   font-size: var(--text-caption);
-  color: var(--color-muted-grey);
+  color: var(--color-text-inverse-secondary);
 }
 
-.prod-workflow-trace__continuum strong {
+.prod-workflow-trace__flow-node {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.prod-workflow-trace__flow-label {
+  padding: 2px 6px;
+  border-radius: var(--radius-sm);
+  color: var(--color-text-inverse-secondary);
+  transition:
+    color var(--transition-fast),
+    background-color var(--transition-fast);
+}
+
+.prod-workflow-trace__flow-label.is-active {
+  background-color: var(--color-surface-dark-elevated);
   color: var(--color-pure-white);
   font-weight: var(--font-weight-semibold);
 }
+
+.prod-workflow-trace__flow-arrow {
+  flex-shrink: 0;
+  opacity: 0.55;
+}
+
+/* ==========================================================================
+   Fine-Pointer Hover States (No Sticky Touch Hover)
+   ========================================================================== */
+
+@media (hover: hover) and (pointer: fine) {
+  .prod-workflow-step:hover:not(.is-selected) {
+    background-color: var(--color-surface-primary);
+    border-color: var(--color-border-subtle);
+    transform: translateX(2px);
+  }
+
+  .prod-workflow-step:hover:not(.is-selected) .prod-workflow-step__marker {
+    border-color: var(--color-border-hover);
+    color: var(--color-text-primary);
+  }
+}
+
+/* ==========================================================================
+   Keyframes
+   ========================================================================== */
+
+@keyframes workflowCardForward {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes workflowCardBackward {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -8px, 0);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* ==========================================================================
+   Responsive & Reduced Motion
+   ========================================================================== */
 
 @media (max-width: 1023px) {
   .prod-workflow__grid {
@@ -229,7 +497,7 @@
     padding-left: 0;
   }
 
-  .prod-workflow__spine::before {
+  .prod-workflow__spine-rail {
     display: none;
   }
 }
@@ -237,5 +505,28 @@
 @media (max-width: 480px) {
   .prod-workflow-trace {
     padding: var(--space-4);
+  }
+
+  .prod-workflow-trace__controls {
+    width: 100%;
+    justify-content: space-between;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .prod-workflow-trace__glow {
+    display: none;
+  }
+
+  .prod-workflow-trace__card.is-forward,
+  .prod-workflow-trace__card.is-backward {
+    animation: none;
+  }
+
+  .prod-workflow-step:hover:not(.is-selected),
+  .prod-workflow-step:active,
+  .prod-workflow-step.is-selected .prod-workflow-step__marker,
+  .prod-workflow-trace__nav-btn:active:not(:disabled) {
+    transform: none;
   }
 }

@@ -1,4 +1,5 @@
 .main-layout {
+  position: relative;
   display: flex;
   flex-direction: column;
   min-height: 100vh;
@@ -29,7 +30,14 @@
 }
 
 .main-layout__main {
+  position: relative;
+  z-index: 2;
   flex: 1 0 auto;
+  background-color: var(--color-surface-primary);
+}
+
+.main-layout__main--curtain {
+  box-shadow: 0 24px 64px -12px rgba(9, 9, 9, 0.48);
 }
 
 .main-layout__main:focus {

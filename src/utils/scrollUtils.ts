@@ -113,16 +113,33 @@ export function scrollToTarget(
   const isImmediate = immediate || prefersReducedMotion();
   const lenis = activeLenis;
 
-  /* Numeric target or top shorthand */
+  /* Numeric target, top shorthand, or bottom shorthand */
   if (
     typeof target === 'number' ||
     target === 'top' ||
     target === '#' ||
-    target === '#top'
+    target === '#top' ||
+    target === 'bottom' ||
+    target === 'end'
   ) {
-    const numericPos = typeof target === 'number' ? target : 0;
+    const numericPos =
+      typeof target === 'number'
+        ? target
+        : target === 'bottom' || target === 'end'
+          ? Math.max(
+              0,
+              document.documentElement.scrollHeight - window.innerHeight
+            )
+          : 0;
 
     if (lenis) {
+      if (
+        Math.abs(window.scrollY - lenis.animatedScroll) > 1 ||
+        (!lenis.isScrolling && Math.abs(window.scrollY - lenis.targetScroll) > 1)
+      ) {
+        lenis.reset();
+      }
+
       lenis.scrollTo(numericPos, {
         offset: offset ?? 0,
         immediate: isImmediate,
