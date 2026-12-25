@@ -14,7 +14,7 @@
 .tm-token {
   display: inline-block;
   transform-origin: 50% 50%;
-  will-change: transform, opacity;
+  will-change: transform, opacity, filter;
 }
 
 @media (prefers-reduced-motion: no-preference) {
