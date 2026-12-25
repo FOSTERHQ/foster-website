@@ -73,7 +73,7 @@ export function Communication() {
     >
       <Container className="communication-section__inner">
         <div className="communication-grid">
-          <div className="communication-narrative" data-comm-reveal>
+          <div className="communication-narrative">
             <SectionHeading
               id="communication-heading"
               eyebrow={`01 · ${pillar.eyebrow}`}
@@ -85,6 +85,7 @@ export function Communication() {
               className="communication-tabs"
               role="tablist"
               aria-label="Communication capabilities"
+              data-comm-reveal
             >
               {communicationModes.map((mode, index) => {
                 const Icon = MODE_ICONS[mode.id];
@@ -132,7 +133,7 @@ export function Communication() {
               })}
             </div>
 
-            <div className="communication-narrative__footer">
+            <div className="communication-narrative__footer" data-comm-reveal>
               <Button
                 to={siteConfig.routes.products}
                 variant="outline"

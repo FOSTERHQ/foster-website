@@ -25,11 +25,7 @@ export function DownloadCta() {
       aria-labelledby="download-cta-heading"
     >
       <Container>
-        <div
-          className="download-cta__banner surface-obsidian"
-          data-download-reveal="single"
-          data-cursor-surface
-        >
+        <div className="download-cta__banner surface-obsidian" data-cursor-surface>
           <div className="download-cta__content">
             <SectionHeading
               id="download-cta-heading"
@@ -39,7 +35,7 @@ export function DownloadCta() {
               inverse
             />
 
-            <div className="download-cta__actions">
+            <div className="download-cta__actions" data-download-reveal="single">
               <Button
                 to={siteConfig.routes.products}
                 variant="light"
@@ -65,7 +61,7 @@ export function DownloadCta() {
             </div>
           </div>
 
-          <div className="download-cta__mark">
+          <div className="download-cta__mark" data-download-reveal="single">
             <Logo
               variant="app-icon-inverse"
               size="lg"

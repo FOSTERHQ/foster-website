@@ -30,7 +30,7 @@ export function ContactCategories({
       aria-labelledby="contact-categories-heading"
     >
       <Container className="contact-section__inner">
-        <div className="contact-section__header" data-contact-reveal>
+        <div className="contact-section__header">
           <SectionHeading
             id="contact-categories-heading"
             eyebrow="Enquiry Purposes"

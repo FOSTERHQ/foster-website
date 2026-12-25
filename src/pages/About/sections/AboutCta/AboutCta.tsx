@@ -25,7 +25,7 @@ export function AboutCta() {
       aria-labelledby="about-cta-heading"
     >
       <Container>
-        <div className="about-cta__banner surface-obsidian" data-about-reveal>
+        <div className="about-cta__banner surface-obsidian">
           <div className="about-cta__content">
             <SectionHeading
               id="about-cta-heading"
@@ -35,7 +35,7 @@ export function AboutCta() {
               inverse
             />
 
-            <div className="about-cta__actions">
+            <div className="about-cta__actions" data-about-reveal>
               <Button
                 to={siteConfig.routes.products}
                 variant="light"
@@ -55,7 +55,7 @@ export function AboutCta() {
             </div>
           </div>
 
-          <div className="about-cta__mark">
+          <div className="about-cta__mark" data-about-reveal>
             <Logo variant="symbol-white" size="md" alt="" loading="lazy" />
             <span className="about-cta__tagline">{siteConfig.tagline}</span>
           </div>

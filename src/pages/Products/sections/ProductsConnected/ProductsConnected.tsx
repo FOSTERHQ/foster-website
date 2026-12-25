@@ -47,7 +47,7 @@ export function ProductsConnected() {
       aria-labelledby="products-connected-heading"
     >
       <Container className="products-section__inner">
-        <div className="products-section__header" data-products-reveal>
+        <div className="products-section__header">
           <SectionHeading
             id="products-connected-heading"
             eyebrow="Connected Experience"

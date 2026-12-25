@@ -11,6 +11,7 @@ import { Link } from 'react-router-dom';
 import { animateStaggeredReveal } from '../../../../animations/animationUtils';
 import { Container } from '../../../../components/Container/Container';
 import { SectionHeading } from '../../../../components/SectionHeading/SectionHeading';
+import { TextMotion } from '../../../../components/TextMotion/TextMotion';
 import { productsCapabilities } from '../../productsPageData';
 import type { ProductsCapabilityId } from '../../productsPageData';
 import './ProductsCapabilities.css';
@@ -40,7 +41,7 @@ export function ProductsCapabilities() {
       aria-labelledby="products-capabilities-heading"
     >
       <Container className="products-section__inner">
-        <div className="products-section__header" data-products-reveal>
+        <div className="products-section__header">
           <SectionHeading
             id="products-capabilities-heading"
             eyebrow="Core Capabilities"
@@ -72,9 +73,30 @@ export function ProductsCapabilities() {
                     </span>
                   </div>
 
-                  <h3 className="cap-card__title">{cap.name}</h3>
-                  <p className="cap-card__summary">{cap.summary}</p>
-                  <p className="cap-card__role">{cap.ecosystemRole}</p>
+                  <TextMotion
+                    as="h3"
+                    variant="heading"
+                    delay={0.04}
+                    className="cap-card__title"
+                  >
+                    {cap.name}
+                  </TextMotion>
+                  <TextMotion
+                    as="p"
+                    variant="paragraph"
+                    delay={0.1}
+                    className="cap-card__summary"
+                  >
+                    {cap.summary}
+                  </TextMotion>
+                  <TextMotion
+                    as="p"
+                    variant="paragraph"
+                    delay={0.14}
+                    className="cap-card__role"
+                  >
+                    {cap.ecosystemRole}
+                  </TextMotion>
 
                   <ul className="cap-card__highlights">
                     {cap.keyElements.map((point) => (

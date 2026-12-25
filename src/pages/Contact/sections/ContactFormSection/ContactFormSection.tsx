@@ -5,6 +5,7 @@ import { animateStaggeredReveal } from '../../../../animations/animationUtils';
 import { Button } from '../../../../components/Button/Button';
 import { Container } from '../../../../components/Container/Container';
 import { SectionHeading } from '../../../../components/SectionHeading/SectionHeading';
+import { TextMotion } from '../../../../components/TextMotion/TextMotion';
 import { contactCategories } from '../../contactPageData';
 import type { EnquiryCategoryId } from '../../contactPageData';
 import './ContactFormSection.css';
@@ -199,7 +200,7 @@ export function ContactFormSection({
     >
       <Container className="contact-section__inner">
         <div className="contact-form-layout">
-          <div className="contact-form-aside" data-contact-reveal>
+          <div className="contact-form-aside">
             <SectionHeading
               id="contact-form-heading"
               eyebrow="Enquiry Form"
@@ -207,16 +208,16 @@ export function ContactFormSection({
               description="All required fields validate on the client before submission so missing or malformed entries are flagged clearly."
             />
 
-            <div className="contact-form-disclosure">
+            <div className="contact-form-disclosure" data-contact-reveal>
               <div className="contact-form-disclosure__head">
                 <Info size={16} strokeWidth={1.75} aria-hidden="true" />
                 <span>Delivery Availability</span>
               </div>
-              <p>
+              <TextMotion as="p" variant="paragraph" delay={0.1}>
                 No live backend mail server or API endpoint is connected yet.
                 Submitting valid details checks validation states and confirms
                 honestly that automated delivery is not configured.
-              </p>
+              </TextMotion>
               {selectedCategoryObj ? (
                 <p className="contact-form-disclosure__selected">
                   Current topic: <strong>{selectedCategoryObj.label}</strong>
@@ -226,7 +227,13 @@ export function ContactFormSection({
           </div>
 
           <div className="contact-form-card" data-contact-reveal>
-            <h3 className="contact-form-card__title">Send an Enquiry Draft</h3>
+            <TextMotion
+              as="h3"
+              variant="heading"
+              className="contact-form-card__title"
+            >
+              Send an Enquiry Draft
+            </TextMotion>
 
             {hasSubmittedAttempt && errorCount > 0 ? (
               <div

@@ -4,6 +4,7 @@ import { animateStaggeredReveal } from '../../animations/animationUtils';
 import { Button } from '../../components/Button/Button';
 import { Container } from '../../components/Container/Container';
 import { SectionHeading } from '../../components/SectionHeading/SectionHeading';
+import { TextMotion } from '../../components/TextMotion/TextMotion';
 import { siteConfig } from '../../constants/siteConfig';
 import { securityIntro } from './securityData';
 import { AccountSecurityPreview } from './components/AccountSecurityPreview';
@@ -30,7 +31,7 @@ export function Security() {
       aria-labelledby="security-heading"
     >
       <Container className="security-section__inner">
-        <header className="security-intro" data-security-reveal>
+        <header className="security-intro">
           <div className="security-intro__heading">
             <SectionHeading
               id="security-heading"
@@ -42,16 +43,25 @@ export function Security() {
           </div>
 
           <div className="security-intro__aside">
-            <p className="security-intro__note">{securityIntro.asideNote}</p>
-            <Button
-              to={siteConfig.routes.contact}
-              variant="outline"
-              size="md"
-              icon={<ArrowRight size={16} strokeWidth={1.75} />}
-              iconPosition="right"
+            <TextMotion
+              as="p"
+              variant="paragraph"
+              delay={0.14}
+              className="security-intro__note"
             >
-              Ask About Planned Architecture
-            </Button>
+              {securityIntro.asideNote}
+            </TextMotion>
+            <div data-security-reveal>
+              <Button
+                to={siteConfig.routes.contact}
+                variant="outline"
+                size="md"
+                icon={<ArrowRight size={16} strokeWidth={1.75} />}
+                iconPosition="right"
+              >
+                Ask About Planned Architecture
+              </Button>
+            </div>
           </div>
         </header>
 

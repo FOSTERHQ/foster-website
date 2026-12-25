@@ -64,23 +64,13 @@ export function Hero() {
           duration: 0.36,
         })
         .from(
-          '[data-hero-reveal="heading"]',
-          {
-            opacity: 0,
-            y: 14,
-            duration: 0.48,
-            ease: 'power4.out',
-          },
-          '-=0.22',
-        )
-        .from(
           '[data-hero-reveal="actions"]',
           {
             opacity: 0,
             y: 10,
             duration: 0.38,
           },
-          '-=0.3',
+          '-=0.14',
         )
         .from(
           '[data-hero-reveal="stage"]',
@@ -251,7 +241,7 @@ export function Hero() {
             <span className="hero-section__tagline">{siteConfig.tagline}</span>
           </div>
 
-          <div className="hero-section__heading-wrap" data-hero-reveal="heading">
+          <div className="hero-section__heading-wrap">
             <SectionHeading
               id="hero-heading"
               headingAs="h1"

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Check, FileText, Hash, Users } from 'lucide-react';
 import { animatePanelFade } from '../../../animations/animationUtils';
+import { TextMotion } from '../../../components/TextMotion/TextMotion';
 import { handleTabListKeyDown } from '../../../hooks/useTabNavigation';
 import { studioProjects } from '../collaborationData';
 import type { StudioProjectId } from '../collaborationData';
@@ -58,18 +59,33 @@ export function ProjectOverview({
   };
 
   return (
-    <div className="collab-subblock collab-projects" data-collab-reveal>
+    <div className="collab-subblock collab-projects">
       <div className="collab-projects__top">
         <div className="collab-subblock__header">
-          <p className="collab-subblock__eyebrow">Project Coordination</p>
-          <h3 className="collab-subblock__title">
+          <TextMotion
+            as="p"
+            variant="eyebrow"
+            className="collab-subblock__eyebrow"
+          >
+            Project Coordination
+          </TextMotion>
+          <TextMotion
+            as="h3"
+            variant="heading"
+            className="collab-subblock__title"
+          >
             Move projects forward, together.
-          </h3>
-          <p className="collab-subblock__desc">
+          </TextMotion>
+          <TextMotion
+            as="p"
+            variant="paragraph"
+            delay={0.1}
+            className="collab-subblock__desc"
+          >
             Every project in FOSTER connects an owning team, active
             participants, task progress, recent updates, and shared files inside
             one transparent view.
-          </p>
+          </TextMotion>
         </div>
 
         <div

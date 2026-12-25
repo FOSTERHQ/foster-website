@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { animatePanelFade } from '../../../animations/animationUtils';
+import { TextMotion } from '../../../components/TextMotion/TextMotion';
 import { handleTabListKeyDown } from '../../../hooks/useTabNavigation';
 import { connectedWorkflowStages } from '../productivityData';
 import type { WorkflowStageId } from '../productivityData';
@@ -27,20 +28,27 @@ export function WorkflowPreview() {
   }, [activeStageId]);
 
   return (
-    <div className="prod-subblock prod-workflow" data-prod-reveal>
+    <div className="prod-subblock prod-workflow">
       <div className="prod-subblock__header">
-        <p className="prod-subblock__eyebrow">Connected Workflow</p>
-        <h3 className="prod-subblock__title">
+        <TextMotion as="p" variant="eyebrow" className="prod-subblock__eyebrow">
+          Connected Workflow
+        </TextMotion>
+        <TextMotion as="h3" variant="heading" className="prod-subblock__title">
           From conversation to completed work.
-        </h3>
-        <p className="prod-subblock__desc">
+        </TextMotion>
+        <TextMotion
+          as="p"
+          variant="paragraph"
+          delay={0.1}
+          className="prod-subblock__desc"
+        >
           Communication, collaboration, meetings, and daily productivity operate
           as one unbroken thread—carrying context automatically from initial
           question to final delivery.
-        </p>
+        </TextMotion>
       </div>
 
-      <div className="prod-workflow__grid">
+      <div className="prod-workflow__grid" data-prod-reveal>
         <div
           className="prod-workflow__spine"
           role="tablist"

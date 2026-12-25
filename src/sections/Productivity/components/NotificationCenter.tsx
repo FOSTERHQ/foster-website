@@ -8,6 +8,7 @@ import {
   FolderKanban,
   Video,
 } from 'lucide-react';
+import { TextMotion } from '../../../components/TextMotion/TextMotion';
 import { initialNotifications } from '../productivityData';
 import type { NotificationCategory } from '../productivityData';
 
@@ -42,22 +43,27 @@ export function NotificationCenter({
       : initialNotifications;
 
   return (
-    <div className="prod-subblock prod-notifications" data-prod-reveal>
+    <div className="prod-subblock prod-notifications">
       <div className="prod-subblock__header">
-        <p className="prod-subblock__eyebrow">
+        <TextMotion as="p" variant="eyebrow" className="prod-subblock__eyebrow">
           Notifications &amp; Activity Context
-        </p>
-        <h3 className="prod-subblock__title">
+        </TextMotion>
+        <TextMotion as="h3" variant="heading" className="prod-subblock__title">
           Stay informed without losing focus.
-        </h3>
-        <p className="prod-subblock__desc">
+        </TextMotion>
+        <TextMotion
+          as="p"
+          variant="paragraph"
+          delay={0.1}
+          className="prod-subblock__desc"
+        >
           Quiet monochrome notifications prioritize meaningful work signals—new
           task assignments, project shifts, mentions, shared documents, and
           meeting outcomes—without noisy visual clutter.
-        </p>
+        </TextMotion>
       </div>
 
-      <div className="prod-notif-center">
+      <div className="prod-notif-center" data-prod-reveal>
         <div className="prod-notif-center__head">
           <div className="prod-notif-center__title-row">
             <Bell size={16} strokeWidth={1.75} aria-hidden="true" />

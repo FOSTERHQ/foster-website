@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { RotateCcw } from 'lucide-react';
+import { TextMotion } from '../../../components/TextMotion/TextMotion';
 import { privacyPreferencesData } from '../securityData';
 
 export function PrivacyPreview() {
@@ -27,23 +28,30 @@ export function PrivacyPreview() {
   const enabledCount = Object.values(settings).filter(Boolean).length;
 
   return (
-    <div className="sec-subblock sec-privacy" data-security-reveal>
+    <div className="sec-subblock sec-privacy">
       <div className="sec-privacy__grid">
         <div className="sec-privacy__narrative">
           <div className="sec-subblock__header">
-            <p className="sec-subblock__eyebrow">Privacy by Design</p>
-            <h3 className="sec-subblock__title">
+            <TextMotion as="p" variant="eyebrow" className="sec-subblock__eyebrow">
+              Privacy by Design
+            </TextMotion>
+            <TextMotion as="h3" variant="heading" className="sec-subblock__title">
               Privacy should never be an afterthought.
-            </h3>
-            <p className="sec-subblock__desc">
+            </TextMotion>
+            <TextMotion
+              as="p"
+              variant="paragraph"
+              delay={0.1}
+              className="sec-subblock__desc"
+            >
               Healthy collaboration depends on respecting personal boundaries.
               FOSTER is designed around clear data practices, deliberate
               profile discovery, and direct user control over how conversations
               and alerts reach you.
-            </p>
+            </TextMotion>
           </div>
 
-          <ul className="sec-privacy__pillars">
+          <ul className="sec-privacy__pillars" data-security-reveal>
             <li>
               <strong>User control over communication:</strong> Screen who can
               reach your primary inbox directly versus via message requests.
@@ -59,7 +67,7 @@ export function PrivacyPreview() {
           </ul>
         </div>
 
-        <div className="sec-privacy-panel">
+        <div className="sec-privacy-panel" data-security-reveal>
           <div className="sec-privacy-panel__head">
             <div>
               <p className="sec-privacy-panel__eyebrow">

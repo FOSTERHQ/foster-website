@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { BellOff, BellRing, Check, Eye, RotateCcw, ShieldAlert } from 'lucide-react';
+import { TextMotion } from '../../../components/TextMotion/TextMotion';
 import {
   communicationTrustPillars,
   sampleIncomingRequest,
@@ -41,22 +42,27 @@ export function CommunicationControlPreview() {
   };
 
   return (
-    <div className="sec-subblock sec-comm" data-security-reveal>
+    <div className="sec-subblock sec-comm">
       <div className="sec-subblock__header">
-        <p className="sec-subblock__eyebrow">
+        <TextMotion as="p" variant="eyebrow" className="sec-subblock__eyebrow">
           Secure Communication Principles
-        </p>
-        <h3 className="sec-subblock__title">
+        </TextMotion>
+        <TextMotion as="h3" variant="heading" className="sec-subblock__title">
           Better communication starts with control.
-        </h3>
-        <p className="sec-subblock__desc">
+        </TextMotion>
+        <TextMotion
+          as="p"
+          variant="paragraph"
+          delay={0.1}
+          className="sec-subblock__desc"
+        >
           Working alongside FOSTER Communication, trust controls center on
           explicit sender context, recipient-controlled message screening, and
           calm notification preferences rather than unverified technical claims.
-        </p>
+        </TextMotion>
       </div>
 
-      <div className="sec-comm__grid">
+      <div className="sec-comm__grid" data-security-reveal>
         <div className="sec-request-card">
           <div className="sec-request-card__head">
             <span className="sec-request-card__eyebrow">

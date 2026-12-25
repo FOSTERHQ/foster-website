@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { animateStaggeredReveal } from '../../../../animations/animationUtils';
 import { Container } from '../../../../components/Container/Container';
 import { SectionHeading } from '../../../../components/SectionHeading/SectionHeading';
+import { TextMotion } from '../../../../components/TextMotion/TextMotion';
 import { siteConfig } from '../../../../constants/siteConfig';
 import { aboutVisionData } from '../../aboutPageData';
 import './AboutVision.css';
@@ -25,27 +26,42 @@ export function AboutVision() {
     >
       <Container className="about-section__inner">
         <div className="about-vision__grid">
-          <div className="about-vision__narrative" data-about-reveal>
+          <div className="about-vision__narrative">
             <SectionHeading
               id="about-vision-heading"
               eyebrow={aboutVisionData.eyebrow}
               title={aboutVisionData.title}
               inverse
             />
-            {aboutVisionData.paragraphs.map((text) => (
-              <p key={text} className="about-vision__paragraph">
+            {aboutVisionData.paragraphs.map((text, idx) => (
+              <TextMotion
+                key={text}
+                as="p"
+                variant="paragraph"
+                delay={0.12 + idx * 0.08}
+                className="about-vision__paragraph"
+              >
                 {text}
-              </p>
+              </TextMotion>
             ))}
           </div>
 
           <aside className="about-vision__stage-card" data-about-reveal>
-            <p className="about-vision__stage-eyebrow">
+            <TextMotion
+              as="p"
+              variant="eyebrow"
+              className="about-vision__stage-eyebrow"
+            >
               {aboutVisionData.stageCardEyebrow}
-            </p>
-            <p className="about-vision__stage-text">
+            </TextMotion>
+            <TextMotion
+              as="p"
+              variant="paragraph"
+              delay={0.1}
+              className="about-vision__stage-text"
+            >
               {aboutVisionData.stageCardText}
-            </p>
+            </TextMotion>
             <Link to={siteConfig.routes.products} className="about-vision__link">
               <span>Review planned platform architecture</span>
               <ArrowUpRight size={14} strokeWidth={1.75} aria-hidden="true" />

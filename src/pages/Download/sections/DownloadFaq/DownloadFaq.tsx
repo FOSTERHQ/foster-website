@@ -30,7 +30,7 @@ export function DownloadFaq() {
     >
       <Container className="download-section__inner">
         <div className="download-faq__grid">
-          <div className="download-faq__header" data-download-reveal="header">
+          <div className="download-faq__header">
             <SectionHeading
               id="download-faq-heading"
               eyebrow="Questions & Answers"

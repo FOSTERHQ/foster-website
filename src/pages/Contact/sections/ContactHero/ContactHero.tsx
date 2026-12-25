@@ -42,7 +42,7 @@ export function ContactHero() {
 
       <Container className="contact-hero__inner">
         <div className="contact-hero__grid">
-          <div className="contact-hero__content" data-contact-hero>
+          <div className="contact-hero__content">
             <SectionHeading
               id="contact-hero-heading"
               eyebrow={contactHeroData.eyebrow}

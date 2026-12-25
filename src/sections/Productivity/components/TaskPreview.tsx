@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Calendar, Check, FileText, Flag, FolderKanban } from 'lucide-react';
 import { animatePanelFade } from '../../../animations/animationUtils';
+import { TextMotion } from '../../../components/TextMotion/TextMotion';
 import { handleTabListKeyDown } from '../../../hooks/useTabNavigation';
 import {
   productivityTasks,
@@ -52,24 +53,32 @@ export function TaskPreview() {
   };
 
   return (
-    <div className="prod-subblock prod-tasks" data-prod-reveal>
+    <div className="prod-subblock prod-tasks">
       <div className="prod-subblock__split-head">
         <div className="prod-subblock__header">
-          <p className="prod-subblock__eyebrow">Task Management</p>
-          <h3 className="prod-subblock__title">
+          <TextMotion as="p" variant="eyebrow" className="prod-subblock__eyebrow">
+            Task Management
+          </TextMotion>
+          <TextMotion as="h3" variant="heading" className="prod-subblock__title">
             Know what needs to happen next.
-          </h3>
-          <p className="prod-subblock__desc">
+          </TextMotion>
+          <TextMotion
+            as="p"
+            variant="paragraph"
+            delay={0.1}
+            className="prod-subblock__desc"
+          >
             Connect every deliverable to its owner, priority level, due date,
             linked files, and originating project so handoffs happen cleanly
             without status guesswork.
-          </p>
+          </TextMotion>
         </div>
 
         <div
           className="prod-filter-tabs"
           role="tablist"
           aria-label="Filter tasks by status"
+          data-prod-reveal
         >
           {taskStatusFilters.map((filter, index) => {
             const isSelected = filter.id === statusFilter;

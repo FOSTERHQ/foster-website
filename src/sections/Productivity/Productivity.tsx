@@ -4,6 +4,7 @@ import { animateStaggeredReveal } from '../../animations/animationUtils';
 import { Button } from '../../components/Button/Button';
 import { Container } from '../../components/Container/Container';
 import { SectionHeading } from '../../components/SectionHeading/SectionHeading';
+import { TextMotion } from '../../components/TextMotion/TextMotion';
 import { siteConfig } from '../../constants/siteConfig';
 import {
   initialNotifications,
@@ -61,7 +62,7 @@ export function Productivity() {
       aria-labelledby="productivity-heading"
     >
       <Container className="productivity-section__inner">
-        <header className="productivity-intro" data-prod-reveal>
+        <header className="productivity-intro">
           <div className="productivity-intro__heading">
             <SectionHeading
               id="productivity-heading"
@@ -72,18 +73,25 @@ export function Productivity() {
           </div>
 
           <div className="productivity-intro__aside">
-            <p className="productivity-intro__note">
-              {productivityIntro.asideNote}
-            </p>
-            <Button
-              to={siteConfig.routes.products}
-              variant="outline"
-              size="md"
-              icon={<ArrowRight size={16} strokeWidth={1.75} />}
-              iconPosition="right"
+            <TextMotion
+              as="p"
+              variant="paragraph"
+              delay={0.14}
+              className="productivity-intro__note"
             >
-              Explore FOSTER Productivity
-            </Button>
+              {productivityIntro.asideNote}
+            </TextMotion>
+            <div data-prod-reveal>
+              <Button
+                to={siteConfig.routes.products}
+                variant="outline"
+                size="md"
+                icon={<ArrowRight size={16} strokeWidth={1.75} />}
+                iconPosition="right"
+              >
+                Explore FOSTER Productivity
+              </Button>
+            </div>
           </div>
         </header>
 

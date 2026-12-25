@@ -57,7 +57,7 @@ export function ProductsHero() {
 
       <Container className="products-hero__inner">
         <div className="products-hero__grid">
-          <div className="products-hero__content" data-products-hero>
+          <div className="products-hero__content">
             <SectionHeading
               id="products-hero-heading"
               eyebrow={productsHeroData.eyebrow}
@@ -67,7 +67,7 @@ export function ProductsHero() {
               description={productsHeroData.description}
             />
 
-            <div className="products-hero__actions">
+            <div className="products-hero__actions" data-products-hero>
               <Button
                 type="button"
                 variant="primary"

@@ -56,8 +56,8 @@ export function CTA() {
       <Container>
         <div className="cta-banner surface-obsidian">
           <div className="cta-banner__grid">
-            <div className="cta-banner__content" data-cta-reveal>
-              <div className="cta-banner__mark">
+            <div className="cta-banner__content">
+              <div className="cta-banner__mark" data-cta-reveal>
                 <Logo
                   variant="symbol-white"
                   size="sm"
@@ -78,7 +78,7 @@ export function CTA() {
                 />
               </div>
 
-              <div className="cta-section__actions">
+              <div className="cta-section__actions" data-cta-reveal>
                 <Button
                   to={siteConfig.routes.products}
                   variant="light"

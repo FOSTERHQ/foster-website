@@ -7,6 +7,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { animatePanelFade } from '../../../animations/animationUtils';
+import { TextMotion } from '../../../components/TextMotion/TextMotion';
 import { handleTabListKeyDown } from '../../../hooks/useTabNavigation';
 import { accountSecurityTabs } from '../securityData';
 import type { AccountSecurityTabId } from '../securityData';
@@ -43,18 +44,27 @@ export function AccountSecurityPreview() {
   const ActiveIcon = TAB_ICONS[activeTab.id];
 
   return (
-    <div className="sec-subblock sec-account" data-security-reveal>
+    <div className="sec-subblock sec-account">
       <div className="sec-subblock__header">
-        <p className="sec-subblock__eyebrow">Account Protection</p>
-        <h3 className="sec-subblock__title">Protect access to what matters.</h3>
-        <p className="sec-subblock__desc">
+        <TextMotion as="p" variant="eyebrow" className="sec-subblock__eyebrow">
+          Account Protection
+        </TextMotion>
+        <TextMotion as="h3" variant="heading" className="sec-subblock__title">
+          Protect access to what matters.
+        </TextMotion>
+        <TextMotion
+          as="p"
+          variant="paragraph"
+          delay={0.1}
+          className="sec-subblock__desc"
+        >
           Planned account safeguards focus on practical everyday awareness—clear
           session summaries, device review, readable sign-in activity, and
           layered credential protection without overwhelming users.
-        </p>
+        </TextMotion>
       </div>
 
-      <div className="sec-account-console">
+      <div className="sec-account-console" data-security-reveal>
         <div
           className="sec-account-console__nav"
           role="tablist"

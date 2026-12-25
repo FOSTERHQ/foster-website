@@ -25,10 +25,7 @@ export function ContactCta() {
       aria-labelledby="contact-cta-heading"
     >
       <Container>
-        <div
-          className="contact-cta__banner surface-obsidian"
-          data-contact-reveal
-        >
+        <div className="contact-cta__banner surface-obsidian">
           <div className="contact-cta__content">
             <SectionHeading
               id="contact-cta-heading"
@@ -38,7 +35,7 @@ export function ContactCta() {
               inverse
             />
 
-            <div className="contact-cta__actions">
+            <div className="contact-cta__actions" data-contact-reveal>
               <Button
                 to={siteConfig.routes.products}
                 variant="light"
@@ -58,7 +55,7 @@ export function ContactCta() {
             </div>
           </div>
 
-          <div className="contact-cta__mark">
+          <div className="contact-cta__mark" data-contact-reveal>
             <Logo
               variant="stacked-light"
               size="md"

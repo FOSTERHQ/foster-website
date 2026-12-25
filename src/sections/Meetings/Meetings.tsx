@@ -64,14 +64,14 @@ export function Meetings() {
       aria-labelledby="meetings-heading"
     >
       <Container className="meetings-section__inner">
-        <div className="meetings-header" data-meetings-reveal>
+        <div className="meetings-header">
           <SectionHeading
             id="meetings-heading"
             eyebrow={`03 · ${pillar.eyebrow}`}
             title={pillar.title}
             description={pillar.summary}
           />
-          <div className="meetings-header__action">
+          <div className="meetings-header__action" data-meetings-reveal>
             <Button
               to={siteConfig.routes.products}
               variant="outline"

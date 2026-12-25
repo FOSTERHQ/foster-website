@@ -17,6 +17,7 @@ import { prefersReducedMotion } from '../../animations/animationUtils';
 import { gsap } from '../../animations/gsapConfig';
 import { Container } from '../../components/Container/Container';
 import { SectionHeading } from '../../components/SectionHeading/SectionHeading';
+import { TextMotion } from '../../components/TextMotion/TextMotion';
 import {
   ecosystemAreas,
   ecosystemContextPillars,
@@ -267,21 +268,12 @@ export function ProductEcosystem() {
       });
 
       introTl
-        .from('[data-eco-reveal="heading"]', {
+        .from('[data-eco-reveal="pillar"]', {
           opacity: 0,
-          y: 16,
-          duration: 0.48,
+          y: 12,
+          duration: 0.42,
+          stagger: 0.07,
         })
-        .from(
-          '[data-eco-reveal="pillar"]',
-          {
-            opacity: 0,
-            y: 12,
-            duration: 0.42,
-            stagger: 0.07,
-          },
-          '-=0.28',
-        )
         .from(
           '[data-eco-reveal="flow"]',
           {
@@ -401,7 +393,7 @@ export function ProductEcosystem() {
     >
       <Container className="product-ecosystem-section__inner">
         <div className="ecosystem-intro">
-          <div className="ecosystem-intro__lead" data-eco-reveal="heading">
+          <div className="ecosystem-intro__lead">
             <SectionHeading
               id="ecosystem-heading"
               eyebrow={productEcosystemOverview.eyebrow}
@@ -490,8 +482,22 @@ export function ProductEcosystem() {
                 </div>
 
                 <div className="ecosystem-card__body">
-                  <h3 className="ecosystem-card__title">{area.headline}</h3>
-                  <p className="ecosystem-card__summary">{area.summary}</p>
+                  <TextMotion
+                    as="h3"
+                    variant="heading"
+                    delay={0.08}
+                    className="ecosystem-card__title"
+                  >
+                    {area.headline}
+                  </TextMotion>
+                  <TextMotion
+                    as="p"
+                    variant="paragraph"
+                    delay={0.14}
+                    className="ecosystem-card__summary"
+                  >
+                    {area.summary}
+                  </TextMotion>
                 </div>
 
                 <ul className="ecosystem-card__capabilities">

@@ -1,0 +1,26 @@
+/* ==========================================================================
+   FOSTER TextMotion — Scroll-Triggered Character Focus & Word Flow
+   ========================================================================== */
+
+.tm-root {
+  transform-style: flat;
+}
+
+.tm-word {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.tm-token {
+  display: inline-block;
+  transform-origin: 50% 50%;
+  will-change: transform, opacity, filter;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tm-word,
+  .tm-token {
+    display: inline;
+    will-change: auto;
+  }
+}

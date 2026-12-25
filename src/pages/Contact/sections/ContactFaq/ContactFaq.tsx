@@ -28,7 +28,7 @@ export function ContactFaq() {
     >
       <Container className="contact-section__inner">
         <div className="contact-faq__grid">
-          <div className="contact-faq__header" data-contact-reveal>
+          <div className="contact-faq__header">
             <SectionHeading
               id="contact-faq-heading"
               eyebrow="Common Questions"

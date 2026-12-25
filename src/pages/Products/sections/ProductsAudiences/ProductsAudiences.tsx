@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { animateStaggeredReveal } from '../../../../animations/animationUtils';
 import { Container } from '../../../../components/Container/Container';
 import { SectionHeading } from '../../../../components/SectionHeading/SectionHeading';
+import { TextMotion } from '../../../../components/TextMotion/TextMotion';
 import { audienceProfiles } from '../../productsPageData';
 import './ProductsAudiences.css';
 
@@ -21,7 +22,7 @@ export function ProductsAudiences() {
       aria-labelledby="products-audiences-heading"
     >
       <Container className="products-section__inner">
-        <div className="products-section__header" data-products-reveal>
+        <div className="products-section__header">
           <SectionHeading
             id="products-audiences-heading"
             eyebrow="Built for Every Scale"
@@ -43,9 +44,30 @@ export function ProductsAudiences() {
                   {profile.primaryNeed}
                 </span>
               </div>
-              <h3 className="audience-card__name">{profile.audience}</h3>
-              <p className="audience-card__headline">{profile.headline}</p>
-              <p className="audience-card__desc">{profile.description}</p>
+              <TextMotion
+                as="h3"
+                variant="heading"
+                delay={0.04}
+                className="audience-card__name"
+              >
+                {profile.audience}
+              </TextMotion>
+              <TextMotion
+                as="p"
+                variant="paragraph"
+                delay={0.08}
+                className="audience-card__headline"
+              >
+                {profile.headline}
+              </TextMotion>
+              <TextMotion
+                as="p"
+                variant="paragraph"
+                delay={0.12}
+                className="audience-card__desc"
+              >
+                {profile.description}
+              </TextMotion>
             </article>
           ))}
         </div>

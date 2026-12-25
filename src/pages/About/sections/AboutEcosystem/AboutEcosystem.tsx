@@ -5,6 +5,7 @@ import { animateStaggeredReveal } from '../../../../animations/animationUtils';
 import { Button } from '../../../../components/Button/Button';
 import { Container } from '../../../../components/Container/Container';
 import { SectionHeading } from '../../../../components/SectionHeading/SectionHeading';
+import { TextMotion } from '../../../../components/TextMotion/TextMotion';
 import { siteConfig } from '../../../../constants/siteConfig';
 import { aboutEcosystemContributions } from '../../aboutPageData';
 import './AboutEcosystem.css';
@@ -25,14 +26,14 @@ export function AboutEcosystem() {
       aria-labelledby="about-ecosystem-heading"
     >
       <Container className="about-section__inner">
-        <div className="about-ecosystem__top" data-about-reveal>
+        <div className="about-ecosystem__top">
           <SectionHeading
             id="about-ecosystem-heading"
             eyebrow="The FOSTER Ecosystem"
             title="Five connected pillars in development."
             description="Each planned module reinforces the others—bringing daily communication and structured work closer together inside one environment."
           />
-          <div className="about-ecosystem__action">
+          <div className="about-ecosystem__action" data-about-reveal>
             <Button
               to={siteConfig.routes.products}
               variant="outline"
@@ -55,12 +56,26 @@ export function AboutEcosystem() {
               <span className="about-ecosystem-row__index">{item.index}</span>
               <div className="about-ecosystem-row__main">
                 <div className="about-ecosystem-row__title-row">
-                  <h3 className="about-ecosystem-row__name">{item.name}</h3>
+                  <TextMotion
+                    as="h3"
+                    variant="heading"
+                    delay={0.04}
+                    className="about-ecosystem-row__name"
+                  >
+                    {item.name}
+                  </TextMotion>
                   <span className="about-ecosystem-row__badge">
                     Planned capability
                   </span>
                 </div>
-                <p className="about-ecosystem-row__desc">{item.contribution}</p>
+                <TextMotion
+                  as="p"
+                  variant="paragraph"
+                  delay={0.1}
+                  className="about-ecosystem-row__desc"
+                >
+                  {item.contribution}
+                </TextMotion>
               </div>
               <Link to={item.homeHash} className="about-ecosystem-row__link">
                 <span>View showcase</span>

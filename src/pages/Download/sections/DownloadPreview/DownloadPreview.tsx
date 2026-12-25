@@ -50,14 +50,17 @@ export function DownloadPreview() {
       aria-labelledby="download-preview-heading"
     >
       <Container className="download-section__inner">
-        <div className="download-preview__top" data-download-reveal="header">
+        <div className="download-preview__top">
           <SectionHeading
             id="download-preview-heading"
             eyebrow="Desktop Experience Preview"
             title="Inside the planned FOSTER environment."
             description="Inspect the six areas planned for the unified desktop workspace. Everything shown below is a conceptual architecture preview—not a functioning desktop application."
           />
-          <span className="download-conceptual-pill">
+          <span
+            className="download-conceptual-pill"
+            data-download-reveal="header"
+          >
             Conceptual preview · Interface in development
           </span>
         </div>

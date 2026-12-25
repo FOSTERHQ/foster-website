@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { Container } from '../../../../components/Container/Container';
 import { SectionHeading } from '../../../../components/SectionHeading/SectionHeading';
+import { TextMotion } from '../../../../components/TextMotion/TextMotion';
 import { initDownloadSectionEffects } from '../../downloadEffects';
 import { desktopBenefits } from '../../downloadPageData';
 import './DownloadBenefits.css';
@@ -22,10 +23,7 @@ export function DownloadBenefits() {
     >
       <Container className="download-section__inner">
         <div className="download-benefits__grid">
-          <div
-            className="download-benefits__header"
-            data-download-reveal="header"
-          >
+          <div className="download-benefits__header">
             <SectionHeading
               id="download-benefits-heading"
               eyebrow="Why Desktop?"
@@ -45,12 +43,22 @@ export function DownloadBenefits() {
                   {benefit.index}
                 </span>
                 <div className="download-benefit-row__body">
-                  <h3 className="download-benefit-row__title">
+                  <TextMotion
+                    as="h3"
+                    variant="heading"
+                    delay={0.04}
+                    className="download-benefit-row__title"
+                  >
                     {benefit.title}
-                  </h3>
-                  <p className="download-benefit-row__desc">
+                  </TextMotion>
+                  <TextMotion
+                    as="p"
+                    variant="paragraph"
+                    delay={0.1}
+                    className="download-benefit-row__desc"
+                  >
                     {benefit.description}
-                  </p>
+                  </TextMotion>
                 </div>
               </li>
             ))}

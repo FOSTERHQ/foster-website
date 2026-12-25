@@ -1,4 +1,5 @@
 import { ArrowRight, FileText, Hash } from 'lucide-react';
+import { TextMotion } from '../../../components/TextMotion/TextMotion';
 import {
   collaborationActivityFeed,
   connectedContextChain,
@@ -6,22 +7,34 @@ import {
 
 export function CollaborationActivity() {
   return (
-    <div className="collab-subblock collab-context" data-collab-reveal>
+    <div className="collab-subblock collab-context">
       <div className="collab-subblock__header">
-        <p className="collab-subblock__eyebrow">Shared Collaboration Context</p>
-        <h3 className="collab-subblock__title">
+        <TextMotion
+          as="p"
+          variant="eyebrow"
+          className="collab-subblock__eyebrow"
+        >
+          Shared Collaboration Context
+        </TextMotion>
+        <TextMotion as="h3" variant="heading" className="collab-subblock__title">
           Keep people and work connected.
-        </h3>
-        <p className="collab-subblock__desc">
+        </TextMotion>
+        <TextMotion
+          as="p"
+          variant="paragraph"
+          delay={0.1}
+          className="collab-subblock__desc"
+        >
           Instead of scattering decisions across chat apps, folders, and
           separate trackers, FOSTER preserves the link between people,
           workspaces, teams, projects, and discussions.
-        </p>
+        </TextMotion>
       </div>
 
       <ol
         className="collab-chain"
         aria-label="How FOSTER connects people and work"
+        data-collab-reveal
       >
         {connectedContextChain.map((node, index) => (
           <li key={node.category} className="collab-chain__node">

@@ -46,7 +46,7 @@ export function AboutHero() {
 
       <Container className="about-hero__inner">
         <div className="about-hero__grid">
-          <div className="about-hero__content" data-about-hero>
+          <div className="about-hero__content">
             <SectionHeading
               id="about-hero-heading"
               eyebrow={aboutHeroData.eyebrow}
@@ -56,7 +56,7 @@ export function AboutHero() {
               description={aboutHeroData.description}
             />
 
-            <div className="about-hero__actions">
+            <div className="about-hero__actions" data-about-hero>
               <Button
                 to={siteConfig.routes.products}
                 variant="primary"

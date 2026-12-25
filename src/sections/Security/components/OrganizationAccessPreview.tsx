@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Building2, Users } from 'lucide-react';
 import { animatePanelFade } from '../../../animations/animationUtils';
+import { TextMotion } from '../../../components/TextMotion/TextMotion';
 import { handleTabListKeyDown } from '../../../hooks/useTabNavigation';
 import {
   organizationMembersPreview,
@@ -53,28 +54,37 @@ export function OrganizationAccessPreview() {
   };
 
   return (
-    <div className="sec-subblock sec-org" data-security-reveal>
+    <div className="sec-subblock sec-org">
       <div className="sec-subblock__split-head">
         <div className="sec-subblock__header">
-          <p className="sec-subblock__eyebrow">
+          <TextMotion
+            as="p"
+            variant="eyebrow"
+            className="sec-subblock__eyebrow"
+          >
             Organization &amp; Access Control
-          </p>
-          <h3 className="sec-subblock__title">
+          </TextMotion>
+          <TextMotion as="h3" variant="heading" className="sec-subblock__title">
             Control that scales with your organization.
-          </h3>
-          <p className="sec-subblock__desc">
+          </TextMotion>
+          <TextMotion
+            as="p"
+            variant="paragraph"
+            delay={0.1}
+            className="sec-subblock__desc"
+          >
             Future FOSTER organization workspaces distinguish clearly between
             organization-wide stewardship and day-to-day team access—so growing
             companies keep governance predictable without slowing teams down.
-          </p>
+          </TextMotion>
         </div>
 
-        <span className="sec-pill sec-pill--subtle">
+        <span className="sec-pill sec-pill--subtle" data-security-reveal>
           Illustrative role model · Northstar Studio
         </span>
       </div>
 
-      <div className="sec-org__shell">
+      <div className="sec-org__shell" data-security-reveal>
         <div className="sec-org__roles-bar">
           <span className="sec-org__roles-label">Select illustrative role</span>
           <div

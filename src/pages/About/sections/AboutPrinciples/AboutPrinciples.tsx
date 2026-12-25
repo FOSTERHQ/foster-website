@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { animateStaggeredReveal } from '../../../../animations/animationUtils';
 import { Container } from '../../../../components/Container/Container';
 import { SectionHeading } from '../../../../components/SectionHeading/SectionHeading';
+import { TextMotion } from '../../../../components/TextMotion/TextMotion';
 import { aboutPrinciplesList } from '../../aboutPageData';
 import './AboutPrinciples.css';
 
@@ -22,7 +23,7 @@ export function AboutPrinciples() {
     >
       <Container className="about-section__inner">
         <div className="about-principles__grid">
-          <div className="about-principles__header" data-about-reveal>
+          <div className="about-principles__header">
             <SectionHeading
               id="about-principles-heading"
               eyebrow="Our Principles"
@@ -36,10 +37,22 @@ export function AboutPrinciples() {
               <li key={item.index} className="about-principle-row">
                 <span className="about-principle-row__index">{item.index}</span>
                 <div className="about-principle-row__body">
-                  <h3 className="about-principle-row__title">{item.title}</h3>
-                  <p className="about-principle-row__desc">
+                  <TextMotion
+                    as="h3"
+                    variant="heading"
+                    delay={0.04}
+                    className="about-principle-row__title"
+                  >
+                    {item.title}
+                  </TextMotion>
+                  <TextMotion
+                    as="p"
+                    variant="paragraph"
+                    delay={0.1}
+                    className="about-principle-row__desc"
+                  >
                     {item.description}
-                  </p>
+                  </TextMotion>
                 </div>
               </li>
             ))}

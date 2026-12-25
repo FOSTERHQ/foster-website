@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { Check, Hash, Users } from 'lucide-react';
 import { animatePanelFade } from '../../../animations/animationUtils';
+import { TextMotion } from '../../../components/TextMotion/TextMotion';
 import { handleTabListKeyDown } from '../../../hooks/useTabNavigation';
 import { productivityProjects } from '../productivityData';
 import type { StudioProductivityProjectId } from '../productivityData';
@@ -33,22 +34,32 @@ export function ProjectProgress({
   }, [selectedProjectId]);
 
   return (
-    <div className="prod-subblock prod-projects" data-prod-reveal>
+    <div className="prod-subblock prod-projects">
       <div className="prod-subblock__split-head">
         <div className="prod-subblock__header">
-          <p className="prod-subblock__eyebrow">Project Overview</p>
-          <h3 className="prod-subblock__title">See the bigger picture.</h3>
-          <p className="prod-subblock__desc">
+          <TextMotion as="p" variant="eyebrow" className="prod-subblock__eyebrow">
+            Project Overview
+          </TextMotion>
+          <TextMotion as="h3" variant="heading" className="prod-subblock__title">
+            See the bigger picture.
+          </TextMotion>
+          <TextMotion
+            as="p"
+            variant="paragraph"
+            delay={0.1}
+            className="prod-subblock__desc"
+          >
             Track milestones, responsible teams, participants, and recent
             activity in one structured view—giving everyone shared visibility
             into how initiatives move forward.
-          </p>
+          </TextMotion>
         </div>
 
         <div
           className="prod-project-tabs"
           role="tablist"
           aria-label="Project progress previews"
+          data-prod-reveal
         >
           {productivityProjects.map((project, index) => {
             const isSelected = project.id === selectedProjectId;

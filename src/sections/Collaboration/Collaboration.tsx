@@ -4,6 +4,7 @@ import { animateStaggeredReveal } from '../../animations/animationUtils';
 import { Button } from '../../components/Button/Button';
 import { Container } from '../../components/Container/Container';
 import { SectionHeading } from '../../components/SectionHeading/SectionHeading';
+import { TextMotion } from '../../components/TextMotion/TextMotion';
 import { siteConfig } from '../../constants/siteConfig';
 import { collaborationIntro } from './collaborationData';
 import type { StudioProjectId, StudioTeamId } from './collaborationData';
@@ -34,7 +35,7 @@ export function Collaboration() {
       aria-labelledby="collaboration-heading"
     >
       <Container className="collaboration-section__inner">
-        <header className="collaboration-intro" data-collab-reveal>
+        <header className="collaboration-intro">
           <div className="collaboration-intro__heading">
             <SectionHeading
               id="collaboration-heading"
@@ -45,19 +46,26 @@ export function Collaboration() {
           </div>
 
           <div className="collaboration-intro__aside">
-            <p className="collaboration-intro__note">
+            <TextMotion
+              as="p"
+              variant="paragraph"
+              delay={0.14}
+              className="collaboration-intro__note"
+            >
               Designed for individuals, startups, and multi-team organizations
               building together in one connected desktop environment.
-            </p>
-            <Button
-              to={siteConfig.routes.products}
-              variant="outline"
-              size="md"
-              icon={<ArrowRight size={16} strokeWidth={1.75} />}
-              iconPosition="right"
-            >
-              Explore FOSTER Workspaces
-            </Button>
+            </TextMotion>
+            <div data-collab-reveal>
+              <Button
+                to={siteConfig.routes.products}
+                variant="outline"
+                size="md"
+                icon={<ArrowRight size={16} strokeWidth={1.75} />}
+                iconPosition="right"
+              >
+                Explore FOSTER Workspaces
+              </Button>
+            </div>
           </div>
         </header>
 

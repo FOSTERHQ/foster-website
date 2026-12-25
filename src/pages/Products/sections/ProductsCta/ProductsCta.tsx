@@ -25,10 +25,7 @@ export function ProductsCta() {
       aria-labelledby="products-cta-heading"
     >
       <Container>
-        <div
-          className="products-cta__banner surface-obsidian"
-          data-products-reveal
-        >
+        <div className="products-cta__banner surface-obsidian">
           <div className="products-cta__content">
             <SectionHeading
               id="products-cta-heading"
@@ -38,7 +35,7 @@ export function ProductsCta() {
               inverse
             />
 
-            <div className="products-cta__actions">
+            <div className="products-cta__actions" data-products-reveal>
               <Button
                 to={siteConfig.routes.contact}
                 variant="light"
@@ -58,7 +55,7 @@ export function ProductsCta() {
             </div>
           </div>
 
-          <div className="products-cta__aside">
+          <div className="products-cta__aside" data-products-reveal>
             <Logo variant="tagline-light" size="md" alt="" loading="lazy" />
             <p className="products-cta__availability">
               <Monitor size={15} strokeWidth={1.75} aria-hidden="true" />

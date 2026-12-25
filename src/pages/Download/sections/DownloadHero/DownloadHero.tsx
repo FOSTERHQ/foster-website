@@ -7,6 +7,7 @@ import { Container } from '../../../../components/Container/Container';
 import { DotGridBackground } from '../../../../components/DotGridBackground/DotGridBackground';
 import { Logo } from '../../../../components/Logo/Logo';
 import { SectionHeading } from '../../../../components/SectionHeading/SectionHeading';
+import { TextMotion } from '../../../../components/TextMotion/TextMotion';
 import { TiltCard } from '../../../../components/TiltCard/TiltCard';
 import { siteConfig } from '../../../../constants/siteConfig';
 import { initDownloadSectionEffects } from '../../downloadEffects';
@@ -67,8 +68,8 @@ export function DownloadHero() {
 
       <Container className="download-hero__inner">
         <div className="download-hero__grid">
-          <div className="download-hero__content" data-download-hero>
-            <div className="download-hero__status-pill">
+          <div className="download-hero__content">
+            <div className="download-hero__status-pill" data-download-hero>
               <Monitor size={14} strokeWidth={1.75} aria-hidden="true" />
               <span>Windows — Coming soon</span>
             </div>
@@ -82,11 +83,17 @@ export function DownloadHero() {
               description={downloadHeroData.description}
             />
 
-            <p className="download-hero__notice">
+            <TextMotion
+              as="p"
+              variant="paragraph"
+              trigger="mount"
+              delay={0.18}
+              className="download-hero__notice"
+            >
               {downloadHeroData.statusNotice}
-            </p>
+            </TextMotion>
 
-            <div className="download-hero__actions">
+            <div className="download-hero__actions" data-download-hero>
               <Button
                 type="button"
                 variant="primary"

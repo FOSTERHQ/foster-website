@@ -8,6 +8,7 @@ import {
   PenTool,
 } from 'lucide-react';
 import { animatePanelFade } from '../../../animations/animationUtils';
+import { TextMotion } from '../../../components/TextMotion/TextMotion';
 import { handleTabListKeyDown } from '../../../hooks/useTabNavigation';
 import { fileFolders, sharedFiles } from '../productivityData';
 import type { FileFolderId, FileKind } from '../productivityData';
@@ -65,20 +66,27 @@ export function FileExplorerPreview() {
   const ActiveFileIcon = FILE_ICONS[activeFile.kind];
 
   return (
-    <div className="prod-subblock prod-files" data-prod-reveal>
+    <div className="prod-subblock prod-files">
       <div className="prod-subblock__header">
-        <p className="prod-subblock__eyebrow">File Sharing &amp; Organization</p>
-        <h3 className="prod-subblock__title">
+        <TextMotion as="p" variant="eyebrow" className="prod-subblock__eyebrow">
+          File Sharing &amp; Organization
+        </TextMotion>
+        <TextMotion as="h3" variant="heading" className="prod-subblock__title">
           Keep important work within reach.
-        </h3>
-        <p className="prod-subblock__desc">
+        </TextMotion>
+        <TextMotion
+          as="p"
+          variant="paragraph"
+          delay={0.1}
+          className="prod-subblock__desc"
+        >
           Group design files, brand specifications, briefs, and presentations
           directly around projects so teammates always open the latest document
           in context.
-        </p>
+        </TextMotion>
       </div>
 
-      <div className="prod-files__shell">
+      <div className="prod-files__shell" data-prod-reveal>
         <aside className="prod-folders" aria-label="Workspace folders">
           <p className="prod-folders__heading">Workspace Folders</p>
           <div

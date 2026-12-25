@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { animateStaggeredReveal } from '../../../../animations/animationUtils';
 import { Container } from '../../../../components/Container/Container';
 import { SectionHeading } from '../../../../components/SectionHeading/SectionHeading';
+import { TextMotion } from '../../../../components/TextMotion/TextMotion';
 import { aboutStoryData } from '../../aboutPageData';
 import './AboutStory.css';
 
@@ -22,7 +23,7 @@ export function AboutStory() {
     >
       <Container className="about-section__inner">
         <div className="about-story__grid">
-          <div className="about-story__header" data-about-reveal>
+          <div className="about-story__header">
             <SectionHeading
               id="about-story-heading"
               eyebrow={aboutStoryData.eyebrow}
@@ -30,13 +31,20 @@ export function AboutStory() {
             />
           </div>
 
-          <div className="about-story__narrative" data-about-reveal>
-            <p className="about-story__lead">{aboutStoryData.leadParagraph}</p>
-            <p className="about-story__body">
+          <div className="about-story__narrative">
+            <TextMotion as="p" variant="paragraph" className="about-story__lead">
+              {aboutStoryData.leadParagraph}
+            </TextMotion>
+            <TextMotion
+              as="p"
+              variant="paragraph"
+              delay={0.12}
+              className="about-story__body"
+            >
               {aboutStoryData.supportingParagraph}
-            </p>
+            </TextMotion>
 
-            <div className="about-story__contrasts">
+            <div className="about-story__contrasts" data-about-reveal>
               {aboutStoryData.contrasts.map((item) => (
                 <div key={item.label} className="about-contrast-card">
                   <span className="about-contrast-card__label">

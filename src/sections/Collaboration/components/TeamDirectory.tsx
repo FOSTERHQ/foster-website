@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { Building2, FolderKanban, Hash, Users } from 'lucide-react';
 import { animatePanelFade } from '../../../animations/animationUtils';
+import { TextMotion } from '../../../components/TextMotion/TextMotion';
 import { handleTabListKeyDown } from '../../../hooks/useTabNavigation';
 import { studioTeams, studioWorkspace } from '../collaborationData';
 import type { StudioTeamId } from '../collaborationData';
@@ -31,20 +32,31 @@ export function TeamDirectory({
   }, [selectedTeamId]);
 
   return (
-    <div className="collab-subblock collab-teams" data-collab-reveal>
+    <div className="collab-subblock collab-teams">
       <div className="collab-subblock__header">
-        <p className="collab-subblock__eyebrow">Teams &amp; Departments</p>
-        <h3 className="collab-subblock__title">
+        <TextMotion
+          as="p"
+          variant="eyebrow"
+          className="collab-subblock__eyebrow"
+        >
+          Teams &amp; Departments
+        </TextMotion>
+        <TextMotion as="h3" variant="heading" className="collab-subblock__title">
           Every team has a place to work.
-        </h3>
-        <p className="collab-subblock__desc">
+        </TextMotion>
+        <TextMotion
+          as="p"
+          variant="paragraph"
+          delay={0.1}
+          className="collab-subblock__desc"
+        >
           Organize departments and working teams inside one coherent structure
           so shared context, discussions, and active projects stay connected
           across the wider organization.
-        </p>
+        </TextMotion>
       </div>
 
-      <div className="collab-teams__layout">
+      <div className="collab-teams__layout" data-collab-reveal>
         <div className="collab-teams__selector-col">
           <div className="collab-org-root">
             <Building2 size={15} strokeWidth={1.75} aria-hidden="true" />

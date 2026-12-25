@@ -3,6 +3,7 @@ import { ArrowUpRight, Monitor } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Container } from '../../../../components/Container/Container';
 import { SectionHeading } from '../../../../components/SectionHeading/SectionHeading';
+import { TextMotion } from '../../../../components/TextMotion/TextMotion';
 import { siteConfig } from '../../../../constants/siteConfig';
 import { initDownloadSectionEffects } from '../../downloadEffects';
 import { platformAvailabilityList } from '../../downloadPageData';
@@ -25,10 +26,7 @@ export function DownloadPlatforms() {
       aria-labelledby="download-platforms-heading"
     >
       <Container className="download-section__inner">
-        <div
-          className="download-section__header"
-          data-download-reveal="header"
-        >
+        <div className="download-section__header">
           <SectionHeading
             id="download-platforms-heading"
             eyebrow="Platform Availability"
@@ -60,10 +58,31 @@ export function DownloadPlatforms() {
                 </span>
               </div>
 
-              <h3 className="platform-card__name">{platform.name}</h3>
+              <TextMotion
+                as="h3"
+                variant="heading"
+                delay={0.04}
+                className="platform-card__name"
+              >
+                {platform.name}
+              </TextMotion>
               <p className="platform-card__priority">{platform.priorityLabel}</p>
-              <p className="platform-card__summary">{platform.summary}</p>
-              <p className="platform-card__detail">{platform.statusDetail}</p>
+              <TextMotion
+                as="p"
+                variant="paragraph"
+                delay={0.08}
+                className="platform-card__summary"
+              >
+                {platform.summary}
+              </TextMotion>
+              <TextMotion
+                as="p"
+                variant="paragraph"
+                delay={0.12}
+                className="platform-card__detail"
+              >
+                {platform.statusDetail}
+              </TextMotion>
 
               {platform.isPrimaryTarget ? (
                 <div className="platform-card__action">

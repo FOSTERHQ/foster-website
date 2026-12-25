@@ -1,4 +1,6 @@
 import type { ReactNode } from 'react';
+import { TextMotion } from '../TextMotion/TextMotion';
+import type { TextMotionTrigger } from '../TextMotion/TextMotion';
 import './SectionHeading.css';
 
 export type SectionHeadingAlign = 'left' | 'center' | 'right';
@@ -12,6 +14,8 @@ export interface SectionHeadingProps {
   headingAs?: SectionHeadingTag;
   titleSize?: 'default' | 'display';
   inverse?: boolean;
+  /** Optional explicit text motion trigger; hero H1 sections mount immediately while below-fold headings trigger on scroll */
+  motionTrigger?: TextMotionTrigger;
   id?: string;
   className?: string;
 }
@@ -24,9 +28,14 @@ export function SectionHeading({
   headingAs: HeadingTag = 'h2',
   titleSize = 'default',
   inverse = false,
+  motionTrigger,
   id,
   className = '',
 }: SectionHeadingProps) {
+  const resolvedTrigger: TextMotionTrigger =
+    motionTrigger ?? (HeadingTag === 'h1' ? 'mount' : 'inView');
+  const shouldReplay = resolvedTrigger !== 'mount';
+
   const classes = [
     'section-heading',
     `section-heading--${align}`,
@@ -45,12 +54,39 @@ export function SectionHeading({
 
   return (
     <div className={classes}>
-      {eyebrow ? <p className="section-heading__eyebrow">{eyebrow}</p> : null}
-      <HeadingTag id={id} className={titleClasses}>
+      {eyebrow ? (
+        <TextMotion
+          as="p"
+          variant="eyebrow"
+          trigger={resolvedTrigger}
+          replay={shouldReplay}
+          className="section-heading__eyebrow"
+        >
+          {eyebrow}
+        </TextMotion>
+      ) : null}
+      <TextMotion
+        as={HeadingTag}
+        id={id}
+        variant="heading"
+        trigger={resolvedTrigger}
+        delay={resolvedTrigger === 'mount' ? 0.04 : 0.05}
+        replay={shouldReplay}
+        className={titleClasses}
+      >
         {title}
-      </HeadingTag>
+      </TextMotion>
       {description ? (
-        <p className="section-heading__description">{description}</p>
+        <TextMotion
+          as="p"
+          variant="paragraph"
+          trigger={resolvedTrigger}
+          delay={resolvedTrigger === 'mount' ? 0.14 : 0.12}
+          replay={shouldReplay}
+          className="section-heading__description"
+        >
+          {description}
+        </TextMotion>
       ) : null}
     </div>
   );
