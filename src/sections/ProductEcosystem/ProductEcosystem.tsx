@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import type { MouseEvent } from 'react';
 import {
   ArrowRight,
@@ -248,7 +248,7 @@ export function ProductEcosystem() {
   const sectionRef = useRef<HTMLElement>(null);
 
   /* Staggered scroll reveal for intro, pillars, workflow bar, and individual cards */
-  useEffect(() => {
+  useLayoutEffect(() => {
     const root = sectionRef.current;
     if (!root || prefersReducedMotion()) {
       return;

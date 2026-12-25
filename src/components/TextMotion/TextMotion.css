@@ -17,6 +17,12 @@
   will-change: transform, opacity, filter;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .tm-token {
+    opacity: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .tm-word,
   .tm-token {

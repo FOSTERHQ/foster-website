@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import { Container } from '../../../../components/Container/Container';
 import { SectionHeading } from '../../../../components/SectionHeading/SectionHeading';
 import { TextMotion } from '../../../../components/TextMotion/TextMotion';
@@ -9,7 +9,7 @@ import './DownloadBenefits.css';
 export function DownloadBenefits() {
   const sectionRef = useRef<HTMLElement>(null);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const root = sectionRef.current;
     if (!root) return;
     return initDownloadSectionEffects(root);

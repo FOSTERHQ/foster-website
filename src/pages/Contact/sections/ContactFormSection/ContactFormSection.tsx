@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { AlertCircle, ArrowRight, Info, RotateCcw } from 'lucide-react';
 import { animateStaggeredReveal } from '../../../../animations/animationUtils';
@@ -98,7 +98,7 @@ export function ContactFormSection({
     'idle' | 'backend-unavailable'
   >('idle');
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const root = sectionRef.current;
     if (!root) return;
     return animateStaggeredReveal(root, '[data-contact-reveal]', root);

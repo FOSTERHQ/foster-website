@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { Button } from '../../../../components/Button/Button';
 import { Container } from '../../../../components/Container/Container';
@@ -12,7 +12,7 @@ import './DownloadCta.css';
 export function DownloadCta() {
   const sectionRef = useRef<HTMLElement>(null);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const root = sectionRef.current;
     if (!root) return;
     return initDownloadSectionEffects(root);

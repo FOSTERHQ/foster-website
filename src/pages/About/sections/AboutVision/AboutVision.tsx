@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { animateStaggeredReveal } from '../../../../animations/animationUtils';
@@ -12,7 +12,7 @@ import './AboutVision.css';
 export function AboutVision() {
   const sectionRef = useRef<HTMLElement>(null);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const root = sectionRef.current;
     if (!root) return;
     return animateStaggeredReveal(root, '[data-about-reveal]', root);

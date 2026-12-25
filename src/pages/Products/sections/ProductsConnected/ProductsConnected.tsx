@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import {
@@ -24,7 +24,7 @@ export function ProductsConnected() {
     connectedEcosystemNodes.find((n) => n.id === activeNodeId) ??
     connectedEcosystemNodes[0];
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const root = sectionRef.current;
     if (!root) return;
     return animateStaggeredReveal(root, '[data-products-reveal]', root);

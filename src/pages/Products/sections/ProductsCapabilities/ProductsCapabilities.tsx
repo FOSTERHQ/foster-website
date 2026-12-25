@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import {
   ArrowRight,
   CheckSquare,
@@ -27,7 +27,7 @@ const CAPABILITY_ICONS: Record<ProductsCapabilityId, typeof MessageSquare> = {
 export function ProductsCapabilities() {
   const sectionRef = useRef<HTMLElement>(null);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const root = sectionRef.current;
     if (!root) return;
     return animateStaggeredReveal(root, '[data-products-reveal]', root);

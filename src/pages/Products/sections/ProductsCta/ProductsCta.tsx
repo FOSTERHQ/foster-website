@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import { ArrowRight, Monitor } from 'lucide-react';
 import { animateStaggeredReveal } from '../../../../animations/animationUtils';
 import { Button } from '../../../../components/Button/Button';
@@ -12,7 +12,7 @@ import './ProductsCta.css';
 export function ProductsCta() {
   const sectionRef = useRef<HTMLElement>(null);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const root = sectionRef.current;
     if (!root) return;
     return animateStaggeredReveal(root, '[data-products-reveal]', root);

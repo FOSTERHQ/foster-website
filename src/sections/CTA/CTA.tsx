@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import { ArrowRight, ArrowUpRight, Monitor } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { animateStaggeredReveal } from '../../animations/animationUtils';
@@ -40,7 +40,7 @@ const PLATFORM_SHORTCUTS = [
 export function CTA() {
   const sectionRef = useRef<HTMLElement>(null);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const root = sectionRef.current;
     if (!root) return;
     return animateStaggeredReveal(root, '[data-cta-reveal]', root);

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { prefersReducedMotion } from '../../../../animations/animationUtils';
 import { gsap } from '../../../../animations/gsapConfig';
@@ -15,8 +15,8 @@ import './AboutHero.css';
 export function AboutHero() {
   const heroRef = useRef<HTMLElement>(null);
 
-  /* Above-the-fold entrance choreography */
-  useEffect(() => {
+  /* Above-the-fold entrance choreography synchronized before first paint */
+  useLayoutEffect(() => {
     const heroEl = heroRef.current;
     if (!heroEl || prefersReducedMotion()) {
       return;

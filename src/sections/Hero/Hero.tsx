@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import type { MouseEvent as ReactMouseEvent } from 'react';
 import {
   ArrowRight,
@@ -42,8 +42,8 @@ export function Hero() {
   const securityLayerRef = useRef<HTMLDivElement>(null);
   const meetingLayerRef = useRef<HTMLDivElement>(null);
 
-  /* Smooth entrance choreography */
-  useEffect(() => {
+  /* Smooth entrance choreography synchronized before first paint */
+  useLayoutEffect(() => {
     const root = sectionRef.current;
     if (!root || prefersReducedMotion()) {
       return;

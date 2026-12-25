@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import { ArrowUpRight, Monitor } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Container } from '../../../../components/Container/Container';
@@ -12,7 +12,7 @@ import './DownloadPlatforms.css';
 export function DownloadPlatforms() {
   const sectionRef = useRef<HTMLElement>(null);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const root = sectionRef.current;
     if (!root) return;
     return initDownloadSectionEffects(root);

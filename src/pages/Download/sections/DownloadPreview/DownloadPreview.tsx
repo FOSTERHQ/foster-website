@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import {
   ArrowUpRight,
   Building2,
@@ -37,7 +37,7 @@ export function DownloadPreview() {
     desktopPreviewAreas[0];
   const ActiveDesktopIcon = DESKTOP_ICONS[activeDesktopArea.id];
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const root = sectionRef.current;
     if (!root) return;
     return initDownloadSectionEffects(root);

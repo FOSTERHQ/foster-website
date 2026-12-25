@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { animateStaggeredReveal } from '../../../../animations/animationUtils';
 import { Container } from '../../../../components/Container/Container';
@@ -10,7 +10,7 @@ export function ContactFaq() {
   const sectionRef = useRef<HTMLElement>(null);
   const [openFaqId, setOpenFaqId] = useState<string | null>(contactFaqs[0].id);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const root = sectionRef.current;
     if (!root) return;
     return animateStaggeredReveal(root, '[data-contact-reveal]', root);

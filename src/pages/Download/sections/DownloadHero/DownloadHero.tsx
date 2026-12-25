@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import { ArrowRight, Monitor } from 'lucide-react';
 import { prefersReducedMotion } from '../../../../animations/animationUtils';
 import { gsap } from '../../../../animations/gsapConfig';
@@ -17,7 +17,7 @@ import './DownloadHero.css';
 export function DownloadHero() {
   const heroRef = useRef<HTMLElement>(null);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const heroEl = heroRef.current;
     if (!heroEl) return;
 

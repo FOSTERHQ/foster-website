@@ -1,4 +1,12 @@
-import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  Fragment,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import type { ReactNode } from 'react';
 import { prefersReducedMotion } from '../../animations/animationUtils';
 import { gsap, ScrollTrigger } from '../../animations/gsapConfig';
@@ -119,7 +127,7 @@ export function TextMotion({
     [plainText, splitMode],
   );
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const el = rootRef.current;
     if (!el || reducedMotion) {
       return;

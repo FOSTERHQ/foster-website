@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   ArrowRight,
   Hash,
@@ -45,7 +45,7 @@ export function Communication() {
     communicationModes[0];
 
   /* Restrained scroll-triggered section entrance */
-  useEffect(() => {
+  useLayoutEffect(() => {
     const root = sectionRef.current;
     if (!root) return;
     return animateStaggeredReveal(root, '[data-comm-reveal]', root);

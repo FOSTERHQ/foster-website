@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { animateStaggeredReveal } from '../../animations/animationUtils';
 import { Button } from '../../components/Button/Button';
@@ -21,7 +21,7 @@ export function Collaboration() {
   const [selectedProjectId, setSelectedProjectId] =
     useState<StudioProjectId>('website-redesign');
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const root = sectionRef.current;
     if (!root) return;
     return animateStaggeredReveal(root, '[data-collab-reveal]', root);

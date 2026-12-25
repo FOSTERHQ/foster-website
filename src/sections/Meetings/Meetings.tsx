@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   ArrowRight,
   Calendar,
@@ -38,7 +38,7 @@ export function Meetings() {
   const activeMode =
     meetingModes.find((mode) => mode.id === activeModeId) ?? meetingModes[0];
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const root = sectionRef.current;
     if (!root) return;
     return animateStaggeredReveal(root, '[data-meetings-reveal]', root);

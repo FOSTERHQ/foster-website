@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { animateStaggeredReveal } from '../../animations/animationUtils';
 import { Button } from '../../components/Button/Button';
@@ -32,7 +32,7 @@ export function Productivity() {
       ),
   );
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const root = sectionRef.current;
     if (!root) return;
     return animateStaggeredReveal(root, '[data-prod-reveal]', root);

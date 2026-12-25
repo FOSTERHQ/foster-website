@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import { prefersReducedMotion } from '../../../../animations/animationUtils';
 import { gsap } from '../../../../animations/gsapConfig';
 import { Container } from '../../../../components/Container/Container';
@@ -12,7 +12,7 @@ import './ContactHero.css';
 export function ContactHero() {
   const heroRef = useRef<HTMLElement>(null);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const heroEl = heroRef.current;
     if (!heroEl || prefersReducedMotion()) {
       return;
