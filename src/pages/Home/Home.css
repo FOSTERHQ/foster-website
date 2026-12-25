@@ -2,3 +2,17 @@
   display: flex;
   flex-direction: column;
 }
+
+.home-page > #ecosystem,
+.home-page > #collaboration,
+.home-page > #meetings,
+.home-page > #productivity,
+.home-page > #security,
+.home-page > #cta {
+  contain: layout paint style;
+}
+
+/* Preserve sticky .communication-showcase while scoping style recalculation */
+.home-page > #communication {
+  contain: style;
+}

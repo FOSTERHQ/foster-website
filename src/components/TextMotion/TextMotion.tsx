@@ -50,6 +50,26 @@ interface ParsedLine {
   }>;
 }
 
+function isConstrainedHardware(): boolean {
+  if (typeof navigator === 'undefined') return false;
+  const nav = navigator as Navigator & {
+    deviceMemory?: number;
+    connection?: { saveData?: boolean };
+  };
+  if (nav.connection?.saveData) return true;
+  if (
+    typeof nav.hardwareConcurrency === 'number' &&
+    nav.hardwareConcurrency > 0 &&
+    nav.hardwareConcurrency <= 4
+  ) {
+    return true;
+  }
+  if (typeof nav.deviceMemory === 'number' && nav.deviceMemory <= 4) {
+    return true;
+  }
+  return false;
+}
+
 function tokenizeText(
   text: string,
   mode: 'character' | 'word' | 'none',
@@ -133,6 +153,9 @@ export function TextMotion({
       return;
     }
 
+    const constrained = isConstrainedHardware();
+    const shouldReplay = replay && !constrained;
+
     const ctx = gsap.context(() => {
       const tokens = el.querySelectorAll<HTMLElement>('[data-tm-token]');
       const targets: gsap.TweenTarget =
@@ -145,44 +168,52 @@ export function TextMotion({
       if (isFocusVariant) {
         /* Framer TextMotion Preset #7 — 'focus': character optical sharpening */
         const charStagger = tokens.length > 40 ? 0.72 / count : 0.02;
+        const blurPx = constrained
+          ? trigger === 'mount'
+            ? 10
+            : 6
+          : trigger === 'mount'
+            ? 16
+            : 11;
         fromVars = {
           opacity: 0,
           scale: 1.15,
-          filter: 'blur(18px)',
+          filter: `blur(${blurPx}px)`,
+          willChange: 'transform, opacity, filter',
         };
         toVars = {
           opacity: 1,
           scale: 1,
           filter: 'blur(0px)',
-          duration: 0.8,
+          duration: trigger === 'mount' ? 0.78 : 0.68,
           delay,
           stagger: charStagger,
           ease: 'power3.out',
           clearProps: 'transform,filter,willChange',
         };
       } else if (variant === 'paragraph') {
-        /* Distinct word-level upward unblur glide for paragraphs */
-        const wordStagger = tokens.length > 22 ? 0.5 / count : 0.023;
+        /* GPU-composited word-level upward glide for paragraphs (zero mid-scroll blur raster overhead) */
+        const wordStagger = tokens.length > 22 ? 0.48 / count : 0.02;
         fromVars = {
           opacity: 0,
-          y: 14,
-          filter: 'blur(5px)',
+          y: 12,
+          willChange: 'transform, opacity',
         };
         toVars = {
           opacity: 1,
           y: 0,
-          filter: 'blur(0px)',
-          duration: 0.54,
+          duration: 0.52,
           delay,
           stagger: wordStagger,
           ease: 'power3.out',
-          clearProps: 'transform,filter,willChange',
+          clearProps: 'transform,willChange',
         };
       } else {
         /* Restrained horizontal slide-in for eyebrows */
         fromVars = {
           opacity: 0,
           x: -10,
+          willChange: 'transform, opacity',
         };
         toVars = {
           opacity: 1,
@@ -190,7 +221,7 @@ export function TextMotion({
           duration: 0.44,
           delay,
           ease: 'power3.out',
-          clearProps: 'transform,opacity,willChange',
+          clearProps: 'transform,willChange',
         };
       }
 
@@ -205,13 +236,13 @@ export function TextMotion({
       ScrollTrigger.create({
         trigger: el,
         start: 'top 98%',
-        once: !replay,
+        once: !shouldReplay,
         invalidateOnRefresh: true,
         onEnter: () => tl.play(),
         onEnterBack: () => tl.play(),
       });
 
-      if (replay) {
+      if (shouldReplay) {
         ScrollTrigger.create({
           trigger: el,
           start: 'top bottom',

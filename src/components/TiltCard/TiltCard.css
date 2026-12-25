@@ -21,10 +21,13 @@
   border-radius: var(--radius-xl);
   transform-style: preserve-3d;
   transform-origin: center center;
-  will-change: transform;
   transition:
     border-color var(--transition-fast),
     box-shadow var(--duration-base) var(--ease-standard);
+}
+
+.tilt-card__stage:hover .tilt-card {
+  will-change: transform;
 }
 
 .tilt-card--tone-obsidian {

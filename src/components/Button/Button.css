@@ -26,7 +26,6 @@
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
   transform: translate3d(0, 0, 0) scale(1);
-  will-change: transform;
   transition:
     background-color var(--duration-base) var(--ease-standard),
     color var(--duration-base) var(--ease-standard),
@@ -34,6 +33,11 @@
     box-shadow var(--duration-base) var(--ease-emphasized),
     transform 240ms var(--ease-emphasized),
     opacity var(--transition-fast);
+}
+
+.foster-button:hover,
+.foster-button:focus-visible {
+  will-change: transform;
 }
 
 /* Cursor-reactive monochrome specular sheen */

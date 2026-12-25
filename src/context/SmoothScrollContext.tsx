@@ -60,8 +60,8 @@ export function SmoothScrollProvider({ children }: SmoothScrollProviderProps) {
     }
 
     const lenis = new Lenis({
-      lerp: 0.09,
-      wheelMultiplier: 0.95,
+      lerp: 0.115,
+      wheelMultiplier: 1,
       smoothWheel: true,
       syncTouch: false,
       anchors: false,

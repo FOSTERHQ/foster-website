@@ -172,16 +172,27 @@ export function DotGridBackground({
     let dpr = 1;
     let dots: OrbitDot[] = [];
     let spacingSnap = cfgRef.current.dotSpacing;
+    let cachedColorKey = '';
+    let cachedRgb: RgbColor = { r: 9, g: 9, b: 9 };
 
-    /* Smoothed pointer state retained through leave decay */
+    /* Smoothed pointer state retained through leave decay; loop sleeps when idle */
     const mouse = { x: -9999, y: -9999 };
     let hovering = false;
+    let isAnimating = false;
     let leaveTs = 0;
     let prevTs = 0;
     let rafId = 0;
     let globalAngle = 0;
     let isVisible = true;
     let isTabVisible = !document.hidden;
+
+    const getCachedRgb = (colorToken: string): RgbColor => {
+      if (cachedColorKey !== colorToken) {
+        cachedColorKey = colorToken;
+        cachedRgb = parseColor(colorToken, canvas);
+      }
+      return cachedRgb;
+    };
 
     const buildDots = () => {
       const sp = Math.max(8, cfgRef.current.dotSpacing);
@@ -210,7 +221,7 @@ export function DotGridBackground({
       if (spacingSnap !== cfg.dotSpacing) buildDots();
 
       ctx.clearRect(0, 0, width, height);
-      const rgb = parseColor(cfg.dotColor, canvas);
+      const rgb = getCachedRgb(cfg.dotColor);
       const r = cfg.dotSize / 2;
 
       ctx.fillStyle = `rgba(${rgb.r},${rgb.g},${rgb.b},${cfg.restAlpha})`;
@@ -227,19 +238,36 @@ export function DotGridBackground({
       const rect = container.getBoundingClientRect();
       width = Math.max(0, rect.width);
       height = Math.max(0, rect.height);
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       buildDots();
-      if (motionQuery.matches) {
+      if (motionQuery.matches || !isAnimating) {
         drawStatic();
       }
     };
 
     const loop = (ts: number) => {
-      if (motionQuery.matches || !isVisible || !isTabVisible) {
+      if (motionQuery.matches || !isVisible || !isTabVisible || !isAnimating) {
         rafId = 0;
+        return;
+      }
+
+      const cfg = cfgRef.current;
+      if (spacingSnap !== cfg.dotSpacing) buildDots();
+
+      const timeSinceLeave = hovering ? 0 : Math.max(0, ts - leaveTs) / 1e3;
+      const decay = hovering
+        ? 1
+        : smoothstep(Math.max(0, 1 - timeSinceLeave * 1.5));
+
+      if (!hovering && decay <= 0.001) {
+        mouse.x = -9999;
+        mouse.y = -9999;
+        isAnimating = false;
+        rafId = 0;
+        drawStatic();
         return;
       }
 
@@ -247,77 +275,84 @@ export function DotGridBackground({
 
       const dt = Math.min((ts - (prevTs || ts)) / 1e3, 0.05);
       prevTs = ts;
-
-      const cfg = cfgRef.current;
-      if (spacingSnap !== cfg.dotSpacing) buildDots();
-
       globalAngle += cfg.orbitSpeed * dt;
       ctx.clearRect(0, 0, width, height);
 
-      const rgb = parseColor(cfg.dotColor, canvas);
+      const rgb = getCachedRgb(cfg.dotColor);
       const mx = mouse.x;
       const my = mouse.y;
-      const timeSinceLeave = hovering ? 0 : Math.max(0, ts - leaveTs) / 1e3;
-      const decay = hovering
-        ? 1
-        : smoothstep(Math.max(0, 1 - timeSinceLeave * 1.5));
+      const maxRad = cfg.impactRadius;
+      const maxRadSq = maxRad * maxRad;
+      const baseR = cfg.dotSize / 2;
 
-      if (!hovering && decay <= 0 && (mx !== -9999 || my !== -9999)) {
-        mouse.x = -9999;
-        mouse.y = -9999;
-      }
+      const activeDots: Array<{
+        x: number;
+        y: number;
+        r: number;
+        alpha: number;
+      }> = [];
+
+      /* Batch all resting dots outside pointer influence into a single fill call */
+      ctx.fillStyle = `rgba(${rgb.r},${rgb.g},${rgb.b},${cfg.restAlpha})`;
+      ctx.beginPath();
 
       for (let i = 0; i < dots.length; i += 1) {
         const d = dots[i];
         const dx = d.bx - mx;
         const dy = d.by - my;
         const distSq = dx * dx + dy * dy;
-        const maxRad = cfg.impactRadius;
-        const inRange =
-          decay > 0.001 && distSq < maxRad * maxRad && distSq > 0;
+
+        if (distSq >= maxRadSq || distSq <= 0) {
+          ctx.moveTo(d.bx + baseR, d.by);
+          ctx.arc(d.bx, d.by, baseR, 0, Math.PI * 2);
+          continue;
+        }
+
+        const dist = Math.sqrt(distSq);
+        const t = dist / maxRad;
+        const inf = smoothstep(1 - t) * decay;
 
         let x = d.bx;
         let y = d.by;
-        let scale = 1;
-        let alpha = cfg.restAlpha;
+        let scale: number;
+        let alpha: number;
 
-        if (inRange) {
-          const dist = Math.sqrt(distSq);
-          const t = dist / maxRad;
-          const inf = smoothstep(1 - t) * decay;
+        if (cfg.enableRevolve) {
+          const orbitR = (1 - t) * cfg.dotSpacing * 0.72 * inf;
+          const theta = globalAngle * d.speedMult + d.phase;
 
-          if (cfg.enableRevolve) {
-            const orbitR = (1 - t) * cfg.dotSpacing * 0.72 * inf;
-            const theta = globalAngle * d.speedMult + d.phase;
+          const cosA = Math.cos(d.ascension);
+          const sinA = Math.sin(d.ascension);
+          const cosI = Math.cos(d.inclination);
+          const sinI = Math.sin(d.inclination);
 
-            /* 3D tilted elliptical orbit around dot's resting lattice center */
-            const cosA = Math.cos(d.ascension);
-            const sinA = Math.sin(d.ascension);
-            const cosI = Math.cos(d.inclination);
-            const sinI = Math.sin(d.inclination);
+          const lx = Math.cos(theta);
+          const ly = Math.sin(theta) * cosI;
+          const lz = Math.sin(theta) * sinI;
 
-            const lx = Math.cos(theta);
-            const ly = Math.sin(theta) * cosI;
-            const lz = Math.sin(theta) * sinI;
+          const ox = (lx * cosA - ly * sinA) * orbitR;
+          const oy = (lx * sinA + ly * cosA) * orbitR;
+          x = d.bx + ox;
+          y = d.by + oy;
 
-            const ox = (lx * cosA - ly * sinA) * orbitR;
-            const oy = (lx * sinA + ly * cosA) * orbitR;
-            x = d.bx + ox;
-            y = d.by + oy;
-
-            const depthScale = 1 - inf * (0.25 * (1 - (lz + 1) * 0.5));
-            scale = (1 + (cfg.scaleOnHover - 1) * inf) * depthScale;
-            alpha = (cfg.restAlpha + (1 - cfg.restAlpha) * inf) * depthScale;
-          } else {
-            scale = 1 + (cfg.scaleOnHover - 1) * inf;
-            alpha = cfg.restAlpha + (1 - cfg.restAlpha) * inf;
-          }
+          const depthScale = 1 - inf * (0.25 * (1 - (lz + 1) * 0.5));
+          scale = (1 + (cfg.scaleOnHover - 1) * inf) * depthScale;
+          alpha = (cfg.restAlpha + (1 - cfg.restAlpha) * inf) * depthScale;
+        } else {
+          scale = 1 + (cfg.scaleOnHover - 1) * inf;
+          alpha = cfg.restAlpha + (1 - cfg.restAlpha) * inf;
         }
 
-        const r = (cfg.dotSize / 2) * scale;
+        activeDots.push({ x, y, r: baseR * scale, alpha });
+      }
+
+      ctx.fill();
+
+      for (let i = 0; i < activeDots.length; i += 1) {
+        const dot = activeDots[i];
         ctx.beginPath();
-        ctx.arc(x, y, r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(${rgb.r},${rgb.g},${rgb.b},${alpha.toFixed(3)})`;
+        ctx.arc(dot.x, dot.y, dot.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(${rgb.r},${rgb.g},${rgb.b},${dot.alpha.toFixed(3)})`;
         ctx.fill();
       }
     };
@@ -328,16 +363,20 @@ export function DotGridBackground({
           window.cancelAnimationFrame(rafId);
           rafId = 0;
         }
+        isAnimating = false;
         drawStatic();
         return;
       }
 
-      if (isVisible && isTabVisible && !rafId) {
+      if (isVisible && isTabVisible && isAnimating && !rafId) {
         prevTs = performance.now();
         rafId = window.requestAnimationFrame(loop);
-      } else if ((!isVisible || !isTabVisible) && rafId) {
+      } else if ((!isVisible || !isTabVisible || !isAnimating) && rafId) {
         window.cancelAnimationFrame(rafId);
         rafId = 0;
+        if (!isAnimating) {
+          drawStatic();
+        }
       }
     };
 
@@ -372,6 +411,10 @@ export function DotGridBackground({
         mouse.x = event.clientX - rect.left;
         mouse.y = event.clientY - rect.top;
         hovering = true;
+        if (!isAnimating) {
+          isAnimating = true;
+          syncLoop();
+        }
       };
 
       const handlePointerLeave = () => {
