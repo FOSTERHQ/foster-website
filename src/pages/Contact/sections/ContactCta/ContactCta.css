@@ -1,8 +1,17 @@
+/* ==========================================================================
+   FOSTER Contact CTA — Architectural Obsidian Banner & 3D Brand Plaque
+   ========================================================================== */
+
 .contact-cta {
   padding-block: var(--section-padding-xl);
 }
 
 .contact-cta__banner {
+  --cta-cursor-x: 50%;
+  --cta-cursor-y: 50%;
+  --cta-cursor-active: 0;
+
+  position: relative;
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
   gap: clamp(var(--space-6), 1.5rem + 2vw, var(--space-12));
@@ -11,9 +20,52 @@
   border-radius: var(--radius-xl);
   border: var(--border-width-thin) solid var(--color-border-dark);
   box-shadow: var(--shadow-dark-lg);
+  overflow: hidden;
+  isolation: isolate;
+  transition: border-color var(--transition-base);
 }
 
+.contact-cta__banner:hover {
+  border-color: var(--color-border-dark-strong);
+}
+
+/* Restrained studio top-edge highlight */
+.contact-cta__banner::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: min(680px, 84%);
+  height: 1px;
+  transform: translateX(-50%);
+  background: linear-gradient(90deg,
+      transparent 0%,
+      rgba(255, 255, 255, 0.28) 50%,
+      transparent 100%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Cursor-reactive monochrome ambient sheen */
+.contact-cta__glow {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: var(--cta-cursor-active);
+  background: radial-gradient(480px circle at var(--cta-cursor-x) var(--cta-cursor-y),
+      rgba(255, 255, 255, 0.055) 0%,
+      transparent 65%);
+  transition: opacity var(--duration-slow) var(--ease-standard);
+}
+
+/* ==========================================================================
+   Left Content & Actions
+   ========================================================================== */
+
 .contact-cta__content {
+  position: relative;
+  z-index: 1;
   grid-column: span 8;
   display: flex;
   flex-direction: column;
@@ -27,17 +79,142 @@
   gap: var(--space-3);
 }
 
-.contact-cta__mark {
+.contact-cta__arrow {
+  flex-shrink: 0;
+  transition: transform var(--duration-base) var(--ease-emphasized);
+}
+
+.contact-cta__actions .foster-button:hover .contact-cta__arrow {
+  transform: translateX(3px);
+}
+
+/* ==========================================================================
+   Right 3D Brand Plaque
+   ========================================================================== */
+
+.contact-cta__mark-stage {
+  position: relative;
+  z-index: 1;
   grid-column: span 4;
+  min-width: 0;
+  perspective: 960px;
+  perspective-origin: 50% 50%;
+}
+
+.contact-cta__mark {
+  --mark-glare-x: 50%;
+  --mark-glare-y: 35%;
+  --mark-glare-active: 0;
+
+  position: relative;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: var(--space-6);
+  text-align: center;
+  gap: var(--space-5);
+  padding: clamp(var(--space-6), 1.25rem + 1.5vw, var(--space-8));
   border-radius: var(--radius-lg);
   background-color: var(--color-surface-dark);
   border: var(--border-width-thin) solid var(--color-border-dark);
-  min-width: 0;
+  box-shadow:
+    var(--shadow-dark-md),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  transform-style: preserve-3d;
+  will-change: transform;
+  transition: border-color var(--transition-fast);
 }
+
+.contact-cta__mark-stage:hover .contact-cta__mark {
+  border-color: var(--color-border-dark-strong);
+}
+
+/* Clipped lighting plane at Z=0 so children retain true 3D depth */
+.contact-cta__mark-surface {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+  transform: translateZ(0);
+}
+
+.contact-cta__mark-glare {
+  position: absolute;
+  inset: 0;
+  opacity: var(--mark-glare-active);
+  background: radial-gradient(240px circle at var(--mark-glare-x) var(--mark-glare-y),
+      rgba(255, 255, 255, 0.14) 0%,
+      rgba(255, 255, 255, 0.04) 40%,
+      transparent 72%);
+  transition: opacity var(--duration-slow) var(--ease-standard);
+}
+
+.contact-cta__mark-rim {
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  opacity: var(--mark-glare-active);
+  background: radial-gradient(200px circle at var(--mark-glare-x) var(--mark-glare-y),
+      rgba(255, 255, 255, 0.42) 0%,
+      transparent 68%);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  transition: opacity var(--duration-slow) var(--ease-standard);
+}
+
+.contact-cta__mark-logo {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-block: var(--space-1);
+  transform: translateZ(28px);
+  filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.4));
+}
+
+.contact-cta__mark-foot {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: 100%;
+  padding-top: var(--space-4);
+  border-top: var(--border-width-thin) solid var(--color-divider-dark);
+  transform: translateZ(14px);
+}
+
+.contact-cta__mark-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: var(--radius-full);
+  background-color: var(--color-pure-white);
+  opacity: 0.72;
+  flex-shrink: 0;
+}
+
+.contact-cta__mark-tagline {
+  font-size: var(--text-caption);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--leading-caption);
+  letter-spacing: var(--tracking-caption);
+  color: var(--color-text-inverse-secondary);
+}
+
+/* ==========================================================================
+   Responsive & Reduced Motion
+   ========================================================================== */
 
 @media (max-width: 1023px) {
   .contact-cta__banner {
@@ -45,7 +222,7 @@
   }
 
   .contact-cta__content,
-  .contact-cta__mark {
+  .contact-cta__mark-stage {
     grid-column: auto;
   }
 }
@@ -63,5 +240,20 @@
 @media (max-width: 480px) {
   .contact-cta__banner {
     padding: var(--space-5);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .contact-cta__glow,
+  .contact-cta__mark-glare,
+  .contact-cta__mark-rim {
+    display: none;
+  }
+
+  .contact-cta__mark,
+  .contact-cta__mark-logo,
+  .contact-cta__mark-foot {
+    transform: none;
   }
 }
