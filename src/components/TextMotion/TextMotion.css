@@ -17,6 +17,7 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .tm-pending,
   .tm-token {
     opacity: 0;
   }

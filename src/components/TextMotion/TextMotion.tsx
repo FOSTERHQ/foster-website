@@ -114,6 +114,14 @@ export function TextMotion({
     prefersReducedMotion(),
   );
 
+  const [scrollReady, setScrollReady] = useState(
+    () =>
+      trigger === 'mount' ||
+      reducedMotion ||
+      typeof IntersectionObserver === 'undefined',
+  );
+  const enterImmediatelyRef = useRef(trigger === 'mount');
+
   useEffect(() => {
     if (
       typeof window === 'undefined' ||
@@ -128,13 +136,44 @@ export function TextMotion({
     return () => mq.removeEventListener('change', onChange);
   }, []);
 
+  const isActivated = trigger === 'mount' || reducedMotion || scrollReady;
+
+  useEffect(() => {
+    if (isActivated) {
+      return;
+    }
+
+    const el = rootRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting || entry.boundingClientRect.top < window.innerHeight) {
+            enterImmediatelyRef.current =
+              entry.boundingClientRect.top < window.innerHeight * 0.99;
+            observer.disconnect();
+            setScrollReady(true);
+            break;
+          }
+        }
+      },
+      { rootMargin: '280px 0px' },
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [isActivated]);
+
   const isPlainText =
     typeof children === 'string' || typeof children === 'number';
   const plainText = isPlainText ? String(children) : undefined;
 
   const isFocusVariant = variant === 'focus' || variant === 'heading';
   const splitMode: 'character' | 'word' | 'none' =
-    reducedMotion || !isPlainText
+    reducedMotion || !isPlainText || !isActivated
       ? 'none'
       : isFocusVariant
         ? 'character'
@@ -143,13 +182,13 @@ export function TextMotion({
           : 'none';
 
   const parsedLines = useMemo(
-    () => (plainText !== undefined ? tokenizeText(plainText, splitMode) : []),
+    () => (plainText !== undefined && splitMode !== 'none' ? tokenizeText(plainText, splitMode) : []),
     [plainText, splitMode],
   );
 
   useLayoutEffect(() => {
     const el = rootRef.current;
-    if (!el || reducedMotion) {
+    if (!el || reducedMotion || !isActivated) {
       return;
     }
 
@@ -167,17 +206,24 @@ export function TextMotion({
 
       if (isFocusVariant) {
         /* Framer TextMotion Preset #7 — 'focus': character optical sharpening */
-        const charStagger = tokens.length > 40 ? 0.72 / count : 0.02;
+        const charStagger =
+          trigger === 'mount'
+            ? tokens.length > 24
+              ? 0.36 / count
+              : 0.015
+            : tokens.length > 40
+              ? 0.6 / count
+              : 0.018;
         const blurPx = constrained
           ? trigger === 'mount'
-            ? 10
+            ? 8
             : 6
           : trigger === 'mount'
-            ? 16
-            : 11;
+            ? 11
+            : 10;
         fromVars = {
           opacity: 0,
-          scale: 1.15,
+          scale: 1.12,
           filter: `blur(${blurPx}px)`,
           willChange: 'transform, opacity, filter',
         };
@@ -185,7 +231,7 @@ export function TextMotion({
           opacity: 1,
           scale: 1,
           filter: 'blur(0px)',
-          duration: trigger === 'mount' ? 0.78 : 0.68,
+          duration: trigger === 'mount' ? 0.56 : 0.64,
           delay,
           stagger: charStagger,
           ease: 'power3.out',
@@ -193,7 +239,7 @@ export function TextMotion({
         };
       } else if (variant === 'paragraph') {
         /* GPU-composited word-level upward glide for paragraphs (zero mid-scroll blur raster overhead) */
-        const wordStagger = tokens.length > 22 ? 0.48 / count : 0.02;
+        const wordStagger = tokens.length > 22 ? 0.42 / count : 0.018;
         fromVars = {
           opacity: 0,
           y: 12,
@@ -202,7 +248,7 @@ export function TextMotion({
         toVars = {
           opacity: 1,
           y: 0,
-          duration: 0.52,
+          duration: 0.48,
           delay,
           stagger: wordStagger,
           ease: 'power3.out',
@@ -218,7 +264,7 @@ export function TextMotion({
         toVars = {
           opacity: 1,
           x: 0,
-          duration: 0.44,
+          duration: 0.42,
           delay,
           ease: 'power3.out',
           clearProps: 'transform,willChange',
@@ -251,17 +297,22 @@ export function TextMotion({
         });
       }
 
-      const rect = el.getBoundingClientRect();
-      if (rect.top < window.innerHeight * 0.98) {
+      if (enterImmediatelyRef.current) {
         tl.play();
       }
     }, el);
 
     return () => ctx.revert();
-  }, [delay, isFocusVariant, plainText, reducedMotion, replay, trigger, variant]);
+  }, [delay, isActivated, isFocusVariant, plainText, reducedMotion, replay, trigger, variant]);
 
   const Tag = as;
-  const rootClasses = ['tm-root', className].filter(Boolean).join(' ');
+  const rootClasses = [
+    'tm-root',
+    !isActivated ? 'tm-pending' : '',
+    className,
+  ]
+    .filter(Boolean)
+    .join(' ');
 
   if (splitMode === 'none' || plainText === undefined) {
     return (
@@ -272,12 +323,8 @@ export function TextMotion({
   }
 
   return (
-    <Tag
-      ref={setRootNode}
-      id={id}
-      className={rootClasses}
-      aria-label={plainText}
-    >
+    <Tag ref={setRootNode} id={id} className={rootClasses}>
+      <span className="sr-only">{plainText}</span>
       <span aria-hidden="true">
         {parsedLines.map((line, lineIdx) => (
           <Fragment key={lineIdx}>

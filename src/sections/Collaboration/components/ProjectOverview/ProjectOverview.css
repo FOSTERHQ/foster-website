@@ -44,7 +44,11 @@
 
 .collab-project-pill__team {
   font-weight: var(--font-weight-regular);
-  opacity: 0.8;
+  color: #595959;
+}
+
+.collab-project-pill.is-selected .collab-project-pill__team {
+  color: rgba(255, 255, 255, 0.82);
 }
 
 .collab-project-board {

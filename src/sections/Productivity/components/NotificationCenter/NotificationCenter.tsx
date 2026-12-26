@@ -153,8 +153,8 @@ export function NotificationCenter({
                     className="prod-notif-row__toggle"
                     aria-label={
                       isRead
-                        ? `Mark "${item.message}" as unread`
-                        : `Mark "${item.message}" as read`
+                        ? `Mark unread — ${item.message}`
+                        : `Mark as read — ${item.message}`
                     }
                     onClick={() => onToggleRead(item.id)}
                   >

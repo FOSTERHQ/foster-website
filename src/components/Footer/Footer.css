@@ -370,20 +370,19 @@
   --wordmark-cursor-y: 50%;
 
   position: relative;
-  display: inline-block;
-  padding-top: 0.08em;
-  font-family: var(--font-display);
-  font-size: clamp(3.75rem, 15.5vw, 13.5rem);
-  font-weight: var(--font-weight-extrabold);
-  line-height: 0.84;
-  letter-spacing: -0.04em;
-  white-space: nowrap;
+  display: block;
+  width: clamp(18.25rem, 76vw, 54rem);
+  max-width: 100%;
+  aspect-ratio: 418 / 80;
+  padding-top: var(--space-3);
   transform: translateY(14%);
 }
 
 .foster-footer__wordmark-base {
   display: block;
-  color: rgba(255, 255, 255, 0.045);
+  width: 100%;
+  height: auto;
+  opacity: 0.045;
 }
 
 .foster-footer__wordmark-lit {
@@ -391,8 +390,9 @@
   inset: 0;
   padding-top: inherit;
   display: block;
-  color: rgba(255, 255, 255, 0.24);
-  opacity: var(--footer-cursor-active);
+  width: 100%;
+  height: auto;
+  opacity: calc(var(--footer-cursor-active) * 0.24);
   mask-image: radial-gradient(
     300px circle at var(--wordmark-cursor-x) var(--wordmark-cursor-y),
     #000 0%,
@@ -503,7 +503,7 @@
   }
 
   .foster-footer__wordmark-stage {
-    font-size: clamp(3.25rem, 20vw, 5.25rem);
+    width: clamp(16.5rem, 84vw, 28rem);
   }
 }
 

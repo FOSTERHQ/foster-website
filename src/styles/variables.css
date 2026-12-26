@@ -62,7 +62,7 @@
   --focus-ring-color-inverse: var(--color-pure-white);
 
   /* Official Brand Typography: Poppins */
-  --font-primary: 'Poppins', sans-serif;
+  --font-primary: 'Poppins', 'Poppins Fallback', sans-serif;
   --font-display: var(--font-primary);
   --font-body: var(--font-primary);
 

@@ -8,6 +8,11 @@ import './styles/scrollbar.css';
 import './styles/utilities.css';
 import { App } from './App';
 
+const googleFontsLink = document.getElementById('foster-google-fonts');
+if (googleFontsLink instanceof HTMLLinkElement) {
+  googleFontsLink.media = 'all';
+}
+
 const rootElement = document.getElementById('root');
 
 if (!rootElement) {

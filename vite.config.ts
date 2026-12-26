@@ -17,6 +17,11 @@ interface RouteEntry {
 
 interface SeoManifest {
   routes: RouteEntry[];
+  notFound?: {
+    title: string;
+    description: string;
+    robots: string;
+  };
 }
 
 function escapeHtmlAttr(value: string): string {
@@ -44,7 +49,14 @@ function fosterSeoBuildPlugin(): Plugin {
       const manifest = JSON.parse(
         fs.readFileSync(manifestPath, 'utf8'),
       ) as SeoManifest;
-      const confirmedOrigin = (process.env.VITE_SITE_URL ?? '')
+      const confirmedOrigin = (
+        process.env.VITE_SITE_URL ||
+        (process.env.VERCEL_PROJECT_PRODUCTION_URL
+          ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+          : process.env.VERCEL_URL
+            ? `https://${process.env.VERCEL_URL}`
+            : '')
+      )
         .trim()
         .replace(/\/+$/, '');
 
@@ -139,6 +151,24 @@ function fosterSeoBuildPlugin(): Plugin {
           fs.writeFileSync(path.join(subDir, 'index.html'), html, 'utf8');
         }
       }
+
+      const notFoundMeta = manifest.notFound ?? {
+        title: 'Page Not Found — FOSTER',
+        description:
+          'The page you requested could not be found on the FOSTER website.',
+        robots: 'noindex, nofollow',
+      };
+      const notFoundHtml = rawTemplate
+        .replace(/<title>.*?<\/title>/, `<title>${escapeHtmlAttr(notFoundMeta.title)}</title>`)
+        .replace(
+          /<meta\s+name="robots"\s+content="[^"]*"\s*\/?>/,
+          `<meta name="robots" content="${escapeHtmlAttr(notFoundMeta.robots)}" />`,
+        )
+        .replace(
+          /<meta\s+name="description"\s+content="[^"]*"\s*\/?>/,
+          `<meta name="description" content="${escapeHtmlAttr(notFoundMeta.description)}" />`,
+        );
+      fs.writeFileSync(path.join(distDir, '404.html'), notFoundHtml, 'utf8');
 
       if (confirmedOrigin) {
         const robotsPath = path.join(distDir, 'robots.txt');

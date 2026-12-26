@@ -9,6 +9,10 @@
 }
 
 /* Horizontal lockup (no tagline) */
+.foster-logo--horizontal {
+  aspect-ratio: 554 / 100;
+}
+
 .foster-logo--horizontal.foster-logo--sm {
   max-height: 24px;
 }
@@ -22,6 +26,10 @@
 }
 
 /* Horizontal lockup (with tagline) */
+.foster-logo--tagline {
+  aspect-ratio: 564 / 113;
+}
+
 .foster-logo--tagline.foster-logo--sm {
   max-height: 44px;
 }
@@ -35,6 +43,14 @@
 }
 
 /* Stacked lockups */
+.foster-logo--stacked {
+  aspect-ratio: 418 / 257;
+}
+
+.foster-logo--stacked-compact {
+  aspect-ratio: 418 / 224;
+}
+
 .foster-logo--stacked.foster-logo--sm,
 .foster-logo--stacked-compact.foster-logo--sm {
   max-height: 72px;
@@ -51,6 +67,10 @@
 }
 
 /* Wordmark only */
+.foster-logo--wordmark {
+  aspect-ratio: 418 / 80;
+}
+
 .foster-logo--wordmark.foster-logo--sm {
   max-height: 20px;
 }
