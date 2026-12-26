@@ -116,13 +116,42 @@ export const mainNavItems: readonly NavItem[] = [
   {
     id: 'resources',
     label: 'Resources',
-    isPlanned: true,
-    plannedInfo: {
-      statusLabel: 'Planned section',
-      description:
-        'Documentation and product guides are in preparation. Reach out for questions.',
-      nextLabel: 'Contact FOSTER',
-      nextPath: siteConfig.routes.contact,
+    path: siteConfig.routes.resources,
+    dropdown: {
+      items: [
+        {
+          id: 'getting-started',
+          label: 'Getting Started',
+          description:
+            'Understand FOSTER, its connected ecosystem, and planned desktop scope.',
+          path: `${siteConfig.routes.resources}#getting-started`,
+        },
+        {
+          id: 'product-guides',
+          label: 'Product Guides',
+          description:
+            'Browse structured topic entries across messaging, teams, meetings & roles.',
+          path: `${siteConfig.routes.resources}#product-guides`,
+        },
+        {
+          id: 'help-center',
+          label: 'Help Center',
+          description:
+            'General platform guidance, product status details, and direct contact links.',
+          path: `${siteConfig.routes.resources}#help-center`,
+        },
+        {
+          id: 'faqs',
+          label: 'FAQs',
+          description:
+            'Clear answers on FOSTER desktop plans, team use cases, and availability.',
+          path: `${siteConfig.routes.resources}#resources-faq`,
+        },
+      ],
+      footerLink: {
+        label: 'Resources Hub',
+        path: siteConfig.routes.resources,
+      },
     },
   },
   {

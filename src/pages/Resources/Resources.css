@@ -1,0 +1,58 @@
+.resources-page {
+  width: 100%;
+  background-color: var(--color-surface-primary);
+}
+
+.resources-section__inner {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(var(--space-8), 1.5rem + 2vw, var(--space-12));
+}
+
+.resources-section__header {
+  max-width: 720px;
+}
+
+.resource-status {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: var(--radius-full);
+  font-size: 0.6875rem;
+  font-weight: var(--font-weight-semibold);
+  white-space: nowrap;
+}
+
+.resource-status--overview {
+  background-color: var(--color-obsidian);
+  color: var(--color-pure-white);
+}
+
+.resource-status--prep {
+  background-color: var(--color-surface-secondary);
+  border: var(--border-width-thin) solid var(--color-border-strong);
+  color: var(--color-text-primary);
+}
+
+.resource-status--soon {
+  background-color: transparent;
+  border: var(--border-width-thin) solid var(--color-border-subtle);
+  color: var(--color-text-secondary);
+}
+
+.surface-obsidian .resource-status--overview {
+  background-color: var(--color-pure-white);
+  color: var(--color-obsidian);
+}
+
+.surface-obsidian .resource-status--prep {
+  background-color: var(--color-surface-dark);
+  border-color: var(--color-border-dark-strong);
+  color: var(--color-pure-white);
+}
+
+.surface-obsidian .resource-status--soon {
+  background-color: transparent;
+  border-color: var(--color-border-dark);
+  color: var(--color-muted-grey);
+}

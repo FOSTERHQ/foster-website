@@ -46,6 +46,16 @@
       "priority": "0.9"
     },
     {
+      "path": "/resources",
+      "title": "Resources | FOSTER — Work Better. Grow Together.",
+      "description": "Explore FOSTER resources, product information, guides and frequently asked questions about communication and collaboration.",
+      "robots": "index, follow",
+      "ogType": "website",
+      "schemaType": "WebPage",
+      "changefreq": "weekly",
+      "priority": "0.9"
+    },
+    {
       "path": "/about",
       "title": "About — FOSTER",
       "description": "Learn why FOSTER exists, the mission behind connecting conversations and teamwork, and the product principles guiding its development.",

@@ -1,0 +1,85 @@
+.platform-info {
+  padding-block: var(--section-padding-xl);
+  border-bottom: var(--border-width-thin) solid var(--color-border-subtle);
+}
+
+.platform-info__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.platform-info__link {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  height: 100%;
+  padding: var(--space-5);
+  border-radius: var(--radius-xl);
+  border: var(--border-width-thin) solid var(--color-border-subtle);
+  background-color: var(--color-surface-secondary);
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+
+.platform-info__link:hover {
+  background-color: var(--color-surface-primary);
+  border-color: var(--color-border-strong);
+  box-shadow: var(--shadow-sm);
+}
+
+.platform-info__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.platform-info__route {
+  font-size: 0.6875rem;
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--tracking-eyebrow);
+  color: var(--color-text-secondary);
+}
+
+.platform-info__arrow {
+  color: var(--color-text-secondary);
+  transition:
+    transform var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.platform-info__link:hover .platform-info__arrow {
+  transform: translate3d(2px, -2px, 0);
+  color: var(--color-obsidian);
+}
+
+.platform-info__title {
+  margin-top: var(--space-1);
+  font-size: var(--text-h4);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
+}
+
+.platform-info__desc {
+  font-size: var(--text-caption);
+  line-height: var(--leading-body);
+  color: var(--color-text-secondary);
+}
+
+@media (max-width: 1023px) {
+  .platform-info__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .platform-info__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

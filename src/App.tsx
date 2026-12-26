@@ -16,6 +16,9 @@ const Features = lazy(() =>
 const Solutions = lazy(() =>
   import('./pages/Solutions/Solutions').then((m) => ({ default: m.Solutions })),
 );
+const Resources = lazy(() =>
+  import('./pages/Resources/Resources').then((m) => ({ default: m.Resources })),
+);
 const About = lazy(() =>
   import('./pages/About/About').then((m) => ({ default: m.About })),
 );
@@ -73,6 +76,14 @@ export function App() {
             element={
               <Suspense fallback={<RouteLoader />}>
                 <Solutions />
+              </Suspense>
+            }
+          />
+          <Route
+            path={siteConfig.routes.resources}
+            element={
+              <Suspense fallback={<RouteLoader />}>
+                <Resources />
               </Suspense>
             }
           />

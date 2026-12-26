@@ -1,0 +1,175 @@
+.resource-categories {
+  padding-block: var(--section-padding-xl);
+  border-bottom: var(--border-width-thin) solid var(--color-border-subtle);
+}
+
+.resource-categories__bento {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.resource-cat-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-5);
+  padding: clamp(var(--space-5), 1rem + 1vw, var(--space-6));
+  border-radius: var(--radius-xl);
+  border: var(--border-width-thin) solid var(--color-border-subtle);
+  background-color: var(--color-surface-primary);
+  min-width: 0;
+  transition:
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+
+.resource-cat-card:hover {
+  border-color: var(--color-border-hover);
+  box-shadow: var(--shadow-md);
+}
+
+.resource-cat-card.is-selected {
+  border-color: var(--color-obsidian);
+  border-width: var(--border-width-medium);
+  box-shadow: var(--shadow-md);
+}
+
+/* Asymmetric 2 + 3 desktop cadence */
+.resource-cat-card--getting-started,
+.resource-cat-card--product-guides {
+  grid-column: span 6;
+}
+
+.resource-cat-card--help-center,
+.resource-cat-card--faqs,
+.resource-cat-card--platform-info {
+  grid-column: span 4;
+}
+
+.resource-cat-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.resource-cat-card__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-md);
+  background-color: var(--color-obsidian);
+  color: var(--color-pure-white);
+}
+
+.resource-cat-card__count {
+  padding: 2px 9px;
+  border-radius: var(--radius-full);
+  background-color: var(--color-surface-secondary);
+  border: var(--border-width-thin) solid var(--color-border-subtle);
+  font-size: 0.6875rem;
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-secondary);
+}
+
+.resource-cat-card__index {
+  font-size: 0.6875rem;
+  font-weight: var(--font-weight-bold);
+  letter-spacing: var(--tracking-eyebrow);
+  color: var(--color-text-secondary);
+}
+
+.resource-cat-card__title {
+  margin-top: 2px;
+  font-size: var(--text-h3);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--leading-h3);
+  color: var(--color-text-primary);
+}
+
+.resource-cat-card__desc {
+  margin-top: var(--space-2);
+  font-size: var(--text-sm);
+  line-height: var(--leading-body);
+  color: var(--color-text-secondary);
+}
+
+.resource-cat-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding-top: var(--space-4);
+  border-top: var(--border-width-thin) solid var(--color-border-subtle);
+}
+
+.resource-cat-card__filter-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 34px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-md);
+  border: var(--border-width-thin) solid var(--color-border-subtle);
+  background-color: var(--color-surface-secondary);
+  font-size: var(--text-caption);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.resource-cat-card__filter-btn:hover {
+  border-color: var(--color-border-hover);
+}
+
+.resource-cat-card__filter-btn.is-active {
+  background-color: var(--color-obsidian);
+  border-color: var(--color-obsidian);
+  color: var(--color-pure-white);
+}
+
+.resource-cat-card__jump-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 34px;
+  padding: 0 var(--space-2);
+  font-size: var(--text-caption);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-secondary);
+  transition: color var(--transition-fast);
+}
+
+.resource-cat-card__jump-btn:hover {
+  color: var(--color-text-primary);
+}
+
+@media (max-width: 1023px) {
+  .resource-cat-card--getting-started,
+  .resource-cat-card--product-guides,
+  .resource-cat-card--help-center,
+  .resource-cat-card--faqs {
+    grid-column: span 6;
+  }
+
+  .resource-cat-card--platform-info {
+    grid-column: span 12;
+  }
+}
+
+@media (max-width: 640px) {
+  .resource-cat-card--getting-started,
+  .resource-cat-card--product-guides,
+  .resource-cat-card--help-center,
+  .resource-cat-card--faqs,
+  .resource-cat-card--platform-info {
+    grid-column: span 12;
+  }
+}
