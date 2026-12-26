@@ -22,6 +22,9 @@ const Resources = lazy(() =>
 const Changelog = lazy(() =>
   import('./pages/Changelog/Changelog').then((m) => ({ default: m.Changelog })),
 );
+const Roadmap = lazy(() =>
+  import('./pages/Roadmap/Roadmap').then((m) => ({ default: m.Roadmap })),
+);
 const About = lazy(() =>
   import('./pages/About/About').then((m) => ({ default: m.About })),
 );
@@ -95,6 +98,14 @@ export function App() {
             element={
               <Suspense fallback={<RouteLoader />}>
                 <Changelog />
+              </Suspense>
+            }
+          />
+          <Route
+            path={siteConfig.routes.roadmap}
+            element={
+              <Suspense fallback={<RouteLoader />}>
+                <Roadmap />
               </Suspense>
             }
           />

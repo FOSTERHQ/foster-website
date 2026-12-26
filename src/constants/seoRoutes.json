@@ -66,6 +66,16 @@
       "priority": "0.8"
     },
     {
+      "path": "/roadmap",
+      "title": "Roadmap | FOSTER — Work Better. Grow Together.",
+      "description": "Explore the FOSTER product roadmap and discover the planned direction for communication, collaboration, meetings and productivity.",
+      "robots": "index, follow",
+      "ogType": "website",
+      "schemaType": "WebPage",
+      "changefreq": "weekly",
+      "priority": "0.8"
+    },
+    {
       "path": "/about",
       "title": "About — FOSTER",
       "description": "Learn why FOSTER exists, the mission behind connecting conversations and teamwork, and the product principles guiding its development.",

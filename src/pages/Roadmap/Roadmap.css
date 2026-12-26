@@ -1,0 +1,88 @@
+.roadmap-page {
+  width: 100%;
+  background-color: var(--color-surface-primary);
+}
+
+.roadmap-section__inner {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(var(--space-8), 1.5rem + 2vw, var(--space-12));
+}
+
+.roadmap-section__header {
+  max-width: 720px;
+}
+
+/* Monochrome Roadmap Status Tokens */
+.roadmap-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: var(--radius-full);
+  font-size: 0.6875rem;
+  font-weight: var(--font-weight-semibold);
+  white-space: nowrap;
+}
+
+.roadmap-status__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-full);
+  background-color: currentColor;
+  flex-shrink: 0;
+}
+
+.roadmap-status--in-dev {
+  background-color: var(--color-obsidian);
+  color: var(--color-pure-white);
+}
+
+.roadmap-status--in-prep {
+  background-color: var(--color-surface-secondary);
+  border: var(--border-width-thin) solid var(--color-border-strong);
+  color: var(--color-obsidian);
+}
+
+.roadmap-status--planned {
+  background-color: var(--color-soft-grey);
+  color: var(--color-obsidian);
+}
+
+.roadmap-status--exploring {
+  background-color: transparent;
+  border: var(--border-width-thin) solid var(--color-border-subtle);
+  color: var(--color-text-secondary);
+}
+
+.roadmap-status--completed {
+  background-color: var(--color-obsidian);
+  color: var(--color-pure-white);
+  border: var(--border-width-thin) solid var(--color-obsidian);
+}
+
+.surface-obsidian .roadmap-status--in-dev,
+.tilt-card--tone-obsidian .roadmap-status--in-dev {
+  background-color: var(--color-pure-white);
+  color: var(--color-obsidian);
+}
+
+.surface-obsidian .roadmap-status--in-prep,
+.tilt-card--tone-obsidian .roadmap-status--in-prep {
+  background-color: var(--color-surface-dark);
+  border: var(--border-width-thin) solid var(--color-border-dark-strong);
+  color: var(--color-pure-white);
+}
+
+.surface-obsidian .roadmap-status--planned,
+.tilt-card--tone-obsidian .roadmap-status--planned {
+  background-color: rgba(255, 255, 255, 0.14);
+  color: var(--color-pure-white);
+}
+
+.surface-obsidian .roadmap-status--exploring,
+.tilt-card--tone-obsidian .roadmap-status--exploring {
+  background-color: transparent;
+  border: var(--border-width-thin) solid var(--color-border-dark);
+  color: var(--color-muted-grey);
+}

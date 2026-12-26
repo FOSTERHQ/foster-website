@@ -155,11 +155,11 @@ export const mainNavItems: readonly NavItem[] = [
           path: siteConfig.routes.changelog,
         },
         {
-          id: 'platform-info',
-          label: 'Platform Directory',
+          id: 'roadmap',
+          label: 'Roadmap',
           description:
-            'Navigate directly across FOSTER product, solutions, download, and contact pages.',
-          path: `${siteConfig.routes.resources}#platform-info`,
+            'Explore planned product vision, development areas, and desktop direction.',
+          path: siteConfig.routes.roadmap,
         },
       ],
       footerLink: {

@@ -309,11 +309,11 @@ export const changelogCtaData = {
     path: siteConfig.routes.products,
   },
   secondaryCta: {
-    label: 'Explore Resources Hub',
-    path: siteConfig.routes.resources,
+    label: 'Discover the Roadmap',
+    path: siteConfig.routes.roadmap,
   },
   statusNote:
-    'Follow desktop platform updates via Download (/download) or browse documentation guides inside Resources (/resources).',
+    'Follow planned product direction on the Roadmap (/roadmap) or check platform status on Download (/download).',
 } as const;
 
 export function filterChangelogEntries(

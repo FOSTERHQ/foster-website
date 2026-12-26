@@ -14,6 +14,7 @@ export const siteConfig = {
     solutions: '/solutions',
     resources: '/resources',
     changelog: '/changelog',
+    roadmap: '/roadmap',
     about: '/about',
     download: '/download',
     contact: '/contact',
