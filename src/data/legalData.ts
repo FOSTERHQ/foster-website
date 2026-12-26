@@ -301,7 +301,7 @@ export const cookiePolicyData: LegalDocumentData = {
       title: 'Cookies used on this website today',
       paragraphs: [
         'Direct inspection of the FOSTER website source code shows that our application scripts do not set any cookies, localStorage records, or sessionStorage tracking items.',
-        'All interactive previews across the Homepage, Products, About, Download, and Contact pages operate strictly in temporary React memory inside the active browser tab and reset when you leave or refresh the page.',
+        'All interactive previews, search filters, tabs, and accordion controls across the FOSTER website operate strictly in temporary React memory inside the active browser tab and reset when you leave or refresh the page.',
       ],
     },
     {

@@ -30,14 +30,19 @@ export const footerColumns: readonly FooterColumn[] = [
     heading: 'Company',
     links: [
       { label: 'About', path: siteConfig.routes.about },
+      { label: 'Solutions', path: siteConfig.routes.solutions },
+      { label: 'Changelog', path: siteConfig.routes.changelog },
+      { label: 'Roadmap', path: siteConfig.routes.roadmap },
       { label: 'Contact', path: siteConfig.routes.contact },
     ],
   },
   {
     heading: 'Resources',
     links: [
+      { label: 'Resources Hub', path: siteConfig.routes.resources },
+      { label: 'Products', path: siteConfig.routes.products },
+      { label: 'Features', path: siteConfig.routes.features },
       { label: 'Download FOSTER', path: siteConfig.routes.download },
-      { label: 'Explore FOSTER', path: siteConfig.routes.products },
       { label: 'Discover the Platform', path: `${siteConfig.routes.home}#ecosystem` },
     ],
   },
