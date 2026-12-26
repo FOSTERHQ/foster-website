@@ -37,12 +37,21 @@ export const mainNavItems: readonly NavItem[] = [
     label: 'Products',
     path: siteConfig.routes.products,
     dropdown: {
-      items: productPillars.map((pillar) => ({
-        id: pillar.id,
-        label: pillar.eyebrow,
-        description: pillar.title,
-        path: `${siteConfig.routes.home}#${pillar.id}`,
-      })),
+      items: [
+        ...productPillars.map((pillar) => ({
+          id: pillar.id,
+          label: pillar.eyebrow,
+          description: pillar.title,
+          path: `${siteConfig.routes.home}#${pillar.id}`,
+        })),
+        {
+          id: 'features',
+          label: 'Features',
+          description:
+            'Explore planned capabilities across messaging, teams, meetings & workflows.',
+          path: siteConfig.routes.features,
+        },
+      ],
       footerLink: {
         label: 'Explore all products',
         path: siteConfig.routes.products,

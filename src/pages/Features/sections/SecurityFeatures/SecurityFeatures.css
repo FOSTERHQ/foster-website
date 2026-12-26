@@ -1,0 +1,454 @@
+/* ==========================================================================
+   FOSTER Security Features — Governance Matrix & Monochrome Precision
+   ========================================================================== */
+
+.features-security {
+  padding-block: var(--section-padding-xl);
+  border-bottom: var(--border-width-thin) solid var(--color-border-subtle);
+}
+
+.features-security__grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: clamp(var(--space-8), 1.5rem + 2vw, var(--space-12));
+  align-items: center;
+}
+
+/* ==========================================================================
+   Left Narrative & Pillars
+   ========================================================================== */
+
+.features-security__narrative {
+  grid-column: span 5;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  min-width: 0;
+}
+
+.features-security__pillars {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+}
+
+.features-security__pillar {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  border: var(--border-width-thin) solid var(--color-border-subtle);
+  background-color: var(--color-surface-primary);
+  box-shadow: var(--shadow-xs);
+  transition:
+    border-color var(--transition-fast),
+    box-shadow var(--transition-base),
+    transform var(--duration-base) var(--ease-emphasized);
+}
+
+.features-security__pillar-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface-secondary);
+  border: var(--border-width-thin) solid var(--color-border-subtle);
+  color: var(--color-obsidian);
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.features-security__pillar-body {
+  min-width: 0;
+}
+
+.features-security__pillar-title {
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--leading-ui);
+  color: var(--color-text-primary);
+}
+
+.features-security__pillar-detail {
+  margin-top: 3px;
+  font-size: var(--text-caption);
+  line-height: var(--leading-sm);
+  color: var(--color-text-secondary);
+}
+
+/* ==========================================================================
+   Right Governance Inspector (Obsidian Surface)
+   ========================================================================== */
+
+.features-security__inspector {
+  grid-column: span 7;
+  min-width: 0;
+}
+
+.security-matrix {
+  --matrix-cursor-x: 50%;
+  --matrix-cursor-y: 30%;
+  --matrix-cursor-active: 0;
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding: clamp(var(--space-5), 1rem + 1.4vw, var(--space-8));
+  border-radius: var(--radius-xl);
+  border: var(--border-width-thin) solid var(--color-border-dark);
+  box-shadow: var(--shadow-dark-lg);
+  overflow: hidden;
+  isolation: isolate;
+  transition: border-color var(--transition-base);
+}
+
+/* Restrained studio top-edge highlight */
+.security-matrix::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: min(460px, 82%);
+  height: 1px;
+  transform: translateX(-50%);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.28) 50%,
+    transparent 100%
+  );
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Cursor-reactive monochrome ambient glow */
+.security-matrix__glow {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: var(--matrix-cursor-active);
+  background: radial-gradient(
+    440px circle at var(--matrix-cursor-x) var(--matrix-cursor-y),
+    rgba(255, 255, 255, 0.055) 0%,
+    transparent 65%
+  );
+  transition: opacity var(--duration-slow) var(--ease-standard);
+}
+
+.security-matrix > *:not(.security-matrix__glow) {
+  position: relative;
+  z-index: 1;
+}
+
+.security-matrix__head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding-bottom: var(--space-4);
+  border-bottom: var(--border-width-thin) solid var(--color-divider-dark);
+}
+
+.security-matrix__title-block {
+  min-width: 0;
+}
+
+.security-matrix__title {
+  margin-top: var(--space-2);
+  font-size: var(--text-h3);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--leading-h3);
+  letter-spacing: var(--tracking-h3);
+  color: var(--color-pure-white);
+}
+
+/* Segmented Role Tablist with 2D Gliding Indicator */
+.security-matrix__roles {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-1);
+  padding: 4px;
+  border-radius: calc(var(--radius-md) + 4px);
+  background-color: var(--color-surface-dark);
+  border: var(--border-width-thin) solid var(--color-border-dark);
+}
+
+.security-matrix__role-indicator {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  border-radius: var(--radius-md);
+  background-color: var(--color-pure-white);
+  box-shadow: var(--shadow-xs);
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, width, height;
+  transition:
+    transform 260ms var(--ease-emphasized),
+    width 260ms var(--ease-emphasized),
+    height 260ms var(--ease-emphasized),
+    opacity var(--transition-fast);
+}
+
+.security-matrix__roles[data-indicator-ready='true']
+  .security-matrix__role-indicator {
+  opacity: 1;
+}
+
+.security-matrix__role-btn {
+  position: relative;
+  z-index: 1;
+  min-height: var(--control-height-sm);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-md);
+  border: var(--border-width-thin) solid transparent;
+  background-color: transparent;
+  font-size: var(--text-caption);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--leading-ui);
+  color: var(--color-text-inverse-secondary);
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    color var(--transition-fast),
+    background-color var(--transition-fast),
+    border-color var(--transition-fast);
+}
+
+.security-matrix__role-btn.is-selected {
+  background-color: var(--color-pure-white);
+  border-color: var(--color-pure-white);
+  color: var(--color-obsidian);
+}
+
+.security-matrix__roles[data-indicator-ready='true']
+  .security-matrix__role-btn.is-selected {
+  background-color: transparent;
+  border-color: transparent;
+}
+
+/* Permission Matrix Rows */
+.security-matrix__rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.security-matrix__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface-dark);
+  border: var(--border-width-thin) solid var(--color-border-dark);
+  transition:
+    border-color var(--transition-fast),
+    background-color var(--transition-fast),
+    opacity var(--transition-fast);
+}
+
+.security-matrix__row--restricted {
+  opacity: 0.78;
+}
+
+.security-matrix__row-info {
+  flex: 1 1 240px;
+  min-width: 0;
+}
+
+.security-matrix__capability {
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--leading-ui);
+  color: var(--color-pure-white);
+}
+
+.security-matrix__scope {
+  margin-top: 2px;
+  font-size: var(--text-caption);
+  line-height: var(--leading-caption);
+  color: var(--color-text-inverse-secondary);
+}
+
+/* Monochrome Access Tier Pill */
+.security-matrix__access {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px;
+  border-radius: var(--radius-full);
+  background-color: var(--color-obsidian);
+  border: var(--border-width-thin) solid var(--color-border-dark-strong);
+  font-size: 0.6875rem;
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.35;
+  color: var(--color-pure-white);
+  white-space: nowrap;
+}
+
+.security-matrix__access.is-right {
+  animation: securityBadgeRight 220ms var(--ease-emphasized) both;
+}
+
+.security-matrix__access.is-left {
+  animation: securityBadgeLeft 220ms var(--ease-emphasized) both;
+}
+
+.security-matrix__access-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: var(--radius-full);
+  flex-shrink: 0;
+}
+
+.security-matrix__access--elevated {
+  background-color: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.36);
+  color: var(--color-pure-white);
+}
+
+.security-matrix__access--elevated .security-matrix__access-dot {
+  background-color: var(--color-pure-white);
+}
+
+.security-matrix__access--standard {
+  background-color: var(--color-obsidian);
+  border-color: var(--color-border-dark-strong);
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.security-matrix__access--standard .security-matrix__access-dot {
+  background-color: rgba(255, 255, 255, 0.55);
+}
+
+.security-matrix__access--restricted {
+  background-color: transparent;
+  border-color: var(--color-border-dark);
+  color: var(--color-text-inverse-secondary);
+}
+
+.security-matrix__access--restricted .security-matrix__access-dot {
+  background-color: transparent;
+  border: 1px solid var(--color-text-inverse-secondary);
+}
+
+.security-matrix__honesty {
+  padding-top: var(--space-3);
+  border-top: var(--border-width-thin) solid var(--color-divider-dark);
+  font-size: 0.6875rem;
+  line-height: var(--leading-sm);
+  color: var(--color-text-inverse-secondary);
+}
+
+/* ==========================================================================
+   Fine-Pointer Hover States (No Sticky Touch Hover)
+   ========================================================================== */
+
+@media (hover: hover) and (pointer: fine) {
+  .features-security__pillar:hover {
+    transform: translateY(-1px);
+    border-color: var(--color-border-hover);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .features-security__pillar:hover .features-security__pillar-icon {
+    background-color: var(--color-obsidian);
+    border-color: var(--color-obsidian);
+    color: var(--color-pure-white);
+  }
+
+  .security-matrix:hover {
+    border-color: var(--color-border-dark-strong);
+  }
+
+  .security-matrix__role-btn:hover:not(.is-selected) {
+    color: var(--color-pure-white);
+  }
+
+  .security-matrix__row:hover {
+    border-color: var(--color-border-dark-strong);
+    background-color: var(--color-surface-dark-elevated);
+    opacity: 1;
+  }
+}
+
+/* ==========================================================================
+   Keyframes
+   ========================================================================== */
+
+@keyframes securityBadgeRight {
+  from {
+    opacity: 0;
+    transform: translate3d(5px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes securityBadgeLeft {
+  from {
+    opacity: 0;
+    transform: translate3d(-5px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* ==========================================================================
+   Responsive & Reduced Motion
+   ========================================================================== */
+
+@media (max-width: 1023px) {
+  .features-security__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .features-security__narrative,
+  .features-security__inspector {
+    grid-column: auto;
+  }
+}
+
+@media (max-width: 520px) {
+  .security-matrix__roles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .security-matrix__glow,
+  .security-matrix__role-indicator {
+    display: none;
+  }
+
+  .security-matrix__roles[data-indicator-ready='true']
+    .security-matrix__role-btn.is-selected {
+    background-color: var(--color-pure-white);
+    border-color: var(--color-pure-white);
+  }
+
+  .security-matrix__access.is-right,
+  .security-matrix__access.is-left {
+    animation: none;
+  }
+
+  .features-security__pillar:hover {
+    transform: none;
+  }
+}

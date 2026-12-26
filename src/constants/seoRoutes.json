@@ -26,6 +26,16 @@
       "priority": "0.9"
     },
     {
+      "path": "/features",
+      "title": "Features | FOSTER — Work Better. Grow Together.",
+      "description": "Explore the communication, collaboration, meetings and productivity capabilities planned for the FOSTER ecosystem.",
+      "robots": "index, follow",
+      "ogType": "website",
+      "schemaType": "WebPage",
+      "changefreq": "weekly",
+      "priority": "0.9"
+    },
+    {
       "path": "/about",
       "title": "About — FOSTER",
       "description": "Learn why FOSTER exists, the mission behind connecting conversations and teamwork, and the product principles guiding its development.",

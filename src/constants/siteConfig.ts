@@ -10,6 +10,7 @@ export const siteConfig = {
   routes: {
     home: '/',
     products: '/products',
+    features: '/features',
     about: '/about',
     download: '/download',
     contact: '/contact',

@@ -10,6 +10,9 @@ import { Home } from './pages/Home/Home';
 const Products = lazy(() =>
   import('./pages/Products/Products').then((m) => ({ default: m.Products })),
 );
+const Features = lazy(() =>
+  import('./pages/Features/Features').then((m) => ({ default: m.Features })),
+);
 const About = lazy(() =>
   import('./pages/About/About').then((m) => ({ default: m.About })),
 );
@@ -51,6 +54,14 @@ export function App() {
             element={
               <Suspense fallback={<RouteLoader />}>
                 <Products />
+              </Suspense>
+            }
+          />
+          <Route
+            path={siteConfig.routes.features}
+            element={
+              <Suspense fallback={<RouteLoader />}>
+                <Features />
               </Suspense>
             }
           />
