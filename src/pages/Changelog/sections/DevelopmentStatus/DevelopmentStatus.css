@@ -1,0 +1,89 @@
+.dev-status {
+  padding-block: var(--section-padding-xl);
+  border-bottom: var(--border-width-thin) solid var(--color-border-subtle);
+}
+
+.dev-status__grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.dev-status-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  border-radius: var(--radius-xl);
+  border: var(--border-width-thin) solid var(--color-border-subtle);
+  background-color: var(--color-surface-primary);
+  text-align: left;
+  min-width: 0;
+  transition:
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+
+.dev-status-card:hover {
+  border-color: var(--color-border-hover);
+  box-shadow: var(--shadow-sm);
+}
+
+.dev-status-card.is-selected {
+  border-color: var(--color-obsidian);
+  border-width: var(--border-width-medium);
+  box-shadow: var(--shadow-md);
+}
+
+.dev-status-card__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  width: 100%;
+}
+
+.dev-status-card__count {
+  font-size: 0.6875rem;
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-secondary);
+}
+
+.dev-status-card__title {
+  font-size: var(--text-h4);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
+}
+
+.dev-status-card__desc {
+  font-size: var(--text-caption);
+  line-height: var(--leading-body);
+  color: var(--color-text-secondary);
+}
+
+.dev-status-card__action {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: auto;
+  padding-top: var(--space-3);
+  border-top: var(--border-width-thin) solid var(--color-border-subtle);
+  width: 100%;
+  font-size: 0.6875rem;
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-obsidian);
+}
+
+@media (max-width: 1023px) {
+  .dev-status__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .dev-status__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

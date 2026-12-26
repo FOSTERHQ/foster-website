@@ -13,6 +13,7 @@ export const siteConfig = {
     features: '/features',
     solutions: '/solutions',
     resources: '/resources',
+    changelog: '/changelog',
     about: '/about',
     download: '/download',
     contact: '/contact',

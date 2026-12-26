@@ -1,0 +1,91 @@
+.changelog-page {
+  width: 100%;
+  background-color: var(--color-surface-primary);
+}
+
+.changelog-section__inner {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(var(--space-8), 1.5rem + 2vw, var(--space-12));
+}
+
+.changelog-section__header {
+  max-width: 720px;
+}
+
+.changelog-timeline-section {
+  padding-block: var(--section-padding-xl);
+  border-bottom: var(--border-width-thin) solid var(--color-border-subtle);
+}
+
+/* Monochrome status & category tokens */
+.changelog-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: var(--radius-full);
+  font-size: 0.6875rem;
+  font-weight: var(--font-weight-semibold);
+  white-space: nowrap;
+}
+
+.changelog-status-badge__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-full);
+  background-color: currentColor;
+  flex-shrink: 0;
+}
+
+.changelog-status-badge--dev {
+  background-color: var(--color-obsidian);
+  color: var(--color-pure-white);
+}
+
+.changelog-status-badge--prep {
+  background-color: var(--color-surface-secondary);
+  border: var(--border-width-thin) solid var(--color-border-strong);
+  color: var(--color-obsidian);
+}
+
+.changelog-status-badge--planned {
+  background-color: transparent;
+  border: var(--border-width-thin) solid var(--color-border-subtle);
+  color: var(--color-text-secondary);
+}
+
+.changelog-status-badge--announced {
+  background-color: var(--color-soft-grey);
+  color: var(--color-obsidian);
+}
+
+.surface-obsidian .changelog-status-badge--dev,
+.tilt-card--tone-obsidian .changelog-status-badge--dev,
+.tilt-card--tone-dark .changelog-status-badge--dev {
+  background-color: var(--color-pure-white);
+  color: var(--color-obsidian);
+}
+
+.surface-obsidian .changelog-status-badge--prep,
+.tilt-card--tone-obsidian .changelog-status-badge--prep,
+.tilt-card--tone-dark .changelog-status-badge--prep {
+  background-color: var(--color-surface-dark);
+  border: var(--border-width-thin) solid var(--color-border-dark-strong);
+  color: var(--color-pure-white);
+}
+
+.surface-obsidian .changelog-status-badge--planned,
+.tilt-card--tone-obsidian .changelog-status-badge--planned,
+.tilt-card--tone-dark .changelog-status-badge--planned {
+  background-color: transparent;
+  border: var(--border-width-thin) solid var(--color-border-dark);
+  color: var(--color-muted-grey);
+}
+
+.surface-obsidian .changelog-status-badge--announced,
+.tilt-card--tone-obsidian .changelog-status-badge--announced,
+.tilt-card--tone-dark .changelog-status-badge--announced {
+  background-color: rgba(255, 255, 255, 0.14);
+  color: var(--color-pure-white);
+}

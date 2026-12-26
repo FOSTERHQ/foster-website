@@ -147,6 +147,20 @@ export const mainNavItems: readonly NavItem[] = [
             'Clear answers on FOSTER desktop plans, team use cases, and availability.',
           path: `${siteConfig.routes.resources}#resources-faq`,
         },
+        {
+          id: 'changelog',
+          label: 'Changelog',
+          description:
+            'Follow ongoing development milestones, updates, and platform announcements.',
+          path: siteConfig.routes.changelog,
+        },
+        {
+          id: 'platform-info',
+          label: 'Platform Directory',
+          description:
+            'Navigate directly across FOSTER product, solutions, download, and contact pages.',
+          path: `${siteConfig.routes.resources}#platform-info`,
+        },
       ],
       footerLink: {
         label: 'Resources Hub',

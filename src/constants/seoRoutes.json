@@ -56,6 +56,16 @@
       "priority": "0.9"
     },
     {
+      "path": "/changelog",
+      "title": "Changelog | FOSTER — Work Better. Grow Together.",
+      "description": "Follow FOSTER's development journey, product announcements, improvements and platform updates.",
+      "robots": "index, follow",
+      "ogType": "website",
+      "schemaType": "WebPage",
+      "changefreq": "weekly",
+      "priority": "0.8"
+    },
+    {
       "path": "/about",
       "title": "About — FOSTER",
       "description": "Learn why FOSTER exists, the mission behind connecting conversations and teamwork, and the product principles guiding its development.",
