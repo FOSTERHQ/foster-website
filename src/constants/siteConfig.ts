@@ -11,6 +11,7 @@ export const siteConfig = {
     home: '/',
     products: '/products',
     features: '/features',
+    solutions: '/solutions',
     about: '/about',
     download: '/download',
     contact: '/contact',

@@ -61,13 +61,56 @@ export const mainNavItems: readonly NavItem[] = [
   {
     id: 'solutions',
     label: 'Solutions',
-    isPlanned: true,
-    plannedInfo: {
-      statusLabel: 'Planned section',
-      description:
-        'Tailored workflows by team and organization size are planned for a future release.',
-      nextLabel: 'Explore Products',
-      nextPath: siteConfig.routes.products,
+    path: siteConfig.routes.solutions,
+    dropdown: {
+      items: [
+        {
+          id: 'individuals',
+          label: 'Individuals',
+          description:
+            'Direct messaging, clean threads, and personal workspace organization.',
+          path: `${siteConfig.routes.solutions}#individuals`,
+        },
+        {
+          id: 'startups',
+          label: 'Startups',
+          description:
+            'Fast, centralized team spaces and shared execution from day one.',
+          path: `${siteConfig.routes.solutions}#startups`,
+        },
+        {
+          id: 'small-teams',
+          label: 'Small Teams',
+          description:
+            'Connected group chats, tasks, meetings, and shared files in one rhythm.',
+          path: `${siteConfig.routes.solutions}#small-teams`,
+        },
+        {
+          id: 'growing-businesses',
+          label: 'Growing Businesses',
+          description:
+            'Multi-department workspaces, clear roles, and cross-team coordination.',
+          path: `${siteConfig.routes.solutions}#growing-businesses`,
+        },
+        {
+          id: 'enterprises',
+          label: 'Enterprises',
+          description:
+            'Structured organization-level workspaces, invitations, and permissions.',
+          path: `${siteConfig.routes.solutions}#enterprises`,
+        },
+        {
+          id: 'solutions-ecosystem',
+          label: 'Connected Ecosystem',
+          description:
+            'See how communication, teams, meetings, and productivity unify.',
+          path: `${siteConfig.routes.solutions}#solutions-ecosystem`,
+        },
+      ],
+      footerLink: {
+        label: 'Explore all solutions',
+        path: siteConfig.routes.solutions,
+      },
     },
   },
   {

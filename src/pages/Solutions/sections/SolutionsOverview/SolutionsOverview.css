@@ -1,0 +1,219 @@
+.solutions-overview {
+  padding-block: var(--section-padding-xl);
+  border-bottom: var(--border-width-thin) solid var(--color-border-subtle);
+}
+
+.solutions-overview__bento {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.overview-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-5);
+  padding: clamp(var(--space-5), 1rem + 1vw, var(--space-6));
+  border-radius: var(--radius-xl);
+  border: var(--border-width-thin) solid var(--color-border-subtle);
+  background-color: var(--color-surface-primary);
+  min-width: 0;
+  transition:
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+
+.overview-card:hover {
+  border-color: var(--color-border-hover);
+  box-shadow: var(--shadow-md);
+}
+
+/* Asymmetric editorial grid proportions so categories never read like 5 identical cards */
+.overview-card--individuals {
+  grid-column: span 5;
+}
+
+.overview-card--startups {
+  grid-column: span 7;
+}
+
+.overview-card--small-teams,
+.overview-card--growing-businesses,
+.overview-card--enterprises {
+  grid-column: span 4;
+}
+
+.overview-card--tone-obsidian {
+  background-color: var(--color-obsidian);
+  border-color: var(--color-border-dark);
+  color: var(--color-pure-white);
+  box-shadow: var(--shadow-dark-lg);
+}
+
+.overview-card--tone-obsidian:hover {
+  border-color: var(--color-border-dark-strong);
+  box-shadow: var(--shadow-dark-lg);
+}
+
+.overview-card--tone-subtle {
+  background-color: var(--color-surface-secondary);
+}
+
+.overview-card--tone-architectural {
+  border-width: var(--border-width-medium);
+  border-color: var(--color-obsidian);
+}
+
+.overview-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.overview-card__index {
+  font-size: var(--text-caption);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: var(--tracking-eyebrow);
+  color: var(--color-text-secondary);
+}
+
+.overview-card--tone-obsidian .overview-card__index {
+  color: var(--color-muted-grey);
+}
+
+.overview-card__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface-secondary);
+  border: var(--border-width-thin) solid var(--color-border-subtle);
+  color: var(--color-obsidian);
+}
+
+.overview-card--tone-obsidian .overview-card__icon {
+  background-color: var(--color-surface-dark);
+  border-color: var(--color-border-dark-strong);
+  color: var(--color-pure-white);
+}
+
+.overview-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.overview-card__tagline {
+  font-size: 0.6875rem;
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+  color: var(--color-text-secondary);
+}
+
+.overview-card--tone-obsidian .overview-card__tagline {
+  color: var(--color-muted-grey);
+}
+
+.overview-card__title {
+  font-size: var(--text-h3);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--leading-h3);
+  color: var(--color-text-primary);
+}
+
+.overview-card--tone-obsidian .overview-card__title {
+  color: var(--color-pure-white);
+}
+
+.overview-card__description {
+  font-size: var(--text-sm);
+  line-height: var(--leading-body);
+  color: var(--color-text-secondary);
+}
+
+.overview-card--tone-obsidian .overview-card__description {
+  color: var(--color-soft-grey);
+}
+
+.overview-card__footer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding-top: var(--space-4);
+  border-top: var(--border-width-thin) solid var(--color-border-subtle);
+}
+
+.overview-card--tone-obsidian .overview-card__footer {
+  border-top-color: var(--color-border-dark);
+}
+
+.overview-card__use-case {
+  font-size: var(--text-caption);
+  color: var(--color-text-secondary);
+}
+
+.overview-card--tone-obsidian .overview-card__use-case {
+  color: var(--color-muted-grey);
+}
+
+.overview-card__jump {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: var(--control-height-sm);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-md);
+  border: var(--border-width-thin) solid var(--color-border-subtle);
+  background-color: var(--color-surface-secondary);
+  font-size: var(--text-caption);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast);
+}
+
+.overview-card__jump:hover {
+  background-color: var(--color-hover-light);
+  border-color: var(--color-border-hover);
+}
+
+.overview-card--tone-obsidian .overview-card__jump {
+  border-color: var(--color-border-dark-strong);
+  background-color: var(--color-surface-dark);
+  color: var(--color-pure-white);
+}
+
+.overview-card--tone-obsidian .overview-card__jump:hover {
+  background-color: var(--color-hover-dark);
+}
+
+@media (max-width: 1023px) {
+  .overview-card--individuals,
+  .overview-card--startups,
+  .overview-card--small-teams,
+  .overview-card--growing-businesses {
+    grid-column: span 6;
+  }
+
+  .overview-card--enterprises {
+    grid-column: span 12;
+  }
+}
+
+@media (max-width: 680px) {
+  .overview-card--individuals,
+  .overview-card--startups,
+  .overview-card--small-teams,
+  .overview-card--growing-businesses,
+  .overview-card--enterprises {
+    grid-column: span 12;
+  }
+}
