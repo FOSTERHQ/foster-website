@@ -1,0 +1,24 @@
+.foster-auth-footer {
+  padding-top: var(--space-4);
+  border-top: var(--border-width-thin) solid var(--color-soft-grey);
+  text-align: center;
+}
+
+.foster-auth-footer__text {
+  margin: 0;
+  font-size: var(--text-body-sm);
+  color: var(--color-text-secondary);
+}
+
+.foster-auth-footer__link {
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-obsidian);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--color-muted-grey);
+  transition: text-decoration-color var(--transition-fast);
+}
+
+.foster-auth-footer__link:hover {
+  text-decoration-color: var(--color-obsidian);
+}

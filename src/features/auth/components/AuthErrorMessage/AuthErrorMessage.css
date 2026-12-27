@@ -1,0 +1,45 @@
+.foster-auth-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+}
+
+.foster-auth-alert--error {
+  border: var(--border-width-thin) solid var(--color-obsidian);
+  background-color: var(--color-surface-secondary);
+  color: var(--color-obsidian);
+}
+
+.foster-auth-alert__icon {
+  padding-top: 2px;
+  flex-shrink: 0;
+}
+
+.foster-auth-alert__body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.foster-auth-alert__title {
+  margin: 0;
+  font-size: var(--text-body-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-obsidian);
+}
+
+.foster-auth-alert__text {
+  margin: 0;
+  font-size: var(--text-body-sm);
+  line-height: var(--leading-sm);
+  color: var(--color-obsidian);
+}
+
+.foster-auth-alert__ref {
+  margin: 0;
+  font-size: var(--text-caption);
+  color: var(--color-text-secondary);
+}

@@ -1,0 +1,98 @@
+/* ==========================================================================
+   FOSTER Authentication Portal — Shared Feature Tokens & Layout Primitives
+   ========================================================================== */
+
+.foster-auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.foster-auth-form__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.foster-auth-form__inline-link {
+  font-size: var(--text-body-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-obsidian);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--color-muted-grey);
+  transition: text-decoration-color var(--transition-fast);
+}
+
+.foster-auth-form__inline-link:hover {
+  text-decoration-color: var(--color-obsidian);
+}
+
+.foster-auth-rules {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface-secondary);
+  border: var(--border-width-thin) solid var(--color-soft-grey);
+}
+
+.foster-auth-rules__item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-caption);
+  color: var(--color-text-secondary);
+  line-height: var(--leading-caption);
+}
+
+.foster-auth-rules__item.is-met {
+  color: var(--color-obsidian);
+  font-weight: var(--font-weight-medium);
+}
+
+.foster-auth-rules__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-full);
+  background-color: var(--color-muted-grey);
+  flex-shrink: 0;
+}
+
+.foster-auth-rules__item.is-met .foster-auth-rules__dot {
+  background-color: var(--color-obsidian);
+}
+
+.foster-auth-consent {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  font-size: var(--text-caption);
+  line-height: var(--leading-sm);
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+
+.foster-auth-consent__checkbox {
+  margin-top: 2px;
+  width: 16px;
+  height: 16px;
+  accent-color: var(--color-obsidian);
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.foster-auth-meta-note {
+  font-size: var(--text-caption);
+  line-height: var(--leading-sm);
+  color: var(--color-text-secondary);
+}
+
+@media (max-width: 520px) {
+  .foster-auth-rules {
+    grid-template-columns: 1fr;
+  }
+}

@@ -18,6 +18,7 @@ import type { NavItem } from '../../data/navigationData';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
 import { useScrollPosition } from '../../hooks/useScrollPosition';
 import { useSmoothScroll } from '../../hooks/useSmoothScroll';
+import { useAuth } from '../../features/auth/hooks/useAuth';
 import { Button } from '../Button/Button';
 import { Container } from '../Container/Container';
 import { Logo } from '../Logo/Logo';
@@ -73,6 +74,7 @@ export function Header() {
   const { pathname, hash } = useLocation();
   const { isScrolled } = useScrollPosition();
   const { lockScroll, unlockScroll, scrollTo } = useSmoothScroll();
+  const { status, user } = useAuth();
   const isMobile = useMediaQuery('(max-width: 900px)');
 
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -470,7 +472,9 @@ export function Header() {
     .filter(Boolean)
     .join(' ');
 
-  const isSignInOpen = effectiveDropdownId === headerSignIn.id;
+  const isSignedIn = status === 'authenticated' && Boolean(user);
+  const authActionLabel = isSignedIn ? headerSignIn.accountLabel : headerSignIn.label;
+  const authActionPath = isSignedIn ? headerSignIn.accountPath : headerSignIn.path;
 
   return (
     <header ref={headerRef} className={headerClasses}>
@@ -736,75 +740,15 @@ export function Header() {
                 </nav>
 
                 <div className="foster-header__actions">
-                  <div
-                    ref={(node) => {
-                      menuWrapperRefs.current[headerSignIn.id] = node;
-                    }}
-                    className="foster-header__action-popover"
+                  <Button
+                    to={authActionPath}
+                    variant="ghost"
+                    size="sm"
+                    aria-current={pathname === authActionPath ? 'page' : undefined}
+                    onClick={closeDesktopDropdown}
                   >
-                    <button
-                      ref={(node) => {
-                        menuTriggerRefs.current[headerSignIn.id] = node;
-                      }}
-                      type="button"
-                      className={`foster-button foster-button--ghost foster-button--sm ${
-                        isSignInOpen ? 'is-open' : ''
-                      }`}
-                      aria-expanded={isSignInOpen}
-                      aria-controls="header-planned-sign-in"
-                      aria-haspopup="dialog"
-                      onClick={() => toggleDesktopDropdown(headerSignIn.id)}
-                    >
-                      <span className="foster-button__label">
-                        {headerSignIn.label}
-                      </span>
-                    </button>
-
-                    <div
-                      className={`foster-header__notice-anchor foster-header__notice-anchor--end ${
-                        isSignInOpen ? 'is-open' : ''
-                      }`}
-                      aria-hidden={!isSignInOpen}
-                    >
-                      <div
-                        ref={(node) => {
-                          menuPanelRefs.current[headerSignIn.id] = node;
-                        }}
-                        id="header-planned-sign-in"
-                        role="dialog"
-                        aria-label="Sign in status"
-                        className="foster-header__notice-panel"
-                        data-lenis-prevent=""
-                      >
-                        <span className="foster-header__notice-status">
-                          <span
-                            className="foster-header__notice-dot"
-                            aria-hidden="true"
-                          />
-                          {headerSignIn.plannedInfo.statusLabel}
-                        </span>
-                        <p className="foster-header__notice-desc">
-                          {headerSignIn.plannedInfo.description}
-                        </p>
-                        <div className="foster-header__notice-footer">
-                          <Link
-                            to={headerSignIn.plannedInfo.nextPath}
-                            tabIndex={isSignInOpen ? undefined : -1}
-                            className="foster-header__notice-link"
-                            onClick={closeDesktopDropdown}
-                          >
-                            <span>{headerSignIn.plannedInfo.nextLabel}</span>
-                            <ArrowRight
-                              size={14}
-                              strokeWidth={1.75}
-                              className="foster-header__notice-arrow"
-                              aria-hidden="true"
-                            />
-                          </Link>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
+                    {authActionLabel}
+                  </Button>
 
                   <Button
                     to={headerCta.path}
@@ -1050,54 +994,17 @@ export function Header() {
             </ul>
 
             <div className="foster-header__mobile-actions">
-              <div className="foster-header__mobile-signin">
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="lg"
-                  fullWidth
-                  tabIndex={effectiveMenuOpen ? undefined : -1}
-                  aria-expanded={effectiveMobileExpandedId === headerSignIn.id}
-                  aria-controls="mobile-planned-sign-in"
-                  onClick={() => toggleMobileAccordion(headerSignIn.id)}
-                >
-                  {headerSignIn.label}
-                </Button>
-
-                <div
-                  id="mobile-planned-sign-in"
-                  className={`foster-header__mobile-accordion ${
-                    effectiveMobileExpandedId === headerSignIn.id
-                      ? 'is-expanded'
-                      : ''
-                  }`}
-                  aria-hidden={effectiveMobileExpandedId !== headerSignIn.id}
-                >
-                  <div className="foster-header__mobile-accordion-inner">
-                    <div className="foster-header__mobile-planned-note foster-header__mobile-planned-note--action">
-                      <p>{headerSignIn.plannedInfo.description}</p>
-                      <Link
-                        to={headerSignIn.plannedInfo.nextPath}
-                        tabIndex={
-                          effectiveMobileExpandedId === headerSignIn.id
-                            ? undefined
-                            : -1
-                        }
-                        className="foster-header__notice-link"
-                        onClick={closeMobileMenu}
-                      >
-                        <span>{headerSignIn.plannedInfo.nextLabel}</span>
-                        <ArrowRight
-                          size={14}
-                          strokeWidth={1.75}
-                          className="foster-header__notice-arrow"
-                          aria-hidden="true"
-                        />
-                      </Link>
-                    </div>
-                  </div>
-                </div>
-              </div>
+              <Button
+                to={authActionPath}
+                variant="outline"
+                size="lg"
+                fullWidth
+                tabIndex={effectiveMenuOpen ? undefined : -1}
+                aria-current={pathname === authActionPath ? 'page' : undefined}
+                onClick={closeMobileMenu}
+              >
+                {authActionLabel}
+              </Button>
 
               <Button
                 to={headerCta.path}

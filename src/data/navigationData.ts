@@ -178,14 +178,9 @@ export const mainNavItems: readonly NavItem[] = [
 export const headerSignIn = {
   id: 'sign-in',
   label: 'Sign in',
-  isPlanned: true,
-  plannedInfo: {
-    statusLabel: 'Planned access',
-    description:
-      'FOSTER workspace sign-in will open alongside the desktop application release.',
-    nextLabel: 'View platform status',
-    nextPath: siteConfig.routes.download,
-  },
+  path: siteConfig.routes.authLogin,
+  accountLabel: 'Account',
+  accountPath: siteConfig.routes.authAuthenticated,
 } as const;
 
 export const headerCta = {

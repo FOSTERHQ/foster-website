@@ -1,0 +1,62 @@
+.foster-google-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+}
+
+.foster-google-wrap.is-disabled {
+  opacity: var(--opacity-disabled);
+  pointer-events: none;
+}
+
+.foster-google-slot {
+  width: 100%;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.foster-google-loading {
+  font-size: var(--text-caption);
+  color: var(--color-text-secondary);
+}
+
+.foster-google-error {
+  margin: 0;
+  font-size: var(--text-caption);
+  color: var(--color-obsidian);
+  text-align: center;
+}
+
+.foster-google-unconfigured {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  border: var(--border-width-thin) dashed var(--color-border-hover);
+  background-color: var(--color-surface-secondary);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.foster-google-unconfigured__title {
+  margin: 0;
+  font-size: var(--text-body-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-obsidian);
+}
+
+.foster-google-unconfigured__desc {
+  margin: 0;
+  font-size: var(--text-caption);
+  line-height: var(--leading-sm);
+  color: var(--color-text-secondary);
+}
+
+.foster-google-unconfigured code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.75em;
+  color: var(--color-obsidian);
+}

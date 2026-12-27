@@ -134,6 +134,76 @@
       "schemaType": "WebPage",
       "changefreq": "yearly",
       "priority": "0.4"
+    },
+    {
+      "path": "/auth/login",
+      "title": "Sign In — FOSTER",
+      "description": "Sign in to your FOSTER account using email and password or Google Identity Services.",
+      "robots": "index, follow",
+      "ogType": "website",
+      "schemaType": "WebPage",
+      "changefreq": "monthly",
+      "priority": "0.6"
+    },
+    {
+      "path": "/auth/register",
+      "title": "Create Account — FOSTER",
+      "description": "Create your FOSTER account using email verification or Google Identity Services.",
+      "robots": "index, follow",
+      "ogType": "website",
+      "schemaType": "WebPage",
+      "changefreq": "monthly",
+      "priority": "0.6"
+    },
+    {
+      "path": "/auth/verify-email",
+      "title": "Verify Email — FOSTER",
+      "description": "Verify your email address to activate your FOSTER account.",
+      "robots": "noindex, nofollow",
+      "ogType": "website",
+      "schemaType": "WebPage",
+      "changefreq": "monthly",
+      "priority": "0.2"
+    },
+    {
+      "path": "/auth/forgot-password",
+      "title": "Forgot Password — FOSTER",
+      "description": "Request password reset instructions for your FOSTER account.",
+      "robots": "noindex, nofollow",
+      "ogType": "website",
+      "schemaType": "WebPage",
+      "changefreq": "monthly",
+      "priority": "0.2"
+    },
+    {
+      "path": "/auth/reset-password",
+      "title": "Reset Password — FOSTER",
+      "description": "Reset your FOSTER account password using a single-use recovery token.",
+      "robots": "noindex, nofollow",
+      "ogType": "website",
+      "schemaType": "WebPage",
+      "changefreq": "monthly",
+      "priority": "0.2"
+    },
+    {
+      "path": "/auth/callback",
+      "title": "Completing Sign In — FOSTER",
+      "description": "Completing authentication with FOSTER identity services.",
+      "robots": "noindex, nofollow",
+      "ogType": "website",
+      "schemaType": "WebPage",
+      "changefreq": "monthly",
+      "priority": "0.1"
+    },
+    {
+      "path": "/auth/authenticated",
+      "title": "Account Confirmed — FOSTER",
+      "description": "Your FOSTER account is signed in and ready for FOSTER Desktop.",
+      "robots": "noindex, nofollow",
+      "ogType": "website",
+      "schemaType": "WebPage",
+      "changefreq": "monthly",
+      "priority": "0.1"
     }
   ]
 }

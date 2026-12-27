@@ -19,9 +19,15 @@ Official corporate marketing and product showcase website for **FOSTER** — *Wo
 ```bash
 npm run dev      # Start Vite development server
 npm run lint     # Run ESLint across the repository
+npm test         # Run Vitest unit & security test suites
 npm run build    # Type-check with tsc -b and build production bundle
 npm run preview  # Preview the production build locally
+npm run test:e2e # Run Chromium Playwright auth portal E2E (requires PostgreSQL & Mailpit)
 ```
+
+## Authentication Portal
+
+See [WEBSITE_AUTHENTICATION_IMPLEMENTATION.md](docs/WEBSITE_AUTHENTICATION_IMPLEMENTATION.md) and [WEBSITE_AUTH_INTEGRATION_MAP.md](docs/WEBSITE_AUTH_INTEGRATION_MAP.md) for the `/auth/*` authentication portal architecture, `HttpOnly` cookie + CSRF browser session model, Google Identity Services setup, and verification steps.
 
 ## Project Structure
 

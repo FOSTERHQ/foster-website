@@ -21,6 +21,13 @@ export const siteConfig = {
     privacyPolicy: '/privacy-policy',
     termsOfService: '/terms-of-service',
     cookiePolicy: '/cookie-policy',
+    authLogin: '/auth/login',
+    authRegister: '/auth/register',
+    authVerifyEmail: '/auth/verify-email',
+    authForgotPassword: '/auth/forgot-password',
+    authResetPassword: '/auth/reset-password',
+    authCallback: '/auth/callback',
+    authAuthenticated: '/auth/authenticated',
   },
   brandAssets: {
     logoDark: '/brand/foster-logo.svg',
