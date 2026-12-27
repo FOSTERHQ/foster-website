@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { RefreshCw } from 'lucide-react';
 import { Button } from '../../../../components/Button/Button';
 import { AuthCard } from '../../components/AuthCard';
@@ -12,14 +12,21 @@ import { VerificationNotice } from '../../components/VerificationNotice';
 import { useAuth } from '../../hooks/useAuth';
 import { ApiClientError } from '../../services/apiClient';
 import { validateEmailAddress } from '../../utils/authValidation';
+import {
+  appendDesktopHandoffQuery,
+  parseDesktopHandoffParams,
+} from '../../utils/desktopHandoff';
 import '../../styles/auth.css';
 
 const DEFAULT_RESEND_COOLDOWN_SECONDS = 60;
 
 export function VerifyEmail() {
+  const location = useLocation();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const { pendingEmail, user, verifyEmail, resendVerification, clearError } = useAuth();
+  const { pendingEmail, user, desktopHandoff, verifyEmail, resendVerification, clearError } =
+    useAuth();
+  const activeHandoff = parseDesktopHandoffParams(location.search) ?? desktopHandoff;
 
   const initialQueryToken = searchParams.get('token') ?? '';
   const [tokenInput, setTokenInput] = useState(initialQueryToken);
@@ -158,7 +165,9 @@ export function VerifyEmail() {
             type="button"
             variant="primary"
             fullWidth
-            onClick={() => void navigate('/auth/login?verified=1')}
+            onClick={() =>
+              void navigate(appendDesktopHandoffQuery('/auth/login?verified=1', activeHandoff))
+            }
           >
             Continue to Sign In
           </Button>
@@ -229,15 +238,25 @@ export function VerifyEmail() {
       )}
 
       <div className="foster-auth-form__row">
-        <Link to="/auth/login" className="foster-auth-form__inline-link">
+        <Link
+          to={appendDesktopHandoffQuery('/auth/login', activeHandoff)}
+          className="foster-auth-form__inline-link"
+        >
           Back to Sign In
         </Link>
-        <Link to="/auth/register" className="foster-auth-form__inline-link">
+        <Link
+          to={appendDesktopHandoffQuery('/auth/register', activeHandoff)}
+          className="foster-auth-form__inline-link"
+        >
           Register a different email
         </Link>
       </div>
 
-      <AuthFooter prompt="Already verified?" linkLabel="Sign in" to="/auth/login" />
+      <AuthFooter
+        prompt="Already verified?"
+        linkLabel="Sign in"
+        to={appendDesktopHandoffQuery('/auth/login', activeHandoff)}
+      />
     </AuthCard>
   );
 }

@@ -1,3 +1,5 @@
+import type { DesktopHandoffParams } from '../utils/desktopHandoff';
+
 export type AuthStatus =
   | 'initializing'
   | 'signed-out'
@@ -62,6 +64,12 @@ export interface AuthMessageOutcome {
   message: string;
 }
 
+export interface DesktopHandoffOutcome {
+  code: string;
+  state: string;
+  expiresIn: number;
+}
+
 export interface ApiErrorDetail {
   field?: string;
   message: string;
@@ -79,6 +87,7 @@ export interface AuthContextValue {
   googleClientId: string | null;
   apiBaseUrl: string | null;
   desktopDownloadUrl: string | null;
+  desktopHandoff: DesktopHandoffParams | null;
   initializeSession: () => Promise<void>;
   register: (payload: RegisterPayload) => Promise<RegisterOutcome>;
   login: (email: string, password: string) => Promise<AuthUser>;
@@ -91,6 +100,8 @@ export interface AuthContextValue {
     mode?: 'auto' | 'login' | 'register',
   ) => Promise<AuthUser>;
   linkGoogleAccount: (idToken: string) => Promise<ConnectedIdentitiesSummary>;
+  issueDesktopAuthCode: (params: DesktopHandoffParams) => Promise<DesktopHandoffOutcome>;
+  clearDesktopHandoff: () => void;
   refreshUser: () => Promise<AuthUser | null>;
   logout: () => Promise<void>;
   clearError: () => void;

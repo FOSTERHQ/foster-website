@@ -12,6 +12,10 @@ import {
   maskEmailAddress,
   validatePasswordPolicy,
 } from '../../src/features/auth/utils/authValidation';
+import {
+  appendDesktopHandoffQuery,
+  parseDesktopHandoffParams,
+} from '../../src/features/auth/utils/desktopHandoff';
 
 function makeJsonResponse(
   body: unknown,
@@ -48,6 +52,7 @@ describe('FOSTER Website Authentication Portal Unit & Security Suites', () => {
     sessionStore.clearSession();
     sessionStore.setCsrfToken('');
     sessionStore.setPendingEmail(null);
+    sessionStore.clearDesktopHandoff();
     window.localStorage.clear();
     window.sessionStorage.clear();
   });
@@ -364,5 +369,112 @@ describe('FOSTER Website Authentication Portal Unit & Security Suites', () => {
     expect(
       await screen.findByText(/If an account exists for that email/i),
     ).toBeInTheDocument();
+  });
+
+  it('validates PKCE desktop handoff parameters and issues single-use desktop authorization code cleanly', async () => {
+    const user = userEvent.setup();
+    const challenge = 'A'.repeat(43);
+    const state = 'desktop-state-token-012345';
+
+    expect(parseDesktopHandoffParams('?desktop_auth=1&callback_port=80')).toBeNull();
+    expect(
+      parseDesktopHandoffParams(
+        `?desktop_auth=1&code_challenge=${challenge}&code_challenge_method=plain&state=${state}&callback_port=54321`,
+      ),
+    ).toBeNull();
+    const parsed = parseDesktopHandoffParams(
+      `?desktop_auth=1&code_challenge=${challenge}&code_challenge_method=S256&state=${state}&callback_port=54321`,
+    );
+    expect(parsed).toEqual({
+      codeChallenge: challenge,
+      codeChallengeMethod: 'S256',
+      state,
+      callbackPort: 54321,
+    });
+    expect(appendDesktopHandoffQuery('/auth/register', parsed)).toContain('callback_port=54321');
+
+    let handoffIssued = 0;
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+      const url = typeof input === 'string' ? input : input.toString();
+      if (url.endsWith('/api/v1/auth/web/csrf')) {
+        return makeJsonResponse({ csrf_token: 'csrf_dk.sig' });
+      }
+      if (url.endsWith('/api/v1/auth/web/refresh')) {
+        return makeJsonResponse(
+          { error: { code: 'NO_ACTIVE_SESSION', message: 'No cookie' } },
+          401,
+        );
+      }
+      if (url.endsWith('/api/v1/auth/web/login')) {
+        return makeJsonResponse({
+          access_token: 'jwt_web_desktop',
+          token_type: 'bearer',
+          expires_in: 900,
+          csrf_token: 'csrf_dk_login.sig',
+          user: {
+            id: 'usr-dk-1',
+            email: 'dk@example.com',
+            display_name: 'Desktop Link User',
+            username: null,
+            bio: null,
+            avatar_url: null,
+            email_verified: true,
+            account_status: 'active',
+            created_at: '2026-12-27T10:00:00Z',
+            last_login_at: '2026-12-27T10:00:00Z',
+          },
+        });
+      }
+      if (url.endsWith('/api/v1/users/me')) {
+        return makeJsonResponse({
+          id: 'usr-dk-1',
+          email: 'dk@example.com',
+          display_name: 'Desktop Link User',
+          username: null,
+          bio: null,
+          avatar_url: null,
+          email_verified: true,
+          account_status: 'active',
+          created_at: '2026-12-27T10:00:00Z',
+          last_login_at: '2026-12-27T10:00:00Z',
+        });
+      }
+      if (url.endsWith('/api/v1/auth/web/identities')) {
+        return makeJsonResponse({ has_password: true, identities: [] });
+      }
+      if (url.endsWith('/api/v1/auth/web/desktop-code')) {
+        handoffIssued += 1;
+        return makeJsonResponse({
+          code: 'opaque-single-use-desktop-code-123456',
+          state,
+          expires_in: 60,
+        });
+      }
+      return makeJsonResponse({}, 404);
+    });
+
+    renderPortalAt(
+      `/auth/login?desktop_auth=1&code_challenge=${challenge}&code_challenge_method=S256&state=${state}&callback_port=54321`,
+    );
+
+    expect(await screen.findByText('FOSTER Desktop Sign-In')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Create an account' })).toHaveAttribute(
+      'href',
+      expect.stringContaining('desktop_auth=1'),
+    );
+
+    await user.type(screen.getByLabelText('Email address'), 'dk@example.com');
+    await user.type(screen.getByLabelText('Password'), 'ValidPassword123');
+    await user.click(screen.getByRole('button', { name: 'Sign In' }));
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Return to FOSTER Desktop' }),
+    ).toBeInTheDocument();
+    expect(handoffIssued).toBe(1);
+    const openLink = screen.getByRole('link', { name: 'Open FOSTER Desktop' });
+    expect(openLink).toHaveAttribute(
+      'href',
+      `http://127.0.0.1:54321/callback?code=opaque-single-use-desktop-code-123456&state=${state}`,
+    );
   });
 });

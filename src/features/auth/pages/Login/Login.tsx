@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { Button } from '../../../../components/Button/Button';
 import { AuthCard } from '../../components/AuthCard';
@@ -15,19 +15,27 @@ import { useAuth } from '../../hooks/useAuth';
 import { ApiClientError } from '../../services/apiClient';
 import { sanitizeReturnTo } from '../../utils/authRedirect';
 import { validateEmailAddress } from '../../utils/authValidation';
+import {
+  appendDesktopHandoffQuery,
+  parseDesktopHandoffParams,
+} from '../../utils/desktopHandoff';
 import '../../styles/auth.css';
 
 export function Login() {
+  const location = useLocation();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const {
     status,
     googleClientId,
+    desktopHandoff,
     initializeSession,
     login,
     authenticateWithGoogle,
     clearError,
   } = useAuth();
+
+  const activeHandoff = parseDesktopHandoffParams(location.search) ?? desktopHandoff;
 
   const [email, setEmail] = useState(() => searchParams.get('email') ?? '');
   const [password, setPassword] = useState('');
@@ -64,10 +72,12 @@ export function Login() {
     try {
       const signedInUser = await login(email, password);
       if (!signedInUser.emailVerified) {
-        void navigate('/auth/verify-email', { replace: true });
+        void navigate(appendDesktopHandoffQuery('/auth/verify-email', activeHandoff), {
+          replace: true,
+        });
         return;
       }
-      void navigate(nextDestination, { replace: true });
+      void navigate(appendDesktopHandoffQuery(nextDestination, activeHandoff), { replace: true });
     } catch (err) {
       if (err instanceof ApiClientError) {
         setSubmitError({
@@ -92,10 +102,12 @@ export function Login() {
     try {
       const signedInUser = await authenticateWithGoogle(idToken, 'login');
       if (!signedInUser.emailVerified) {
-        void navigate('/auth/verify-email', { replace: true });
+        void navigate(appendDesktopHandoffQuery('/auth/verify-email', activeHandoff), {
+          replace: true,
+        });
         return;
       }
-      void navigate(nextDestination, { replace: true });
+      void navigate(appendDesktopHandoffQuery(nextDestination, activeHandoff), { replace: true });
     } catch (err) {
       if (err instanceof ApiClientError) {
         setSubmitError({
@@ -118,8 +130,22 @@ export function Login() {
       <AuthHeader
         eyebrow="FOSTER Account Portal"
         title="Sign in to FOSTER"
-        subtitle="Access your FOSTER identity and prepare your workspace desktop sign-in."
+        subtitle={
+          activeHandoff
+            ? 'Authenticate in this browser portal to sign in automatically inside FOSTER Desktop.'
+            : 'Access your FOSTER identity and prepare your workspace desktop sign-in.'
+        }
       />
+
+      {activeHandoff ? (
+        <div className="foster-auth-desktop-banner" role="status">
+          <p className="foster-auth-desktop-banner__title">FOSTER Desktop Sign-In</p>
+          <p className="foster-auth-desktop-banner__text">
+            Sign in with your FOSTER email or Google account to return directly to the desktop
+            application.
+          </p>
+        </div>
+      ) : null}
 
       {verifiedNotice ? (
         <AuthSuccessMessage
@@ -176,7 +202,10 @@ export function Login() {
 
       {submitError?.code === 'EMAIL_NOT_VERIFIED' ? (
         <div className="foster-auth-form__row">
-          <Link to="/auth/verify-email" className="foster-auth-form__inline-link">
+          <Link
+            to={appendDesktopHandoffQuery('/auth/verify-email', activeHandoff)}
+            className="foster-auth-form__inline-link"
+          >
             Open email verification screen
           </Link>
         </div>
@@ -221,10 +250,16 @@ export function Login() {
         />
 
         <div className="foster-auth-form__row">
-          <Link to="/auth/forgot-password" className="foster-auth-form__inline-link">
+          <Link
+            to={appendDesktopHandoffQuery('/auth/forgot-password', activeHandoff)}
+            className="foster-auth-form__inline-link"
+          >
             Forgot password?
           </Link>
-          <Link to="/auth/verify-email" className="foster-auth-form__inline-link">
+          <Link
+            to={appendDesktopHandoffQuery('/auth/verify-email', activeHandoff)}
+            className="foster-auth-form__inline-link"
+          >
             Verify email
           </Link>
         </div>
@@ -245,7 +280,7 @@ export function Login() {
       <AuthFooter
         prompt="New to FOSTER?"
         linkLabel="Create an account"
-        to="/auth/register"
+        to={appendDesktopHandoffQuery('/auth/register', activeHandoff)}
       />
     </AuthCard>
   );

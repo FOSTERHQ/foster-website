@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
+import { useLocation } from 'react-router-dom';
 import { AuthContext } from './AuthContext';
 import {
   ApiClientError,
@@ -18,6 +19,7 @@ import {
   logoutWebSession,
   refreshWebSession,
   registerAccount,
+  requestDesktopHandoffCode,
   requestPasswordReset,
   resendVerificationEmail,
   verifyEmailToken,
@@ -29,10 +31,15 @@ import type {
   AuthStatus,
   AuthUser,
   ConnectedIdentitiesSummary,
+  DesktopHandoffOutcome,
   RegisterOutcome,
   RegisterPayload,
   VerifyEmailOutcome,
 } from '../types/auth.types';
+import {
+  parseDesktopHandoffParams,
+  type DesktopHandoffParams,
+} from '../utils/desktopHandoff';
 
 const EXPIRED_SESSION_CODES: ReadonlySet<string> = new Set([
   'SESSION_EXPIRED',
@@ -42,10 +49,12 @@ const EXPIRED_SESSION_CODES: ReadonlySet<string> = new Set([
 ]);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
+  const location = useLocation();
   const [status, setStatus] = useState<AuthStatus>('initializing');
   const [user, setUser] = useState<AuthUser | null>(null);
   const [identities, setIdentities] = useState<ConnectedIdentitiesSummary | null>(null);
   const [pendingEmail, setPendingEmailState] = useState<string | null>(null);
+  const [handoffRevision, setHandoffRevision] = useState(0);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [errorCode, setErrorCode] = useState<string | null>(null);
   const [lastRequestId, setLastRequestId] = useState<string | null>(null);
@@ -54,6 +63,28 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const apiBaseUrl = getApiBaseUrl();
   const googleClientId = getGoogleClientId();
   const desktopDownloadUrl = getDesktopDownloadUrl();
+
+  const parsedDesktopHandoff = useMemo(
+    () => parseDesktopHandoffParams(location.search),
+    [location.search],
+  );
+
+  useEffect(() => {
+    if (parsedDesktopHandoff) {
+      sessionStore.setDesktopHandoff(parsedDesktopHandoff);
+    }
+  }, [parsedDesktopHandoff]);
+
+  const desktopHandoff = useMemo(
+    () => parsedDesktopHandoff ?? sessionStore.getDesktopHandoff(),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [parsedDesktopHandoff, handoffRevision],
+  );
+
+  const clearDesktopHandoff = useCallback(() => {
+    sessionStore.clearDesktopHandoff();
+    setHandoffRevision((prev) => prev + 1);
+  }, []);
 
   const clearError = useCallback(() => {
     setErrorMessage(null);
@@ -233,6 +264,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [clearError, recordError],
   );
 
+  const issueDesktopAuthCode = useCallback(
+    async (params: DesktopHandoffParams): Promise<DesktopHandoffOutcome> => {
+      clearError();
+      try {
+        return await requestDesktopHandoffCode(params);
+      } catch (err) {
+        return recordError(err, 'Unable to issue FOSTER Desktop authorization code.');
+      }
+    },
+    [clearError, recordError],
+  );
+
   const verifyEmail = useCallback(
     async (token: string): Promise<VerifyEmailOutcome> => {
       clearError();
@@ -329,6 +372,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       googleClientId,
       apiBaseUrl,
       desktopDownloadUrl,
+      desktopHandoff,
       initializeSession,
       register,
       login,
@@ -338,6 +382,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       resetPassword,
       authenticateWithGoogle,
       linkGoogleAccount,
+      issueDesktopAuthCode,
+      clearDesktopHandoff,
       refreshUser,
       logout,
       clearError,
@@ -354,6 +400,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       googleClientId,
       apiBaseUrl,
       desktopDownloadUrl,
+      desktopHandoff,
       initializeSession,
       register,
       login,
@@ -363,6 +410,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       resetPassword,
       authenticateWithGoogle,
       linkGoogleAccount,
+      issueDesktopAuthCode,
+      clearDesktopHandoff,
       refreshUser,
       logout,
       clearError,

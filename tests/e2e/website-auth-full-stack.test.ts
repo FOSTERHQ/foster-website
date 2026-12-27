@@ -124,7 +124,15 @@ describe('FOSTER Website Authentication Portal Full-Stack Browser E2E', () => {
 
     webProc = spawn(
       process.execPath,
-      [VITE_BIN, '--host', '127.0.0.1', '--port', String(E2E_WEB_PORT), '--strictPort'],
+      [
+        VITE_BIN,
+        '--host',
+        '127.0.0.1',
+        '--port',
+        String(E2E_WEB_PORT),
+        '--strictPort',
+        '--bypass-lock',
+      ],
       {
         cwd: WEBSITE_DIR,
         env: {

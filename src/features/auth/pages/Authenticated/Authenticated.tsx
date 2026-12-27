@@ -1,33 +1,50 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ArrowRight,
   CheckCircle2,
   Download,
+  ExternalLink,
   LogOut,
   Monitor,
+  RefreshCw,
   ShieldCheck,
 } from 'lucide-react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { Button } from '../../../../components/Button/Button';
 import { siteConfig } from '../../../../constants/siteConfig';
 import { AuthCard } from '../../components/AuthCard';
 import { AuthErrorMessage } from '../../components/AuthErrorMessage';
 import { AuthHeader } from '../../components/AuthHeader';
+import { AuthLoadingState } from '../../components/AuthLoadingState';
 import { AuthSuccessMessage } from '../../components/AuthSuccessMessage';
 import { GoogleAuthButton } from '../../components/GoogleAuthButton';
 import { useAuth } from '../../hooks/useAuth';
 import { ApiClientError } from '../../services/apiClient';
+import {
+  appendDesktopHandoffQuery,
+  buildDesktopCallbackUrl,
+  buildDesktopProtocolUrl,
+  parseDesktopHandoffParams,
+} from '../../utils/desktopHandoff';
 import '../../styles/auth.css';
 import './Authenticated.css';
 
 export function Authenticated() {
+  const location = useLocation();
+  const navigate = useNavigate();
   const {
     user,
     identities,
     googleClientId,
     desktopDownloadUrl,
+    desktopHandoff,
+    issueDesktopAuthCode,
+    clearDesktopHandoff,
     linkGoogleAccount,
     logout,
   } = useAuth();
+
+  const activeHandoff = parseDesktopHandoffParams(location.search) ?? desktopHandoff;
 
   const [signingOut, setSigningOut] = useState(false);
   const [linking, setLinking] = useState(false);
@@ -37,16 +54,89 @@ export function Authenticated() {
     requestId?: string | null;
   } | null>(null);
 
+  const handoffStartedRef = useRef<string | null>(null);
+  const [handoffState, setHandoffState] = useState<{
+    status: 'idle' | 'issuing' | 'ready' | 'error';
+    code?: string;
+    state?: string;
+    errorMessage?: string;
+    requestId?: string | null;
+  }>({ status: 'idle' });
+
+  const triggerDesktopHandoff = useCallback(async () => {
+    if (!activeHandoff) return;
+    setHandoffState({ status: 'issuing' });
+    try {
+      const outcome = await issueDesktopAuthCode(activeHandoff);
+      setHandoffState({
+        status: 'ready',
+        code: outcome.code,
+        state: outcome.state,
+      });
+
+      const callbackUrl = buildDesktopCallbackUrl(
+        activeHandoff.callbackPort,
+        outcome.code,
+        outcome.state,
+      );
+      if (
+        typeof window !== 'undefined' &&
+        !/jsdom/i.test(window.navigator.userAgent ?? '')
+      ) {
+        window.setTimeout(() => {
+          window.location.assign(callbackUrl);
+        }, 120);
+      }
+    } catch (err) {
+      if (err instanceof ApiClientError) {
+        setHandoffState({
+          status: 'error',
+          errorMessage: err.message,
+          requestId: err.requestId,
+        });
+      } else {
+        setHandoffState({
+          status: 'error',
+          errorMessage:
+            err instanceof Error
+              ? err.message
+              : 'Unable to authorize FOSTER Desktop right now.',
+        });
+      }
+    }
+  }, [activeHandoff, issueDesktopAuthCode]);
+
+  useEffect(() => {
+    if (!user?.emailVerified || !activeHandoff) return;
+    const transactionKey = `${activeHandoff.state}:${activeHandoff.callbackPort}`;
+    if (handoffStartedRef.current === transactionKey) return;
+
+    const timer = window.setTimeout(() => {
+      if (handoffStartedRef.current === transactionKey) return;
+      handoffStartedRef.current = transactionKey;
+      void triggerDesktopHandoff();
+    }, 0);
+
+    return () => window.clearTimeout(timer);
+  }, [activeHandoff, triggerDesktopHandoff, user?.emailVerified]);
+
   if (!user) return null;
 
   const hasGoogleLinked = Boolean(
     identities?.identities.some((item) => item.provider === 'google'),
   );
 
-  const handleSignOut = async () => {
+  const handleSignOut = async (keepDesktopHandoff = false) => {
     setSigningOut(true);
     try {
+      const target = keepDesktopHandoff
+        ? appendDesktopHandoffQuery('/auth/login', activeHandoff)
+        : '/auth/login';
+      if (!keepDesktopHandoff) {
+        clearDesktopHandoff();
+      }
       await logout();
+      void navigate(target, { replace: true });
     } finally {
       setSigningOut(false);
     }
@@ -74,6 +164,119 @@ export function Authenticated() {
       setLinking(false);
     }
   };
+
+  if (activeHandoff) {
+    if (handoffState.status === 'idle' || handoffState.status === 'issuing') {
+      return (
+        <AuthLoadingState
+          title="Authorizing FOSTER Desktop"
+          description={`Confirming desktop access for ${user.displayName} (${user.email})...`}
+        />
+      );
+    }
+
+    const callbackUrl =
+      handoffState.status === 'ready' && handoffState.code && handoffState.state
+        ? buildDesktopCallbackUrl(
+            activeHandoff.callbackPort,
+            handoffState.code,
+            handoffState.state,
+          )
+        : null;
+    const protocolUrl =
+      handoffState.status === 'ready' && handoffState.code && handoffState.state
+        ? buildDesktopProtocolUrl(handoffState.code, handoffState.state)
+        : null;
+
+    return (
+      <AuthCard size="lg">
+        <AuthHeader
+          eyebrow="FOSTER Desktop Handoff"
+          title={
+            handoffState.status === 'ready'
+              ? 'Return to FOSTER Desktop'
+              : 'Desktop authorization paused'
+          }
+          subtitle={
+            handoffState.status === 'ready'
+              ? `Signed in as ${user.displayName} (${user.email}). FOSTER Desktop is ready to unlock.`
+              : 'We could not deliver your single-use desktop authorization code automatically.'
+          }
+        />
+
+        {handoffState.status === 'ready' && callbackUrl ? (
+          <>
+            <AuthSuccessMessage
+              title="FOSTER Desktop authorized"
+              message="If FOSTER Desktop did not focus automatically, use the button below or switch accounts before returning."
+            />
+            <div className="foster-auth-authenticated-actions">
+              <Button
+                href={callbackUrl}
+                variant="primary"
+                fullWidth
+                icon={<ExternalLink size={15} strokeWidth={1.75} aria-hidden="true" />}
+                iconPosition="right"
+              >
+                Open FOSTER Desktop
+              </Button>
+              <div className="foster-auth-authenticated-actions__secondary">
+                {protocolUrl ? (
+                  <Button href={protocolUrl} variant="outline" fullWidth>
+                    Open via foster:// App
+                  </Button>
+                ) : null}
+                <Button
+                  type="button"
+                  variant="ghost"
+                  fullWidth
+                  loading={signingOut}
+                  icon={<LogOut size={14} strokeWidth={1.75} aria-hidden="true" />}
+                  onClick={() => void handleSignOut(true)}
+                >
+                  Use Another Account
+                </Button>
+              </div>
+            </div>
+          </>
+        ) : (
+          <>
+            <AuthErrorMessage
+              title="Authorization handoff failed"
+              message={
+                handoffState.errorMessage ??
+                'Unable to generate a single-use authorization code for FOSTER Desktop.'
+              }
+              requestId={handoffState.requestId}
+            />
+            <div className="foster-auth-authenticated-actions">
+              <Button
+                type="button"
+                variant="primary"
+                fullWidth
+                icon={<RefreshCw size={15} strokeWidth={1.75} aria-hidden="true" />}
+                onClick={() => {
+                  handoffStartedRef.current = null;
+                  void triggerDesktopHandoff();
+                }}
+              >
+                Retry Desktop Authorization
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                fullWidth
+                loading={signingOut}
+                onClick={() => void handleSignOut(true)}
+              >
+                Sign Out and Switch Account
+              </Button>
+            </div>
+          </>
+        )}
+      </AuthCard>
+    );
+  }
 
   return (
     <AuthCard size="lg">
@@ -192,7 +395,7 @@ export function Authenticated() {
             fullWidth
             loading={signingOut}
             icon={<LogOut size={14} strokeWidth={1.75} aria-hidden="true" />}
-            onClick={() => void handleSignOut()}
+            onClick={() => void handleSignOut(false)}
           >
             Sign Out
           </Button>

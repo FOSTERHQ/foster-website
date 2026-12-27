@@ -1,4 +1,5 @@
 import type { AuthUser } from '../types/auth.types';
+import type { DesktopHandoffParams } from '../utils/desktopHandoff';
 
 /**
  * Volatile in-memory session holder for the FOSTER web authentication portal.
@@ -13,6 +14,7 @@ class InMemoryWebSessionStore {
   private csrfToken: string | null = null;
   private user: AuthUser | null = null;
   private pendingEmail: string | null = null;
+  private desktopHandoff: DesktopHandoffParams | null = null;
   private refreshInFlight: Promise<string | null> | null = null;
 
   public getAccessToken(): string | null {
@@ -70,6 +72,18 @@ class InMemoryWebSessionStore {
     this.accessToken = null;
     this.user = null;
     this.refreshInFlight = null;
+  }
+
+  public getDesktopHandoff(): DesktopHandoffParams | null {
+    return this.desktopHandoff;
+  }
+
+  public setDesktopHandoff(params: DesktopHandoffParams | null): void {
+    this.desktopHandoff = params;
+  }
+
+  public clearDesktopHandoff(): void {
+    this.desktopHandoff = null;
   }
 }
 

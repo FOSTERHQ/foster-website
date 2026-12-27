@@ -8,12 +8,17 @@ import { AuthLoadingState } from '../../components/AuthLoadingState';
 import { useAuth } from '../../hooks/useAuth';
 import { ApiClientError } from '../../services/apiClient';
 import { sanitizeReturnTo } from '../../utils/authRedirect';
+import {
+  appendDesktopHandoffQuery,
+  parseDesktopHandoffParams,
+} from '../../utils/desktopHandoff';
 import '../../styles/auth.css';
 
 export function AuthCallback() {
   const location = useLocation();
   const navigate = useNavigate();
-  const { authenticateWithGoogle, clearError } = useAuth();
+  const { desktopHandoff, authenticateWithGoogle, clearError } = useAuth();
+  const activeHandoff = parseDesktopHandoffParams(location.search) ?? desktopHandoff;
 
   const processedRef = useRef(false);
   const [callbackState, setCallbackState] = useState<'processing' | 'failed'>('processing');
@@ -65,10 +70,14 @@ export function AuthCallback() {
       void authenticateWithGoogle(credential.trim(), 'auto')
         .then((user) => {
           if (!user.emailVerified) {
-            void navigate('/auth/verify-email', { replace: true });
+            void navigate(appendDesktopHandoffQuery('/auth/verify-email', activeHandoff), {
+              replace: true,
+            });
             return;
           }
-          void navigate(safeDestination, { replace: true });
+          void navigate(appendDesktopHandoffQuery(safeDestination, activeHandoff), {
+            replace: true,
+          });
         })
         .catch((err) => {
           if (err instanceof ApiClientError) {
@@ -89,7 +98,15 @@ export function AuthCallback() {
     }, 0);
 
     return () => window.clearTimeout(timer);
-  }, [authenticateWithGoogle, clearError, location.hash, location.pathname, location.search, navigate]);
+  }, [
+    activeHandoff,
+    authenticateWithGoogle,
+    clearError,
+    location.hash,
+    location.pathname,
+    location.search,
+    navigate,
+  ]);
 
   if (callbackState === 'processing') {
     return (

@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { Button } from '../../../../components/Button/Button';
 import { AuthCard } from '../../components/AuthCard';
@@ -12,6 +12,10 @@ import { PasswordInput } from '../../components/PasswordInput';
 import { useAuth } from '../../hooks/useAuth';
 import { ApiClientError } from '../../services/apiClient';
 import { evaluatePasswordRules, validatePasswordPolicy } from '../../utils/authValidation';
+import {
+  appendDesktopHandoffQuery,
+  parseDesktopHandoffParams,
+} from '../../utils/desktopHandoff';
 import '../../styles/auth.css';
 
 interface ResetFieldErrors {
@@ -21,9 +25,11 @@ interface ResetFieldErrors {
 }
 
 export function ResetPassword() {
+  const location = useLocation();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const { resetPassword, clearError } = useAuth();
+  const { desktopHandoff, resetPassword, clearError } = useAuth();
+  const activeHandoff = parseDesktopHandoffParams(location.search) ?? desktopHandoff;
 
   const [token, setToken] = useState(() => searchParams.get('token') ?? '');
   const [newPassword, setNewPassword] = useState('');
@@ -72,7 +78,9 @@ export function ResetPassword() {
       const outcome = await resetPassword(cleanedToken, newPassword);
       setSuccessMessage(outcome.message);
       window.setTimeout(() => {
-        void navigate('/auth/login?reset=1', { replace: true });
+        void navigate(appendDesktopHandoffQuery('/auth/login?reset=1', activeHandoff), {
+          replace: true,
+        });
       }, 900);
     } catch (err) {
       if (err instanceof ApiClientError) {
@@ -200,15 +208,25 @@ export function ResetPassword() {
       )}
 
       <div className="foster-auth-form__row">
-        <Link to="/auth/forgot-password" className="foster-auth-form__inline-link">
+        <Link
+          to={appendDesktopHandoffQuery('/auth/forgot-password', activeHandoff)}
+          className="foster-auth-form__inline-link"
+        >
           Request a new reset token
         </Link>
-        <Link to="/auth/login" className="foster-auth-form__inline-link">
+        <Link
+          to={appendDesktopHandoffQuery('/auth/login', activeHandoff)}
+          className="foster-auth-form__inline-link"
+        >
           Back to Sign In
         </Link>
       </div>
 
-      <AuthFooter prompt="Ready to access your account?" linkLabel="Sign in" to="/auth/login" />
+      <AuthFooter
+        prompt="Ready to access your account?"
+        linkLabel="Sign in"
+        to={appendDesktopHandoffQuery('/auth/login', activeHandoff)}
+      />
     </AuthCard>
   );
 }

@@ -9,10 +9,12 @@ import type {
   AuthUser,
   ConnectedIdentitiesSummary,
   ConnectedIdentity,
+  DesktopHandoffOutcome,
   RegisterOutcome,
   RegisterPayload,
   VerifyEmailOutcome,
 } from '../types/auth.types';
+import type { DesktopHandoffParams } from '../utils/desktopHandoff';
 
 interface WireUserOut {
   id: string;
@@ -263,6 +265,32 @@ export async function linkGoogleIdentity(
     },
   );
   return mapIdentities(data);
+}
+
+export async function requestDesktopHandoffCode(
+  params: DesktopHandoffParams,
+): Promise<DesktopHandoffOutcome> {
+  await ensureCsrfToken();
+  const { data } = await apiRequest<{
+    code: string;
+    state: string;
+    expires_in: number;
+  }>('/api/v1/auth/web/desktop-code', {
+    method: 'POST',
+    requiresAuth: true,
+    includeCsrf: true,
+    body: {
+      code_challenge: params.codeChallenge,
+      code_challenge_method: params.codeChallengeMethod,
+      state: params.state,
+      callback_port: params.callbackPort,
+    },
+  });
+  return {
+    code: data.code,
+    state: data.state,
+    expiresIn: data.expires_in,
+  };
 }
 
 export async function logoutWebSession(): Promise<void> {

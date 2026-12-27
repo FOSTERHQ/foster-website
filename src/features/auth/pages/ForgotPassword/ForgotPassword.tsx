@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { Button } from '../../../../components/Button/Button';
 import { AuthCard } from '../../components/AuthCard';
@@ -11,10 +11,16 @@ import { AuthSuccessMessage } from '../../components/AuthSuccessMessage';
 import { useAuth } from '../../hooks/useAuth';
 import { ApiClientError } from '../../services/apiClient';
 import { validateEmailAddress } from '../../utils/authValidation';
+import {
+  appendDesktopHandoffQuery,
+  parseDesktopHandoffParams,
+} from '../../utils/desktopHandoff';
 import '../../styles/auth.css';
 
 export function ForgotPassword() {
-  const { forgotPassword, clearError } = useAuth();
+  const location = useLocation();
+  const { desktopHandoff, forgotPassword, clearError } = useAuth();
+  const activeHandoff = parseDesktopHandoffParams(location.search) ?? desktopHandoff;
 
   const [email, setEmail] = useState('');
   const [emailError, setEmailError] = useState<string | null>(null);
@@ -74,7 +80,10 @@ export function ForgotPassword() {
           <AuthSuccessMessage title="Recovery instructions sent" message={submittedMessage} />
           <p className="foster-auth-meta-note">
             Already received a recovery token?{' '}
-            <Link to="/auth/reset-password" className="foster-auth-form__inline-link">
+            <Link
+              to={appendDesktopHandoffQuery('/auth/reset-password', activeHandoff)}
+              className="foster-auth-form__inline-link"
+            >
               Enter your reset token
             </Link>
             .
@@ -117,7 +126,11 @@ export function ForgotPassword() {
         </Button>
       </form>
 
-      <AuthFooter prompt="Remembered your password?" linkLabel="Back to Sign In" to="/auth/login" />
+      <AuthFooter
+        prompt="Remembered your password?"
+        linkLabel="Back to Sign In"
+        to={appendDesktopHandoffQuery('/auth/login', activeHandoff)}
+      />
     </AuthCard>
   );
 }

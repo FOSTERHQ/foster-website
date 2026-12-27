@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { Button } from '../../../../components/Button/Button';
 import { siteConfig } from '../../../../constants/siteConfig';
@@ -19,6 +19,10 @@ import {
   validateEmailAddress,
   validatePasswordPolicy,
 } from '../../utils/authValidation';
+import {
+  appendDesktopHandoffQuery,
+  parseDesktopHandoffParams,
+} from '../../utils/desktopHandoff';
 import '../../styles/auth.css';
 
 interface RegisterFieldErrors {
@@ -30,8 +34,11 @@ interface RegisterFieldErrors {
 }
 
 export function Register() {
+  const location = useLocation();
   const navigate = useNavigate();
-  const { googleClientId, register, authenticateWithGoogle, clearError } = useAuth();
+  const { googleClientId, desktopHandoff, register, authenticateWithGoogle, clearError } =
+    useAuth();
+  const activeHandoff = parseDesktopHandoffParams(location.search) ?? desktopHandoff;
 
   const [displayName, setDisplayName] = useState('');
   const [email, setEmail] = useState('');
@@ -84,7 +91,9 @@ export function Register() {
         email: email.trim(),
         password,
       });
-      void navigate('/auth/verify-email', { replace: true });
+      void navigate(appendDesktopHandoffQuery('/auth/verify-email', activeHandoff), {
+        replace: true,
+      });
     } catch (err) {
       if (err instanceof ApiClientError) {
         setSubmitError({
@@ -108,10 +117,14 @@ export function Register() {
     try {
       const signedInUser = await authenticateWithGoogle(idToken, 'register');
       if (!signedInUser.emailVerified) {
-        void navigate('/auth/verify-email', { replace: true });
+        void navigate(appendDesktopHandoffQuery('/auth/verify-email', activeHandoff), {
+          replace: true,
+        });
         return;
       }
-      void navigate('/auth/authenticated', { replace: true });
+      void navigate(appendDesktopHandoffQuery('/auth/authenticated', activeHandoff), {
+        replace: true,
+      });
     } catch (err) {
       if (err instanceof ApiClientError) {
         setSubmitError({
@@ -135,6 +148,15 @@ export function Register() {
         title="Create your FOSTER account"
         subtitle="Set up your account credentials before signing in on FOSTER Desktop."
       />
+
+      {activeHandoff ? (
+        <div className="foster-auth-desktop-banner" role="status">
+          <p className="foster-auth-desktop-banner__title">FOSTER Desktop Sign-Up</p>
+          <p className="foster-auth-desktop-banner__text">
+            Complete registration and verification here to unlock FOSTER Desktop.
+          </p>
+        </div>
+      ) : null}
 
       {submitError ? (
         <AuthErrorMessage
@@ -283,7 +305,11 @@ export function Register() {
         </Button>
       </form>
 
-      <AuthFooter prompt="Already have an account?" linkLabel="Sign in" to="/auth/login" />
+      <AuthFooter
+        prompt="Already have an account?"
+        linkLabel="Sign in"
+        to={appendDesktopHandoffQuery('/auth/login', activeHandoff)}
+      />
     </AuthCard>
   );
 }

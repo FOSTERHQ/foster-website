@@ -51,7 +51,8 @@ src/
 
 ## 2. Security & Session Storage Model
 
-- **Zero Web Storage Secrets:** `sessionService.ts` retains the short-lived access JWT, CSRF token, and pending verification email strictly in volatile JS memory. `localStorage` and `sessionStorage` are never written for authentication state.
+- **Zero Web Storage Secrets:** `sessionService.ts` retains the short-lived access JWT, CSRF token, pending verification email, and active PKCE desktop handoff parameters strictly in volatile JS memory. `localStorage` and `sessionStorage` are never written for authentication state.
+- **Browser-to-Desktop PKCE Handoff:** When launched from `foster-desktop` with `?desktop_auth=1&code_challenge=...&code_challenge_method=S256&state=...&callback_port=<port>`, the portal validates parameters via [desktopHandoff.ts](file:///D:/FOSTER/foster-website/src/features/auth/utils/desktopHandoff.ts), preserves them across sign-in/registration/verification/recovery navigation, requests a 60s single-use code via `POST /api/v1/auth/web/desktop-code`, and returns `{ code, state }` to Desktop's `http://127.0.0.1:<port>/callback` loopback listener (with `foster://auth/callback` protocol fallback) without exposing tokens or secrets to URLs or Web Storage.
 - **HttpOnly Refresh Cookie:** Refresh tokens remain strictly inside `foster_refresh_token` (`HttpOnly`, `Path=/api/v1/auth/web`), excluded from JSON bodies and invisible to `document.cookie`.
 - **CSRF + Origin Defense:** Mutating cookie calls (`/web/refresh`, `/web/logout`, `/web/google/link`) invoke `GET /api/v1/auth/web/csrf` and transmit `X-CSRF-Token` over `credentials: 'include'`.
 - **Single-Flight Refresh Recovery:** `apiClient.ts` deduplicates concurrent `401` token refreshes via `sessionStore.getRefreshPromise()` and retries once before clearing state on terminal session revocation.
