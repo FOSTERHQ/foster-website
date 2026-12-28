@@ -91,6 +91,9 @@ describe('FOSTER Website Authentication Portal Unit & Security Suites', () => {
       if (url.endsWith('/api/v1/auth/web/csrf')) {
         return makeJsonResponse({ csrf_token: 'csrf_nonce.sig' });
       }
+      if (url.endsWith('/api/v1/auth/web/session')) {
+        return makeJsonResponse({ has_session: loggedIn });
+      }
       if (url.endsWith('/api/v1/auth/web/refresh')) {
         if (!loggedIn) {
           return makeJsonResponse(
@@ -265,12 +268,17 @@ describe('FOSTER Website Authentication Portal Unit & Security Suites', () => {
 
     // 2. Callback route deduplicates calls and blocks external open redirects
     let googleCalls = 0;
+    let refreshCalls = 0;
     vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
       const url = typeof input === 'string' ? input : input.toString();
       if (url.endsWith('/api/v1/auth/web/csrf')) {
         return makeJsonResponse({ csrf_token: 'csrf_cb.sig' });
       }
+      if (url.endsWith('/api/v1/auth/web/session')) {
+        return makeJsonResponse({ has_session: false });
+      }
       if (url.endsWith('/api/v1/auth/web/refresh')) {
+        refreshCalls += 1;
         return makeJsonResponse(
           { error: { code: 'NO_ACTIVE_SESSION', message: 'No session' } },
           401,
@@ -336,16 +344,22 @@ describe('FOSTER Website Authentication Portal Unit & Security Suites', () => {
     await waitFor(() => {
       expect(googleCalls).toBe(1);
     });
+    expect(refreshCalls).toBe(0);
 
     // Visiting forgot password when signed out keeps non-enumerating privacy copy
     cleanup();
     sessionStore.clearSession();
+    let forgotRefreshCalls = 0;
     vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
       const url = typeof input === 'string' ? input : input.toString();
       if (url.endsWith('/api/v1/auth/web/csrf')) {
         return makeJsonResponse({ csrf_token: 'csrf_fp.sig' });
       }
+      if (url.endsWith('/api/v1/auth/web/session')) {
+        return makeJsonResponse({ has_session: false });
+      }
       if (url.endsWith('/api/v1/auth/web/refresh')) {
+        forgotRefreshCalls += 1;
         return makeJsonResponse(
           { error: { code: 'SESSION_EXPIRED', message: 'Expired session.' } },
           401,
@@ -369,6 +383,7 @@ describe('FOSTER Website Authentication Portal Unit & Security Suites', () => {
     expect(
       await screen.findByText(/If an account exists for that email/i),
     ).toBeInTheDocument();
+    expect(forgotRefreshCalls).toBe(0);
   });
 
   it('validates PKCE desktop handoff parameters and issues single-use desktop authorization code cleanly', async () => {
@@ -398,6 +413,9 @@ describe('FOSTER Website Authentication Portal Unit & Security Suites', () => {
       const url = typeof input === 'string' ? input : input.toString();
       if (url.endsWith('/api/v1/auth/web/csrf')) {
         return makeJsonResponse({ csrf_token: 'csrf_dk.sig' });
+      }
+      if (url.endsWith('/api/v1/auth/web/session')) {
+        return makeJsonResponse({ has_session: false });
       }
       if (url.endsWith('/api/v1/auth/web/refresh')) {
         return makeJsonResponse(

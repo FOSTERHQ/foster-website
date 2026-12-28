@@ -10,6 +10,7 @@ import {
 } from '../services/apiClient';
 import {
   authenticateGoogleCredential,
+  checkWebSession,
   confirmPasswordReset,
   ensureCsrfToken,
   fetchConnectedIdentities,
@@ -149,7 +150,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
 
     try {
-      await ensureCsrfToken();
+      const [, hasActiveSession] = await Promise.all([ensureCsrfToken(), checkWebSession()]);
+      if (!hasActiveSession) {
+        sessionStore.clearSession();
+        setUser(null);
+        setIdentities(null);
+        setStatus('signed-out');
+        return;
+      }
       const session = await refreshWebSession();
       await loadAuthenticatedContext(session.user);
     } catch (err) {

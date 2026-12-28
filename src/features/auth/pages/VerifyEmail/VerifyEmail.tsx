@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import { RefreshCw } from 'lucide-react';
+import { ExternalLink, RefreshCw } from 'lucide-react';
 import { Button } from '../../../../components/Button/Button';
 import { AuthCard } from '../../components/AuthCard';
 import { AuthErrorMessage } from '../../components/AuthErrorMessage';
@@ -141,6 +141,9 @@ export function VerifyEmail() {
   };
 
   const isAlreadyVerifiedError = errorState?.code === 'EMAIL_ALREADY_VERIFIED';
+  const isLocalDevelopmentHost =
+    typeof window !== 'undefined' &&
+    (window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost');
 
   return (
     <AuthCard>
@@ -151,6 +154,26 @@ export function VerifyEmail() {
       />
 
       <VerificationNotice email={activeEmail} />
+
+      {isLocalDevelopmentHost && !verifiedMessage && !isAlreadyVerifiedError ? (
+        <div className="foster-auth-local-inbox" role="note">
+          <div className="foster-auth-local-inbox__copy">
+            <p className="foster-auth-local-inbox__title">Local Development Inbox</p>
+            <p className="foster-auth-local-inbox__desc">
+              Local development routes outbound emails to Mailpit instead of an external inbox.
+            </p>
+          </div>
+          <a
+            href="http://127.0.0.1:8025"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="foster-auth-local-inbox__link"
+          >
+            <span>Open Mailpit</span>
+            <ExternalLink size={12} strokeWidth={1.75} aria-hidden="true" />
+          </a>
+        </div>
+      ) : null}
 
       {verifiedMessage || isAlreadyVerifiedError ? (
         <div className="foster-auth-form">

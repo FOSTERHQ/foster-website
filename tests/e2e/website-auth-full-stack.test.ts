@@ -172,7 +172,13 @@ describe('FOSTER Website Authentication Portal Full-Stack Browser E2E', () => {
     const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
     const page = await context.newPage();
     const pageErrors: string[] = [];
+    const unexpectedRefreshUnauthorized: string[] = [];
     page.on('pageerror', (err) => pageErrors.push(err.message));
+    page.on('response', (res) => {
+      if (res.url().includes('/api/v1/auth/web/refresh') && res.status() === 401) {
+        unexpectedRefreshUnauthorized.push(`${res.status()} ${res.url()}`);
+      }
+    });
 
     try {
       // 1. Marketing homepage intact + Header Sign in navigates to Auth Portal
@@ -332,6 +338,7 @@ describe('FOSTER Website Authentication Portal Full-Stack Browser E2E', () => {
       expect(desktopPayload.refresh_token).toBeTruthy();
       expect(desktopPayload.user.email).toBe(testEmail);
 
+      expect(unexpectedRefreshUnauthorized).toEqual([]);
       expect(pageErrors).toEqual([]);
     } finally {
       await context.close();

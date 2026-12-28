@@ -32,13 +32,13 @@
 }
 
 .foster-google-unconfigured {
-  padding: var(--space-3) var(--space-4);
+  padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-md);
   border: var(--border-width-thin) dashed var(--color-border-hover);
   background-color: var(--color-surface-secondary);
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+  gap: 2px;
 }
 
 .foster-google-unconfigured__title {

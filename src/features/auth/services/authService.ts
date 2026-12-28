@@ -96,6 +96,14 @@ function mapIdentities(wire: WireConnectedIdentitiesOut): ConnectedIdentitiesSum
   };
 }
 
+export async function checkWebSession(): Promise<boolean> {
+  const { data } = await apiRequest<{ has_session: boolean }>('/api/v1/auth/web/session', {
+    method: 'GET',
+    skipRefresh: true,
+  });
+  return Boolean(data.has_session);
+}
+
 export async function ensureCsrfToken(): Promise<string> {
   const existing = sessionStore.getCsrfToken();
   if (existing) return existing;

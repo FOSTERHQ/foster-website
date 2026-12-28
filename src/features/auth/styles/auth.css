@@ -5,7 +5,7 @@
 .foster-auth-form {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: 10px;
 }
 
 .foster-auth-form__row {
@@ -33,8 +33,8 @@
 .foster-auth-rules {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-2) var(--space-3);
-  padding: var(--space-3);
+  gap: 4px var(--space-3);
+  padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-md);
   background-color: var(--color-surface-secondary);
   border: var(--border-width-thin) solid var(--color-soft-grey);
@@ -115,6 +115,50 @@
   font-size: var(--text-caption);
   line-height: var(--leading-sm);
   color: var(--color-text-secondary);
+}
+
+.foster-auth-local-inbox {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  border: var(--border-width-thin) dashed var(--color-muted-grey);
+  background-color: var(--color-surface-secondary);
+}
+
+.foster-auth-local-inbox__copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.foster-auth-local-inbox__title {
+  margin: 0;
+  font-size: var(--text-caption);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-obsidian);
+}
+
+.foster-auth-local-inbox__desc {
+  margin: 0;
+  font-size: var(--text-caption);
+  line-height: var(--leading-sm);
+  color: var(--color-text-secondary);
+}
+
+.foster-auth-local-inbox__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--text-caption);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-obsidian);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 @media (max-width: 520px) {
